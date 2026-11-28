@@ -201,7 +201,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <button id="pvbtn" type="button">Vorschau</button>
 <button id="reset" type="button" class="sec2">Neues Angebot</button>
 </div>
-<div class="sec" id="nodatahint"><h2>Keine Daten geladen</h2><p class="hint">Vorschau und Word-Export erscheinen, sobald die Datendatei geladen ist. Du bekommst sie von der Datenverwaltung und lädst sie auf der Seite „Datenabgleich“.</p><button type="button" data-view="abgleich">Zum Datenabgleich</button></div>
+<div class="sec" id="nodatahint"><h2>Keine Daten geladen</h2><p class="hint">Vorschau und Word-Export erscheinen, sobald die Datendatei geladen ist. Du bekommst sie von der datenverantwortlichen Person und lädst sie auf der Seite „Datenabgleich“.</p><button type="button" data-view="abgleich">Zum Datenabgleich</button></div>
 <div id="pv"><div class="pvhead"><span>Live-Vorschau – Seitenumbrüche und Abstände können im Word-Dokument leicht abweichen</span><button class="pvclose" id="pvclose" type="button">Schließen</button></div><div class="paper" id="paper"></div></div>
 </aside>
 </div>
@@ -276,7 +276,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <button type="button" class="pri" id="xapply" hidden>Änderungen übernehmen</button>
 </div>
 <div id="xoff">
-<p class="hint"><b>Datendatei laden:</b> Wähle die Datei <code>Angebote-Daten_….json</code> aus, die du von der Datenverwaltung bekommen hast. Danach ist alles da. Änderungen an Kunden, Positionen oder Prüfgrundlagen merkt sich der Browser, bis du sie exportierst.</p>
+<p class="hint"><b>Datendatei laden:</b> Wähle die Datei <code>Angebote-Daten_….json</code> aus, die du von der datenverantwortlichen Person bekommen hast. Danach ist alles da. Änderungen an Kunden, Positionen oder Prüfgrundlagen merkt sich der Browser, bis du sie exportierst.</p>
 <input type="file" id="ximp" accept=".json,application/json" aria-label="Datendatei laden" style="max-width:420px"> <span class="msg" id="xmsg2" role="status"></span>
 <div id="xchg" hidden style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line)">
 <p style="margin:0 0 8px"><b id="xcnt"></b> <span class="hint" id="xcnth"></span></p>
@@ -308,14 +308,14 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <h2>Für alle: So arbeitest du mit der App</h2>
 <ol class="steps">
 <li><b>App öffnen</b> über den Link, den du bekommen hast. Die App ist immer automatisch aktuell, du musst nichts herunterladen.</li>
-<li><b>Datendatei laden</b> (<code>Angebote-Daten_….json</code>, bekommst du von der Datenverwaltung): oben auf „Datei auswählen“ klicken. Das musst du nur einmal machen – der Browser merkt sich die Daten, auch wenn du ihn schließt.</li>
+<li><b>Datendatei laden</b> (<code>Angebote-Daten_….json</code>, bekommst du von der datenverantwortlichen Person): oben auf „Datei auswählen“ klicken. Das musst du nur einmal machen – der Browser merkt sich die Daten, auch wenn du ihn schließt.</li>
 <li><b>Angebote schreiben</b> wie gewohnt.</li>
-<li><b>Etwas an Kunden, Positionen oder Prüfgrundlagen geändert?</b> Dann oben auf „Änderungen exportieren“ klicken und die Datei <code>Angebote-Aenderungen_….json</code> an die Datenverwaltung schicken. Erst dann gelten deine Änderungen für alle.</li>
+<li><b>Etwas an Kunden, Positionen oder Prüfgrundlagen geändert?</b> Dann oben auf „Änderungen exportieren“ klicken und die Datei <code>Angebote-Aenderungen_….json</code> an die datenverantwortliche Person schicken. Erst dann gelten deine Änderungen für alle.</li>
 <li><b>Neue Datendatei bekommen?</b> Einfach wieder oben laden. Hast du noch eigene Änderungen, die du nicht exportiert hast, fordert dich die App vorher dazu auf.</li>
 </ol>
 </section>
 <section class="sec">
-<h2>Für die Datenverwaltung</h2>
+<h2>Für die datenverantwortliche Person</h2>
 <ol class="steps">
 <li><b>Daten pflegen</b> in der Online-Version auf claude.ai. Nur dort ist die zentrale Datenbank.</li>
 <li><b>Änderungsdateien der Kollegen übernehmen:</b> oben laden, Vorschau prüfen, „Änderungen übernehmen“. Mehrere Dateien einfach nacheinander. Wurde ein Eintrag inzwischen auch online geändert, wird er nicht überschrieben, sondern angezeigt.</li>
@@ -328,7 +328,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <li><b>Die Datendatei ist vertraulich.</b> Sie enthält alle Kunden und Preise. Nur intern weitergeben (z. B. Firmenlaufwerk), nicht an private Adressen. Alte Dateien löschen.</li>
 <li><b>Ohne Datendatei</b> zeigt die App nur die leere Maske – keine Vorschau, kein Word-Export.</li>
 <li><b>Gemerkt wird pro Browser und Rechner.</b> Auf einem anderen Rechner oder in einem anderen Browser die Datendatei noch einmal laden.</li>
-<li><b>Rote Hinweis-Leiste im Angebot?</b> Dann ist die geladene Datendatei zu alt. Neue Datei bei der Datenverwaltung holen und laden.</li>
+<li><b>Rote Hinweis-Leiste im Angebot?</b> Dann ist die geladene Datendatei zu alt. Neue Datei bei der datenverantwortlichen Person holen und laden.</li>
 </ul>
 </section>
 </div>
@@ -1004,7 +1004,7 @@ function xUI(){
  const xb=$('xbanner');xb.hidden=!XLOCAL;
  if(XLOCAL){const st=XDATA&&XDATA.stand?new Date(XDATA.stand):null,sd=st&&!isNaN(st)?st.toLocaleDateString('de-DE'):'unbekannt';
   xb.className='dbst'+(XSTALE?' err':'');
-  xb.textContent=XSTALE?'Achtung: Die geladene Datendatei (Stand '+sd+') ist zu alt für diese Version der App – z. B. fehlen Vorlage, Konditionen oder Unterzeichner. Bitte bei der Datenverwaltung eine aktuelle Datendatei holen und auf der Seite „Datenabgleich“ laden.':'Daten geladen (Stand '+sd+'). Änderungen an Kunden, Positionen oder Prüfgrundlagen über die Seite „Datenabgleich“ an die Datenverwaltung schicken.'}
+  xb.textContent=XSTALE?'Achtung: Die geladene Datendatei (Stand '+sd+') ist zu alt für diese Version der App – z. B. fehlen Vorlage, Konditionen oder Unterzeichner. Bitte bei der datenverantwortlichen Person eine aktuelle Datendatei holen und auf der Seite „Datenabgleich“ laden.':'Daten geladen (Stand '+sd+'). Änderungen an Kunden, Positionen oder Prüfgrundlagen über die Seite „Datenabgleich“ an die datenverantwortliche Person schicken.'}
  $('xcnt').textContent=n?n+(n===1?' Änderung':' Änderungen')+' noch nicht online übernommen':'Keine offenen Änderungen';
  $('xcnth').textContent=n?'('+nk+' Kunden, '+np+' Positionen, '+nn+' Prüfgrundlagen'+(XCHG.exportiert?', bereits exportiert':'')+')':'';
  $('xexpc').disabled=!n;$('xdisc').hidden=!n;
@@ -1070,7 +1070,7 @@ $('xexpc').addEventListener('click',async()=>{
  const m=$('xmsg3');m.className='msg';if(!xCount())return;
  const d={format:'angebot-aenderungen',version:1,stand:new Date().toISOString(),basis:XDATA.stand,kunden:XCHG.kunden,positionen:XCHG.positionen,normen:XCHG.normen||{}};
  const name='Angebote-Aenderungen_'+today()+'.json';
- try{await saveFile(name,new Blob([JSON.stringify(d)],{type:'application/json'}));XCHG.exportiert=true;xSave();xUI();m.textContent='Exportiert: '+name+'. Diese Datei an die Datenverwaltung schicken – sie wird online auf der Seite „Datenabgleich“ übernommen.'}catch(e){xErr(m,e)}
+ try{await saveFile(name,new Blob([JSON.stringify(d)],{type:'application/json'}));XCHG.exportiert=true;xSave();xUI();m.textContent='Exportiert: '+name+'. Diese Datei an die datenverantwortliche Person schicken – sie wird online auf der Seite „Datenabgleich“ übernommen.'}catch(e){xErr(m,e)}
 });
 $('xdisc').addEventListener('click',e=>{
  const b=e.currentTarget;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Wirklich alle verwerfen?';setTimeout(()=>{b.classList.remove('arm');b.textContent='Änderungen verwerfen'},4000);return}
