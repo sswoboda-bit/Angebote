@@ -201,7 +201,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <button id="pvbtn" type="button">Vorschau</button>
 <button id="reset" type="button" class="sec2">Neues Angebot</button>
 </div>
-<div class="sec" id="nodatahint"><h2>Keine Daten geladen</h2><p class="hint">Vorschau und Word-Export erscheinen, sobald Positionen, Konditionen und Unterzeichner geladen sind. In der lokalen bzw. veröffentlichten Version lädst du dafür die Exportdatei auf der Seite „Datenabgleich“.</p><button type="button" data-view="abgleich">Zum Datenabgleich</button></div>
+<div class="sec" id="nodatahint"><h2>Keine Daten geladen</h2><p class="hint">Vorschau und Word-Export erscheinen, sobald die Datendatei geladen ist. Du bekommst sie von der Datenverwaltung und lädst sie auf der Seite „Datenabgleich“.</p><button type="button" data-view="abgleich">Zum Datenabgleich</button></div>
 <div id="pv"><div class="pvhead"><span>Live-Vorschau – Seitenumbrüche und Abstände können im Word-Dokument leicht abweichen</span><button class="pvclose" id="pvclose" type="button">Schließen</button></div><div class="paper" id="paper"></div></div>
 </aside>
 </div>
@@ -268,16 +268,16 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <section class="sec" id="xsec">
 <h2>Daten <small id="xstand"></small></h2>
 <div id="xon" hidden>
-<p class="hint"><b>1. Daten mitnehmen:</b> Lädt alle Kunden, Positionen und Prüfgrundlagen als Datei herunter. In der lokal gespeicherten <code>index.html</code> lädst du diese Datei und kannst dort auswählen und bearbeiten.</p>
+<p class="hint"><b>1. Datendatei für alle erstellen:</b> Lädt alle Daten – Kunden, Positionen, Preise, Konditionen, Unterzeichner und Word-Vorlage – als eine Datei herunter. Diese Datei bekommen die Kollegen.</p>
 <button type="button" id="xexp">Alle Daten exportieren</button> <span class="msg" id="xmsg" role="status"></span>
-<p class="hint" style="margin-top:16px"><b>2. Offline-Änderungen übernehmen:</b> Lade hier die Datei, die du lokal über „Änderungen exportieren“ erstellt hast. Du siehst vorher, was übernommen wird.</p>
+<p class="hint" style="margin-top:16px"><b>2. Änderungen der Kollegen übernehmen:</b> Änderungsdatei (<code>Angebote-Aenderungen_….json</code>) hier auswählen. Du siehst vorher, was übernommen wird.</p>
 <input type="file" id="ximpc" accept=".json,application/json" aria-label="Änderungsdatei laden" style="max-width:420px">
 <div id="xprev" class="msg" role="status"></div>
 <button type="button" class="pri" id="xapply" hidden>Änderungen übernehmen</button>
 </div>
 <div id="xoff">
-<p class="hint">Hier ist keine Datenbank verbunden. Lade die Exportdatei (<code>Angebote-Daten_….json</code>), die du von der Datenverwaltung bekommen hast. Danach kannst du Kunden, Positionen und Prüfgrundlagen auswählen und bearbeiten – die Änderungen werden in diesem Browser gemerkt, bis du sie exportierst und an die Datenverwaltung schickst.</p>
-<input type="file" id="ximp" accept=".json,application/json" aria-label="Exportdatei laden" style="max-width:420px"> <span class="msg" id="xmsg2" role="status"></span>
+<p class="hint"><b>Datendatei laden:</b> Wähle die Datei <code>Angebote-Daten_….json</code> aus, die du von der Datenverwaltung bekommen hast. Danach ist alles da. Änderungen an Kunden, Positionen oder Prüfgrundlagen merkt sich der Browser, bis du sie exportierst.</p>
+<input type="file" id="ximp" accept=".json,application/json" aria-label="Datendatei laden" style="max-width:420px"> <span class="msg" id="xmsg2" role="status"></span>
 <div id="xchg" hidden style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line)">
 <p style="margin:0 0 8px"><b id="xcnt"></b> <span class="hint" id="xcnth"></span></p>
 <button type="button" class="pri" id="xexpc">Änderungen exportieren</button> <button type="button" class="ghost" id="xdisc">Änderungen verwerfen</button> <span class="msg" id="xmsg3" role="status"></span>
@@ -299,38 +299,36 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 
 <div class="wrap1" id="vsync" hidden>
 <header>
-<h1>Datenabgleich online ↔ offline</h1>
-<p>Hier bringst du Kunden, Positionen und Prüfgrundlagen von der Online-Version (Claude-Artifact) in die lokal gespeicherte <code>index.html</code> und Änderungen von dort wieder zurück.</p>
+<h1>Datenabgleich</h1>
+<p>Die App selbst enthält keine Daten. Kunden, Positionen, Preise, Konditionen, Unterzeichner und die Word-Vorlage kommen aus einer <b>Datendatei</b>. Hier lädst du sie und schickst Änderungen zurück.</p>
 </header>
 <div class="syncgrid">
 <div id="xslot"></div>
 <section class="sec">
-<h2>Wer macht was?</h2>
-<ul class="steps">
-<li><b>Datenverwaltung (eine Person).</b> Nur sie hat Zugang zur Online-Version und zu GitHub. Sie pflegt die zentrale Datenbank, stellt allen die aktuelle <code>index.html</code> und die Exportdatei bereit und übernimmt die Änderungen der anderen.</li>
-<li><b>Alle anderen (offline).</b> Arbeiten mit der <code>index.html</code> und der Exportdatei, die sie von der Datenverwaltung bekommen. Ändern sie Kunden, Positionen oder Prüfgrundlagen, exportieren sie die Änderungen und schicken die Änderungsdatei (z. B. per E-Mail) an die Datenverwaltung.</li>
-<li><b>Zusammenführen.</b> Erst wenn die Datenverwaltung die Änderungsdatei online übernommen hat, sind die Änderungen im System. Danach exportiert sie neu und verteilt die neue Exportdatei an alle – so haben wieder alle denselben Stand, auch mit den Änderungen der Kollegen.</li>
-</ul>
-</section>
-<section class="sec">
-<h2>So funktioniert es</h2>
+<h2>Für alle: So arbeitest du mit der App</h2>
 <ol class="steps">
-<li><b>Online exportieren</b> (Datenverwaltung). In der Online-Version auf dieser Seite „Alle Daten exportieren“ klicken. Es entsteht eine Datei <code>Angebote-Daten_JJJJ-MM-TT.json</code>. Sie enthält immer <i>alle drei</i> Listen: Kunden, Positionen und Prüfgrundlagen.</li>
-<li><b>Lokal laden</b> (alle). Die <code>index.html</code> von der Datenverwaltung im Browser öffnen, auf dieser Seite die Exportdatei auswählen. Danach stehen alle Listen im Angebot zur Auswahl und können auf ihren Seiten bearbeitet werden.</li>
-<li><b>Offline arbeiten</b> (alle). Angebote erstellen und Listen bearbeiten wie gewohnt. Daten und Änderungen merkt sich der Browser, auch wenn du ihn schließt.</li>
-<li><b>Änderungen exportieren und schicken</b> (alle). Hast du offline etwas an den Listen geändert, auf dieser Seite „Änderungen exportieren“ klicken. Es entsteht eine kleine Datei <code>Angebote-Aenderungen_JJJJ-MM-TT.json</code>. Diese an die Datenverwaltung schicken.</li>
-<li><b>Online übernehmen</b> (Datenverwaltung). In der Online-Version auf dieser Seite jede erhaltene Änderungsdatei laden. Vorher wird angezeigt, was neu, geändert oder gelöscht wird; bestätigt wird mit „Änderungen übernehmen“. Mehrere Dateien von verschiedenen Kollegen einfach nacheinander laden.</li>
-<li><b>Neu verteilen</b> (Datenverwaltung). Danach erneut „Alle Daten exportieren“ und die neue Datei an alle schicken. Wer sie lokal lädt, hat den gemeinsamen neuen Stand.</li>
+<li><b>App öffnen</b> über den Link, den du bekommen hast. Die App ist immer automatisch aktuell, du musst nichts herunterladen.</li>
+<li><b>Datendatei laden</b> (<code>Angebote-Daten_….json</code>, bekommst du von der Datenverwaltung): oben auf „Datei auswählen“ klicken. Das musst du nur einmal machen – der Browser merkt sich die Daten, auch wenn du ihn schließt.</li>
+<li><b>Angebote schreiben</b> wie gewohnt.</li>
+<li><b>Etwas an Kunden, Positionen oder Prüfgrundlagen geändert?</b> Dann oben auf „Änderungen exportieren“ klicken und die Datei <code>Angebote-Aenderungen_….json</code> an die Datenverwaltung schicken. Erst dann gelten deine Änderungen für alle.</li>
+<li><b>Neue Datendatei bekommen?</b> Einfach wieder oben laden. Hast du noch eigene Änderungen, die du nicht exportiert hast, fordert dich die App vorher dazu auf.</li>
 </ol>
 </section>
 <section class="sec">
-<h2>Gut zu wissen</h2>
+<h2>Für die Datenverwaltung</h2>
+<ol class="steps">
+<li><b>Daten pflegen</b> in der Online-Version auf claude.ai. Nur dort ist die zentrale Datenbank.</li>
+<li><b>Änderungsdateien der Kollegen übernehmen:</b> oben laden, Vorschau prüfen, „Änderungen übernehmen“. Mehrere Dateien einfach nacheinander. Wurde ein Eintrag inzwischen auch online geändert, wird er nicht überschrieben, sondern angezeigt.</li>
+<li><b>Neue Datendatei verteilen:</b> oben „Alle Daten exportieren“ und die Datei an alle schicken – nach jeder größeren Änderung, damit alle denselben Stand haben.</li>
+</ol>
+</section>
+<section class="sec">
+<h2>Wichtig</h2>
 <ul class="steps">
-<li><b>Offline-Änderungen gelten erst nach der Übernahme für alle.</b> Bis dahin sieht sie nur der Rechner, auf dem sie gemacht wurden. Die lokale Datei kennt nur den Stand ihres letzten Exports.</li>
-<li><b>Neue App-Version = neue <code>index.html</code>.</b> Wenn die App verbessert wurde, verteilt die Datenverwaltung die neue <code>index.html</code> (aus GitHub) und die Exportdatei dort einmal neu laden. Ist die geladene Datei zu alt für die App, erscheint im Angebot ein roter Hinweis.</li>
-<li><b>Gleichzeitige Änderungen.</b> Wurde derselbe Eintrag online und offline geändert, wird er beim Übernehmen <i>nicht</i> überschrieben, sondern als Konflikt angezeigt. Dann online von Hand anpassen.</li>
-<li><b>Gemerkt wird je Browser.</b> Die geladenen Daten liegen nur in dem Browser auf dem Rechner, in dem du sie geladen hast. Ein anderer Browser oder Rechner braucht die Exportdatei erneut.</li>
-<li><b>Offene Änderungen zuerst exportieren.</b> Eine neue Exportdatei lässt sich erst laden, wenn eigene Änderungen exportiert (oder verworfen) sind – so geht nichts verloren. „Änderungen verwerfen“ und „Geladene Daten entfernen“ löschen noch nicht exportierte Änderungen.</li>
+<li><b>Die Datendatei ist vertraulich.</b> Sie enthält alle Kunden und Preise. Nur intern weitergeben (z. B. Firmenlaufwerk), nicht an private Adressen. Alte Dateien löschen.</li>
+<li><b>Ohne Datendatei</b> zeigt die App nur die leere Maske – keine Vorschau, kein Word-Export.</li>
+<li><b>Gemerkt wird pro Browser und Rechner.</b> Auf einem anderen Rechner oder in einem anderen Browser die Datendatei noch einmal laden.</li>
+<li><b>Rote Hinweis-Leiste im Angebot?</b> Dann ist die geladene Datendatei zu alt. Neue Datei bei der Datenverwaltung holen und laden.</li>
 </ul>
 </section>
 </div>
@@ -403,7 +401,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const dstr=v=>{if(!v)return '';const [y,m,d]=v.split('-');return d+'.'+m+'.'+y};
 
 /* ---------- Katalog */
-const DEFCAT=[]; // Positionen und Preise kommen ausschließlich aus der Datenbank bzw. der Exportdatei
+const DEFCAT=[]; // Positionen und Preise kommen ausschließlich aus der Datenbank bzw. der Datendatei
 let CAT=DEFCAT;
 const ABDEF=['Durchstrahlungsprüfung mit Selen 75 oder Iridium 192','Ultraschallprüfung','Dopplungsprüfung','Oberflächenrissprüfung Magnetpulverprüfung/Farbeindringprüfung','Sichtprüfung','Vakuumprüfung','Garantienähte','Tagessätze'];
 let ABMAP=new Map();const listFor=a=>ABMAP.get(String(a||'').trim())||'cat';
@@ -449,7 +447,7 @@ const nBlocked=r=>{const k=nKind(r);if(!k||!S||S.n.includes(r.id))return '';cons
 function renderNormChk(){let g='';$('norm').innerHTML=NROWS.slice().sort(nSort).map(r=>{const t=String(r.text||''),hd=r.gruppe!==g?'<p class="grp">'+esc(r.gruppe||'Ohne Gruppe')+'</p>':'';g=r.gruppe;const bl=nBlocked(r);return hd+'<label class="chk"'+(bl?' style="opacity:.5;cursor:not-allowed"':'')+'><input type="checkbox" data-nb="'+esc(r.id)+'"'+(S&&S.n.includes(r.id)?' checked':'')+(bl?' disabled':'')+'><div><b>'+esc(String(r.titel).replace(/:$/,''))+'</b><span>'+(bl?'Nicht zusammen mit „'+esc(bl)+'“ wählbar – beide regeln die RT-Ausführung.':esc(t.split('\n')[0].slice(0,140))+(t.length>140?' …':''))+'</span></div></label>'}).join('')||'<p class="hint">Keine Prüfgrundlagen angelegt.</p>'}
 
 /* ---------- Konditionen */
-// Vorgabewerte der Konditionen (Preise) kommen aus der Datenbank (einstellungen/konditionen) bzw. der Exportdatei
+// Vorgabewerte der Konditionen (Preise) kommen aus der Datenbank (einstellungen/konditionen) bzw. der Datendatei
 const KDEF={absender:'',bueroName:'',bueroOrt:'',bueroTel:'',bueroMail:'',mu:'',stdTrupp:'',stdPruef:'',wz1:'',wz2:'',bel:'',zHoehe:'',zz:'14 Tage netto',pausch:'',pauschGeb:'',kmPF:'',kmLF:'',bse:'',fahrtMn:'',zNacht:'',z9:'',zSa:'',zSo:'',zFt:'',rzVon:'06:00',rzBis:'18:00',z24:'',z12:'',ausl1:'',ausl2:'',stProz:'',stMin:'',mwst:19,mzh:''};
 const KTXT=['zz','pauschGeb','rzVon','rzBis','absender','bueroName','bueroOrt','bueroTel','bueroMail'];let KDEFOK=false;
 function gate(){const ok=KDEFOK&&PERSOK&&CAT.length>0&&!!TPL,was=!document.body.classList.contains('nodata');document.body.classList.toggle('nodata',!ok);if(!ok)$('paper').innerHTML='';else if(!was){try{preview()}catch(e){}}}
@@ -534,7 +532,7 @@ $('myes').addEventListener('click',()=>{S=blankS();renderNormChk();save();load()
 /* ---------- Texte */
 const pct=k=>(has(K(k))?num(K(k)).toLocaleString('de-DE'):'0')+' %';
 const ek=k=>eur(num(K(k)));
-// Unterzeichner (Name, Position, Telefon, Unterschrift) kommen aus der Datenbank bzw. der Exportdatei
+// Unterzeichner (Name, Position, Telefon, Unterschrift) kommen aus der Datenbank bzw. der Datendatei
 let PERS={},PERSOK=false;const NOP={name:'',pos:'',tel:''};
 const persIds=()=>Object.keys(PERS).sort((a,b)=>(Number(PERS[a].sort)||99)-(Number(PERS[b].sort)||99)||a.localeCompare(b));
 const sigKey=()=>{const k=S.k.sig;return k&&PERS[k]?k:(persIds()[0]||'')};
@@ -627,7 +625,7 @@ $('pvclose').addEventListener('click',()=>{$('pv').classList.remove('on');docume
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pv').classList.contains('on'))$('pvclose').click()});
 
 /* ---------- DOCX */
-// Word-Vorlage kommt aus der Datenbank (vorlage/teil0…) bzw. der Exportdatei
+// Word-Vorlage kommt aus der Datenbank (vorlage/teil0…) bzw. der Datendatei
 let TPL=null;
 function tplApply(o){if(o&&typeof o==='object'&&typeof o.doc==='string'&&Array.isArray(o.e)){TPL=o;gate()}}
 const b64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
@@ -781,7 +779,7 @@ $('kdefsave').addEventListener('click',async()=>{const m=$('kdefmsg'),b=$('kdefs
  KDEFARM=0;b.textContent='Aktuelle Werte als Standard-Vorgabe speichern';
  const o={};Object.keys(KDEF).forEach(k=>{if(k==='mzh'||k==='pausch'||k==='pauschGeb'){o[k]=KDEF[k];return}const v=K(k);o[k]=KTXT.includes(k)?v:(has(v)?num(v):'')});
  try{b.disabled=true;await ECOL.doc('konditionen').set(o);m.textContent='Gespeichert – gilt ab jetzt als Vorgabe für neue Angebote (offline nach dem nächsten Export).'}catch(e){m.className='msg err';m.textContent='Speichern nicht möglich ('+(e&&e.code||e)+').'}finally{b.disabled=false}});
-const OFFLINE='Offline-Modus: Noch keine Positionen geladen. Bitte auf der Seite „Datenabgleich“ die Exportdatei laden.';
+const OFFLINE='Offline-Modus: Noch keine Positionen geladen. Bitte auf der Seite „Datenabgleich“ die Datendatei laden.';
 function dbStatus(t,err){const e=$('dbst');e.textContent=t;e.className='dbst'+(err?' err':'')}
 function pMsg(t,err){const m=$('pmsg');m.textContent=t;m.className='msg'+(err?' err':'')}
 function dbErr(e){const c=e&&e.code;return c==='quota_exceeded'?'Die Datenbank ist voll – bitte nicht mehr benötigte Positionen löschen.':c==='invalid_argument'?'Keine Berechtigung zum Ändern oder ungültige Eingabe.':c==='resource_exhausted'?'Zu viele Änderungen auf einmal – bitte kurz warten.':'Speichern nicht möglich ('+(c||e)+').'}
@@ -969,7 +967,7 @@ $('nnew').addEventListener('submit',async e=>{
  try{await NCOL.add(r);$('nnew').reset();m.textContent='Zeile „'+r.titel+'“ angelegt (Nr. '+s+').';$('nn_titel').focus()}catch(err){m.className='msg err';m.textContent=dbErr(err)}
 });
 (async()=>{
- nStatus('Offline-Modus: Angezeigt wird die eingebaute Standardliste. Bearbeiten nach Laden einer Exportdatei (Seite „Datenabgleich“) oder online.');
+ nStatus('Offline-Modus: Angezeigt wird die eingebaute Standardliste. Bearbeiten nach Laden einer Datendatei (Seite „Datenabgleich“) oder online.');
  renderNormChk();
  if(!(window.claude&&window.claude.use))return;
  let db=null;try{db=await window.claude.use('db')}catch(e){}
@@ -1006,7 +1004,7 @@ function xUI(){
  const xb=$('xbanner');xb.hidden=!XLOCAL;
  if(XLOCAL){const st=XDATA&&XDATA.stand?new Date(XDATA.stand):null,sd=st&&!isNaN(st)?st.toLocaleDateString('de-DE'):'unbekannt';
   xb.className='dbst'+(XSTALE?' err':'');
-  xb.textContent=XSTALE?'Achtung: Die geladenen Offline-Daten (Stand '+sd+') stammen aus einer älteren Version der App – z. B. fehlen die Word-Vorlage, die Konditionen (Preise), die Unterzeichner oder die Abschnitte der Positionen. Bitte online auf der Seite „Datenabgleich“ neu exportieren und hier auf der Seite „Datenabgleich“ laden, oder dort „Geladene Daten entfernen“.':'Offline-Daten geladen (Stand '+sd+'). Änderungen an Kunden, Positionen und Prüfgrundlagen über die Seite „Datenabgleich“ online übernehmen.'}
+  xb.textContent=XSTALE?'Achtung: Die geladene Datendatei (Stand '+sd+') ist zu alt für diese Version der App – z. B. fehlen Vorlage, Konditionen oder Unterzeichner. Bitte bei der Datenverwaltung eine aktuelle Datendatei holen und auf der Seite „Datenabgleich“ laden.':'Daten geladen (Stand '+sd+'). Änderungen an Kunden, Positionen oder Prüfgrundlagen über die Seite „Datenabgleich“ an die Datenverwaltung schicken.'}
  $('xcnt').textContent=n?n+(n===1?' Änderung':' Änderungen')+' noch nicht online übernommen':'Keine offenen Änderungen';
  $('xcnth').textContent=n?'('+nk+' Kunden, '+np+' Positionen, '+nn+' Prüfgrundlagen'+(XCHG.exportiert?', bereits exportiert':'')+')':'';
  $('xexpc').disabled=!n;$('xdisc').hidden=!n;
@@ -1060,7 +1058,7 @@ $('xexp').addEventListener('click',async()=>{
  const name='Angebote-Daten_'+today()+'.json';
  try{await saveFile(name,new Blob([JSON.stringify(d)],{type:'application/json'}));m.textContent='Exportiert: '+name+' ('+d.kunden.length+' Kunden, '+d.positionen.length+' Positionen, '+d.normen.length+' Prüfgrundlagen)'}catch(e){xErr(m,e)}
 });
-// lokal: Exportdatei laden
+// lokal: Datendatei laden
 $('ximp').addEventListener('change',async e=>{
  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const m=$('xmsg2');m.className='msg';
  if(XLOCAL&&xCount()&&!XCHG.exportiert){m.className='msg err';m.textContent='Es gibt '+xCount()+' Änderungen, die noch nicht exportiert sind. Bitte zuerst „Änderungen exportieren“ – oder die Änderungen verwerfen.';return}
@@ -1090,7 +1088,7 @@ const xRestore=()=>{let t=null,c=null;try{t=localStorage.getItem(XKEY);c=localSt
 // online: Änderungsdatei prüfen und übernehmen
 let XPLAN=null;
 function xPlan(d){
- if(!d||d.format!=='angebot-aenderungen')throw new Error(d&&d.format==='angebot-export'?'das ist eine vollständige Exportdatei, keine Änderungsdatei':'keine Änderungsdatei');
+ if(!d||d.format!=='angebot-aenderungen')throw new Error(d&&d.format==='angebot-export'?'das ist eine vollständige Datendatei, keine Änderungsdatei':'keine Änderungsdatei');
  const live={kunden:new Map(KROWS.map(r=>[r.id,r])),positionen:new Map((PLIVE?PROWS:[]).map(r=>[r.id,r])),normen:new Map((NLIVE?NROWS:[]).map(r=>[r.id,r]))};
  const plan={ops:[],neu:0,geaendert:0,geloescht:0,schon:0,konflikt:[]};
  ['kunden','positionen','normen'].forEach(kind=>{Object.entries(d[kind]||{}).forEach(([id,c])=>{
@@ -1133,7 +1131,7 @@ $('xapply').addEventListener('click',async()=>{
 });
 $('kpick').addEventListener('input',e=>{const k=KMAP.get(e.target.value);if(!k)return;useKunde(k);e.target.value='';e.target.blur()});
 (async()=>{
- kStatus('Offline-Modus: Keine Kundendatenbank verbunden. Unten kannst du eine Exportdatei aus der Online-Version laden.');
+ kStatus('Offline-Modus: Keine Kundendatenbank verbunden. Unten kannst du eine Datendatei aus der Online-Version laden.');
  xRestore();
  if(!(window.claude&&window.claude.use))return;
  let db=null;try{db=await window.claude.use('db')}catch(e){}
