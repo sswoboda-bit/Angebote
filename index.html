@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angebot erstellen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhiges Büro-Werkzeug, klar und sachlich, nichts lenkt ab
+   IDEA: ein ausgefüllter Angebotsbogen auf dem Schreibtisch – ein Formular von oben nach unten
+   PICTURE: das Formular selbst; rechts die laufende Angebotssumme wie ein Kassenzettel
+   COLOUR and TYPE: Stein #e7e4df, Schwarz, Ziegelrot #c8371e als einziger Akzent, weiße Bögen; Schibsted Grotesk
+   LAYOUT: eine Spalte Abschnitte, rechts klebende Summe ab 980px; mobil gestapelt, Summe als Leiste unten */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#eeeae4);--mute:light-dark(#6a645d,#a69e94);--line:light-dark(#d6d1ca,#3a3530);--acc:#c8371e;--acc2:light-dark(#a92a14,#e4573d);--in:light-dark(#fbfaf8,#1b1917)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:none;margin:0;padding:clamp(20px,2.5vw,36px) max(2vw,14px) 120px;display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media(min-width:1100px){.wrap{grid-template-columns:minmax(0,1fr) minmax(420px,44%);align-items:start}}
+header h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;color:var(--mute);max-width:62ch}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px clamp(14px,2.5vw,26px);margin-bottom:16px}
+.sec h2{font-size:20px;margin:0 0 4px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.sec h2 small{font-size:13px;font-weight:400;color:var(--mute)}
+.hint{font-size:13px;color:var(--mute);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px}
+.grid .w2{grid-column:1/-1}
+label{display:block;font-size:13px;font-weight:500;margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--in);border:1px solid var(--line);border-radius:4px;padding:9px 10px;min-height:44px}
+textarea{min-height:64px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button{font:inherit;font-size:15px;min-height:44px;border-radius:4px;cursor:pointer;padding:0 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+button.pri:hover{background:var(--acc2)}
+button.ghost{border:0;background:none;color:var(--mute);padding:0 8px}
+button.ghost:hover{color:var(--acc)}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;font-weight:500;color:var(--mute);text-align:left;padding:0 6px 6px}
+td{padding:4px 6px;vertical-align:top}
+.pos td:nth-child(1){width:36px;padding-top:15px;color:var(--mute);font-size:14px}
+.pos .num{text-align:right}
+.pos td.sum{padding-top:15px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pos input.u{width:90px}.pos input.q{width:90px}.pos input.p{width:120px}
+@media(max-width:700px){.pos thead{display:none}.pos tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-top:1px solid var(--line);padding:10px 0}.pos td{padding:0}.pos td:nth-child(1){display:none}.pos td.t{grid-column:1/-1}.pos input.u,.pos input.q,.pos input.p{width:100%}.pos td.sum{grid-column:1/3;padding-top:4px;text-align:left}.pos td.x{text-align:right}}
+.zp{list-style:none;margin:0;padding:0}
+.zp li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.zp li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.zp li span:first-child{flex:1 1 0;overflow-wrap:anywhere}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:500;min-height:32px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.chk input{width:20px;min-height:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--acc)}
+.chk b{display:block;font-size:15px}.chk span{font-size:13px;color:var(--mute)}
+.grp{font-size:13px;font-weight:700;margin:14px 0 2px}
+aside{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;padding-bottom:20px}
+.pvhead{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;font-size:13px;color:var(--mute)}
+.paper{background:#fff;color:#111;font:12px/1.45 Arial,Helvetica,sans-serif;padding:34px 38px 40px;border:1px solid var(--line);border-radius:3px;box-shadow:0 2px 10px rgba(0,0,0,.08);hyphens:auto}
+.paper p{margin:0 0 9px}.paper h4{font-size:12px;margin:16px 0 8px;text-decoration:underline}.paper h5{font-size:12px;margin:12px 0 6px;text-decoration:underline;font-weight:700}
+.paper .lh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}.paper .snd{font-size:8px;text-decoration:underline;margin-top:34px}
+.paper .logo{white-space:nowrap;color:#c8371e;font-weight:700;font-size:15px;line-height:1;text-align:right;letter-spacing:.5px}.paper .logo small{display:block;font-size:9px;letter-spacing:2px;color:#111}
+.paper .adr b{display:block}.paper .meta{display:flex;justify-content:space-between;gap:10px}
+.paper table{width:100%;border-collapse:collapse;margin:4px 0 8px;font-size:11px}.paper th,.paper td{border:1px solid #999;padding:3px 5px;vertical-align:top;text-align:left;color:#111}.paper th{background:#d9d9d9;font-size:10.5px}
+.paper td.r,.paper th.r{text-align:right;white-space:nowrap}.paper td.c{text-align:center}.paper td.l{font-weight:700;width:32%}
+.paper ul{margin:0 0 9px;padding-left:22px}.paper li{display:flex;justify-content:space-between;max-width:78%}
+.paper .tb{display:inline-block;width:2.2em}.paper .ph{background:#fde6e1;color:#a92a14;padding:0 3px;border-radius:2px}
+.pvclose{display:none}
+.slip{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:6px;padding:20px}
+.slip .k{font-size:13px;color:var(--mute)}
+.slip .big{font-size:clamp(30px,3.4vw,40px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.slip dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:14px 0;font-size:14px}
+.slip dd{margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.slip button{width:100%;margin-top:8px}
+.msg{font-size:13px;margin-top:10px;min-height:1.4em}
+.msg.err{color:var(--acc2)}
+.warn{font-size:13px;color:var(--acc2);margin-top:6px}
+.sample{font-size:12px;color:var(--mute);margin-top:8px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.on{display:flex}
+.modal div{background:var(--panel);border-radius:6px;padding:22px;max-width:380px}
+.modal p{margin:0 0 16px}.modal .row{display:flex;gap:8px;justify-content:flex-end}
+@media(max-width:1099px){aside{position:static;max-height:none;overflow:visible;padding:0}aside .slip{position:fixed;left:0;right:0;bottom:0;z-index:10}#pv{display:none;position:fixed;inset:0;z-index:30;overflow:auto;background:var(--bg);padding:14px}#pv.on{display:block}.pvclose{display:inline-flex;align-items:center}body.pvopen{overflow:hidden}}
+@media(min-width:1100px){#pvbtn{display:none}}
+@media(max-width:1099px){.slip{border-radius:0;border-left:0;border-right:0;padding:10px max(4vw,14px);display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px}.slip dl,.slip .k2,.slip .sample,.slip .sec2{display:none}.slip .big{font-size:24px}.slip button{width:auto;margin:0}.slip .msg{flex-basis:100%;margin:0;min-height:0}.slip{display:flex;flex-wrap:wrap;gap:6px 8px}.slip>div:first-child{flex:1 1 130px}.slip .big{font-size:22px}.slip .k{font-size:12px}#pvbtn{flex:none}.slip #go{flex:none;padding:0 12px}.pvhead{gap:10px}.pvhead button{flex:none}}
+@media(prefers-reduced-motion:no-preference){.slip .big{transition:color .3s}.slip .big.flash{color:var(--acc)}}
+[hidden]{display:none!important}
+.tabs{max-width:none;margin:0;padding:16px max(2vw,14px) 0;display:flex;gap:8px}
+.tabs button{border-radius:999px;background:none}
+.tabs button[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.wrap1{max-width:none;margin:0;padding:clamp(20px,2.5vw,36px) max(2vw,14px) 80px}
+.wrap1 header{margin-bottom:20px}
+.dbst{font-size:14px;margin:0 0 16px;color:var(--mute)}.dbst.err{color:var(--acc2)}
+.ptool{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-bottom:12px}
+.ptool>div{flex:1 1 220px}.ptool .cnt{flex:none;font-size:13px;color:var(--mute);padding-bottom:12px}
+.pgrid{display:grid;grid-template-columns:minmax(140px,1fr) minmax(160px,1.1fr) minmax(200px,2fr) 90px 100px minmax(100px,.7fr) 110px;gap:8px;align-items:start}
+.phead{font-size:12px;font-weight:500;color:var(--mute);padding:0 0 6px;border-bottom:1px solid var(--line)}
+.prow{padding:8px 0;border-bottom:1px solid var(--line)}
+.prow textarea{min-height:44px}
+.prow input[readonly],.prow textarea[readonly]{background:transparent;border-color:transparent;resize:none}
+input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
+.pdel{text-align:right}.pdel button.arm{color:#fff;background:var(--acc);border-radius:4px}
+#pnew .row{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+@media(max-width:860px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.phead{display:none}.prow>[data-pl]::before{content:attr(data-pl);display:block;font-size:12px;color:var(--mute);margin-bottom:2px}.prow>.pk,.prow>.pt{grid-column:1/-1}.pdel{grid-column:1/-1}}
+.krow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) auto;gap:6px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.krow b{display:block;font-size:15px}.krow small{color:var(--mute);font-size:13px}
+.krow .adr2{font-size:14px}.krow .act{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap}
+.krow .act button{min-height:36px;padding:0 10px;font-size:14px}
+.krow .act button.arm{color:#fff;background:var(--acc);border-color:var(--acc)}
+.land{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--acc2);margin-left:6px}
+#ked .row{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+@media(max-width:760px){.krow{grid-template-columns:minmax(0,1fr)}.krow .act{justify-content:flex-start}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ngrid{display:grid;grid-template-columns:70px minmax(140px,.8fr) minmax(180px,1.1fr) minmax(300px,3fr) 120px;gap:8px;align-items:start}
+.nrow{padding:8px 0;border-bottom:1px solid var(--line)}
+.nrow textarea{min-height:88px}
+.nrow input[readonly],.nrow textarea[readonly]{background:transparent;border-color:transparent;resize:none}
+#nnew .row{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.pos input.ab{margin-top:4px;font-size:13px;min-height:30px;padding:3px 8px;color:var(--mute)}
+.pos input.ab:focus{color:var(--ink)}
+.pos .dopl{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-top:4px;cursor:pointer}.dopl[hidden]{display:none}body.nodata #pv,body.nodata #go,body.nodata #pvbtn{display:none!important}body:not(.nodata) #nodatahint{display:none}.syncgrid{display:grid;gap:16px;max-width:1100px}.steps{margin:0;padding-left:22px}.steps li{margin:0 0 10px;line-height:1.5}.steps li:last-child{margin-bottom:0}.mzt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.mzt td{padding:8px 4px;border-bottom:1px solid var(--line)}.mzt td.r{text-align:right;white-space:nowrap}.mzt tr.tot td{font-weight:700;font-size:20px;border-bottom:0;border-top:2px solid var(--ink)}.mzt tr.neg td{color:var(--err,#c33)}.pos .dopl input{width:16px;min-height:16px;height:16px;accent-color:var(--acc)}.pos .dopmsg{display:block;font-size:12px;color:var(--acc2)}
+.segs{display:flex;flex-wrap:wrap;gap:12px 24px;margin:14px 0 4px}.seglab{display:block;font-size:13px;font-weight:500;margin-bottom:4px}.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:38px;font-size:14px;padding:0 12px;background:var(--in)}.seg button+button{border-left:1px solid var(--line)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+</style>
+</head>
+<body class="nodata">
+<nav class="tabs" aria-label="Bereiche"><button type="button" data-view="angebot" aria-current="page">Angebot</button><button type="button" data-view="mindest" aria-current="false">Mindestumsatz</button><button type="button" data-view="positionen" aria-current="false">Positionen</button><button type="button" data-view="kunden" aria-current="false">Kunden</button><button type="button" data-view="normen" aria-current="false">Prüfgrundlagen</button><button type="button" data-view="abgleich" aria-current="false">Datenabgleich</button></nav>
+<div class="wrap" id="vang">
+<main>
+<p class="dbst" id="xbanner" hidden style="margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel)"></p>
+<header style="margin-bottom:20px">
+<h1>Angebot erstellen</h1>
+<p>Felder ausfüllen, Positionen eintragen, fertig. Das Word-Angebot kommt direkt in der neuen TÜV-AUSTRIA-Vorlage.</p>
+</header>
+
+<section class="sec">
+<h2>Kunde</h2>
+<div class="grid">
+<div class="w2" id="kpickw" hidden><label for="kpick">Aus Kundendatenbank übernehmen</label><input id="kpick" list="kdl" placeholder="Firma oder Ort eintippen und auswählen …" autocomplete="off"><datalist id="kdl"></datalist></div>
+<div class="w2"><label for="firma">Firma</label><input id="firma" placeholder="z. B. Musterbau GmbH"></div>
+<div><label for="anrede">Anrede</label><select id="anrede"><option>Herr</option><option>Frau</option><option value="">keine</option></select></div>
+<div><label for="vorname">Vorname</label><input id="vorname" placeholder="z. B. Max"></div>
+<div><label for="nachname">Nachname</label><input id="nachname" placeholder="z. B. Mustermann"></div>
+<div><label for="str">Straße</label><input id="str" placeholder="z. B. Musterstraße 1"></div>
+<div><label for="ort">PLZ Ort</label><input id="ort" placeholder="z. B. 39104 Magdeburg"></div>
+<div><label for="land">Land (nur bei Ausland)</label><input id="land" placeholder="leer = Deutschland"></div>
+<div><label for="tel">Telefon</label><input id="tel" placeholder="z. B. +49 391 1234567"></div>
+<div class="w2"><label for="mail">E-Mail</label><input id="mail" type="email" placeholder="z. B. max.mustermann@musterbau.de"></div>
+</div>
+</section>
+
+<section class="sec">
+<h2>Angebot &amp; Projekt</h2>
+<div class="grid">
+<div><label for="nr">Angebotsnummer</label><input id="nr" placeholder="M-___/11/26"></div>
+<div><label for="datum">Datum</label><input id="datum" type="date"></div>
+<div><label for="gueltig">Preise gültig bis</label><input id="gueltig" type="date"></div>
+<div class="w2"><label for="bezug">Bezug</label><input id="bezug" placeholder="Ihre Anfrage vom … zum LV …"></div>
+<div class="w2"><label for="bv">Bauvorhaben</label><textarea id="bv" placeholder="z. B. Neubau Gasleitung, Musterstraße 1, 39104 Magdeburg"></textarea></div>
+<div><label for="zeit">Ausführungszeitraum</label><input id="zeit" placeholder="z. B. 01.01.2027 bis 31.12.2027"></div>
+<div><label for="titel">Überschrift der Leistung</label><input id="titel" placeholder="Zerstörungsfreie Werkstoffprüfung"></div>
+<div class="w2"><label for="zusatz">Zusatz zur Preisgültigkeit (optional)</label><input id="zusatz" placeholder="z. B. Für Leistungen ab 01.01.2027 erhöhen sich die Preise um 8 %."></div>
+</div>
+</section>
+
+<section class="sec">
+<h2>Leistungen <small>Text aus der Liste wählen oder frei schreiben</small></h2>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><label for="pgsel" style="margin:0">Positionen anzeigen für</label><select id="pgsel" style="width:auto;min-width:200px"><option value="">Alle Gruppen</option></select><span class="hint" style="margin:0">Positionen ohne Gruppe (z. B. Prüfbericht) sind immer dabei.</span></div>
+<p class="hint">Menge leer lassen = Bedarfsposition (steht im Angebot, zählt nicht zur Summe).</p>
+<table class="pos"><thead><tr><th>Pos.</th><th>Leistung</th><th>Einheit</th><th class="num">Menge</th><th class="num">Preis €</th><th class="num">Gesamt</th><th></th></tr></thead><tbody id="pos"></tbody></table>
+<button id="addpos" type="button" style="margin-top:10px">+ Position hinzufügen</button>
+<datalist id="cat"></datalist><div id="catlists" hidden></div><datalist id="abl"></datalist>
+</section>
+
+<section class="sec">
+<h2>Konditionen</h2>
+<p class="hint">Vorgaben sind eingetragen – nur ändern, was beim Kunden abweicht. Leere Felder entfallen im Angebot.</p>
+<div class="grid" id="kmain"></div>
+<div class="segs" id="ksegs">
+<div><span class="seglab">Arbeitszeit (Mindestumsatz / Tagessatz)</span><div class="seg"><button type="button" data-seg="muh" data-v="8">8 Stunden</button><button type="button" data-seg="muh" data-v="10">10 Stunden</button></div></div>
+<div><span class="seglab">Unterzeichner / Ansprechpartner</span><div class="seg" id="sigseg"></div></div>
+<div><span class="seglab">Unterschrift einfügen</span><div class="seg"><button type="button" data-seg="sigImg" data-v="1">mit Unterschrift</button><button type="button" data-seg="sigImg" data-v="0">ohne</button></div></div>
+</div>
+<details><summary>Weitere Konditionen (Zuschläge, Auslöse, Absagen …)</summary><div class="grid" id="kmore" style="margin-top:12px"></div></details>
+<div class="row" id="kdefw" hidden style="margin-top:14px"><button type="button" id="kdefsave">Aktuelle Werte als Standard-Vorgabe speichern</button><span class="msg" id="kdefmsg" role="status"></span></div>
+<p class="grp" style="margin-top:18px">Diese Zusatzpositionen kommen ins Angebot</p>
+<ul class="zp" id="zp"></ul>
+</section>
+
+<section class="sec">
+<h2>Prüf- und Bewertungsgrundlagen</h2>
+<p class="hint">Haken setzen für jede Zeile, die in die Normentabelle soll. Die Liste pflegst du im Reiter „Prüfgrundlagen“.</p>
+<div id="norm"></div>
+</section>
+</main>
+
+<aside>
+<div class="slip">
+<div><div class="k">Angebotssumme netto</div><div class="big" id="sum">0,00 €</div></div>
+<dl><dt>MwSt.</dt><dd id="vat"></dd><dt>Brutto</dt><dd id="gross"></dd><dt>Positionen</dt><dd id="npos"></dd><dt>Mindestumsatz</dt><dd id="mu"></dd></dl>
+<button class="pri" id="go" type="button">Word-Angebot herunterladen</button>
+<div class="msg" id="msg" role="status"></div>
+<button id="pvbtn" type="button">Vorschau</button>
+<button id="reset" type="button" class="sec2">Neues Angebot</button>
+</div>
+<div class="sec" id="nodatahint"><h2>Keine Daten geladen</h2><p class="hint">Vorschau und Word-Export erscheinen, sobald Positionen, Konditionen und Unterzeichner geladen sind. In der lokalen bzw. veröffentlichten Version lädst du dafür die Exportdatei auf der Seite „Datenabgleich“.</p><button type="button" data-view="abgleich">Zum Datenabgleich</button></div>
+<div id="pv"><div class="pvhead"><span>Live-Vorschau – Seitenumbrüche und Abstände können im Word-Dokument leicht abweichen</span><button class="pvclose" id="pvclose" type="button">Schließen</button></div><div class="paper" id="paper"></div></div>
+</aside>
+</div>
+
+<div class="wrap1" id="vpos" hidden>
+<header>
+<h1>Positionen</h1>
+<p>Die Liste, aus der du im Angebot unter „Leistungen“ auswählst. Änderungen werden sofort gespeichert und gelten für alle neuen Angebote.</p>
+</header>
+<p class="dbst" id="dbst" role="status"></p>
+
+<section class="sec" id="pnewsec" hidden>
+<h2>Neue Position</h2>
+<form id="pnew">
+<div class="grid">
+<div><label for="n_kurz">Kurzname (zum Auswählen)</label><input id="n_kurz" required placeholder="z. B. RT DN 100 (HIT)"></div>
+<div><label for="n_abschnitt">Abschnitt im Angebot (leer = ohne)</label><input id="n_abschnitt" list="abl" placeholder="z. B. Ultraschallprüfung"></div>
+<div><label for="n_gruppe">Gruppe (optional)</label><input id="n_gruppe" list="pgl" placeholder="z. B. HIT, ONTRAS"></div>
+<div class="w2"><label for="n_text">Leistungstext im Angebot (kurz halten, Norm steht in den Prüfgrundlagen)</label><textarea id="n_text" required></textarea></div>
+<div><label for="n_einheit">Einheit</label><input id="n_einheit" required value="Stück" placeholder="Stück"></div>
+<div><label for="n_preis">Preis €</label><input id="n_preis" required inputmode="decimal" placeholder="0,00"></div>
+</div>
+<div class="row"><button class="pri" type="submit">Position anlegen</button><span class="msg" id="pmsg" role="status"></span></div>
+</form>
+</section>
+
+<section class="sec">
+<div class="ptool">
+<div><label for="pq">Suchen</label><input id="pq" type="search" placeholder="Kurzname oder Text"></div>
+<div><label for="pg">Gruppe</label><select id="pg"><option value="">Alle Gruppen</option></select></div>
+<span class="cnt" id="pcount"></span>
+</div>
+<div class="phead pgrid"><span>Kurzname</span><span>Abschnitt</span><span>Leistungstext</span><span>Einheit</span><span>Preis €</span><span>Gruppe</span><span></span></div>
+<div id="plist"></div>
+<datalist id="pgl"></datalist>
+</section>
+</div>
+
+<div class="wrap1" id="vkun" hidden>
+<header>
+<h1>Kunden</h1>
+<p>Kundenadressen für deine Angebote. Im Angebot unter „Kunde“ wählst du einen Kunden aus – Firma, Adresse und Ansprechpartner werden dann eingetragen. Das Land steht nur bei Kunden außerhalb Deutschlands.</p>
+</header>
+<p class="dbst" id="kst" role="status"></p>
+<section class="sec" id="kedsec" hidden>
+<h2 id="kedh">Neuer Kunde</h2>
+<form id="ked">
+<div class="grid">
+<div class="w2"><label for="k_firma">Firma</label><input id="k_firma" required></div>
+<div class="w2"><label for="k_strasse">Straße und Hausnummer</label><input id="k_strasse"></div>
+<div><label for="k_plz">PLZ</label><input id="k_plz"></div>
+<div><label for="k_ort">Ort</label><input id="k_ort"></div>
+<div><label for="k_land">Land (nur bei Ausland)</label><input id="k_land" list="kll" placeholder="leer = Deutschland"></div>
+<div><label for="k_anrede">Anrede</label><select id="k_anrede"><option value="">keine</option><option>Herr</option><option>Frau</option></select></div>
+<div><label for="k_vorname">Vorname</label><input id="k_vorname"></div>
+<div><label for="k_nachname">Nachname</label><input id="k_nachname"></div>
+<div><label for="k_tel">Telefon</label><input id="k_tel"></div>
+<div><label for="k_mail">E-Mail</label><input id="k_mail" type="email"></div>
+</div>
+<div class="row"><button class="pri" type="submit" id="ksave">Kunde anlegen</button><button type="button" id="kcancel" hidden>Abbrechen</button><span class="msg" id="kmsg" role="status"></span></div>
+</form>
+<datalist id="kll"></datalist>
+</section>
+<section class="sec" id="xsec">
+<h2>Daten <small id="xstand"></small></h2>
+<div id="xon" hidden>
+<p class="hint"><b>1. Daten mitnehmen:</b> Lädt alle Kunden, Positionen und Prüfgrundlagen als Datei herunter. In der lokal gespeicherten <code>index.html</code> lädst du diese Datei und kannst dort auswählen und bearbeiten.</p>
+<button type="button" id="xexp">Alle Daten exportieren</button> <span class="msg" id="xmsg" role="status"></span>
+<p class="hint" style="margin-top:16px"><b>2. Offline-Änderungen übernehmen:</b> Lade hier die Datei, die du lokal über „Änderungen exportieren“ erstellt hast. Du siehst vorher, was übernommen wird.</p>
+<input type="file" id="ximpc" accept=".json,application/json" aria-label="Änderungsdatei laden" style="max-width:420px">
+<div id="xprev" class="msg" role="status"></div>
+<button type="button" class="pri" id="xapply" hidden>Änderungen übernehmen</button>
+</div>
+<div id="xoff">
+<p class="hint">Hier ist keine Datenbank verbunden. Lade die Exportdatei (<code>Angebote-Daten_….json</code>), die du von der Datenverwaltung bekommen hast. Danach kannst du Kunden, Positionen und Prüfgrundlagen auswählen und bearbeiten – die Änderungen werden in diesem Browser gemerkt, bis du sie exportierst und an die Datenverwaltung schickst.</p>
+<input type="file" id="ximp" accept=".json,application/json" aria-label="Exportdatei laden" style="max-width:420px"> <span class="msg" id="xmsg2" role="status"></span>
+<div id="xchg" hidden style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line)">
+<p style="margin:0 0 8px"><b id="xcnt"></b> <span class="hint" id="xcnth"></span></p>
+<button type="button" class="pri" id="xexpc">Änderungen exportieren</button> <button type="button" class="ghost" id="xdisc">Änderungen verwerfen</button> <span class="msg" id="xmsg3" role="status"></span>
+</div>
+<p style="margin-top:12px"><button type="button" id="xclr" class="ghost" hidden>Geladene Daten entfernen</button></p>
+</div>
+</section>
+
+<section class="sec">
+<div class="ptool">
+<div><label for="kq">Suchen</label><input id="kq" type="search" placeholder="Firma, Ort, PLZ oder Ansprechpartner"></div>
+<div><label for="kl">Land</label><select id="kl"><option value="">Alle Länder</option></select></div>
+<span class="cnt" id="kcount"></span>
+</div>
+<div id="klist"></div>
+<button id="kmorebtn" type="button" hidden style="margin-top:12px">Weitere anzeigen</button>
+</section>
+</div>
+
+<div class="wrap1" id="vsync" hidden>
+<header>
+<h1>Datenabgleich online ↔ offline</h1>
+<p>Hier bringst du Kunden, Positionen und Prüfgrundlagen von der Online-Version (Claude-Artifact) in die lokal gespeicherte <code>index.html</code> und Änderungen von dort wieder zurück.</p>
+</header>
+<div class="syncgrid">
+<div id="xslot"></div>
+<section class="sec">
+<h2>Wer macht was?</h2>
+<ul class="steps">
+<li><b>Datenverwaltung (eine Person).</b> Nur sie hat Zugang zur Online-Version und zu GitHub. Sie pflegt die zentrale Datenbank, stellt allen die aktuelle <code>index.html</code> und die Exportdatei bereit und übernimmt die Änderungen der anderen.</li>
+<li><b>Alle anderen (offline).</b> Arbeiten mit der <code>index.html</code> und der Exportdatei, die sie von der Datenverwaltung bekommen. Ändern sie Kunden, Positionen oder Prüfgrundlagen, exportieren sie die Änderungen und schicken die Änderungsdatei (z. B. per E-Mail) an die Datenverwaltung.</li>
+<li><b>Zusammenführen.</b> Erst wenn die Datenverwaltung die Änderungsdatei online übernommen hat, sind die Änderungen im System. Danach exportiert sie neu und verteilt die neue Exportdatei an alle – so haben wieder alle denselben Stand, auch mit den Änderungen der Kollegen.</li>
+</ul>
+</section>
+<section class="sec">
+<h2>So funktioniert es</h2>
+<ol class="steps">
+<li><b>Online exportieren</b> (Datenverwaltung). In der Online-Version auf dieser Seite „Alle Daten exportieren“ klicken. Es entsteht eine Datei <code>Angebote-Daten_JJJJ-MM-TT.json</code>. Sie enthält immer <i>alle drei</i> Listen: Kunden, Positionen und Prüfgrundlagen.</li>
+<li><b>Lokal laden</b> (alle). Die <code>index.html</code> von der Datenverwaltung im Browser öffnen, auf dieser Seite die Exportdatei auswählen. Danach stehen alle Listen im Angebot zur Auswahl und können auf ihren Seiten bearbeitet werden.</li>
+<li><b>Offline arbeiten</b> (alle). Angebote erstellen und Listen bearbeiten wie gewohnt. Daten und Änderungen merkt sich der Browser, auch wenn du ihn schließt.</li>
+<li><b>Änderungen exportieren und schicken</b> (alle). Hast du offline etwas an den Listen geändert, auf dieser Seite „Änderungen exportieren“ klicken. Es entsteht eine kleine Datei <code>Angebote-Aenderungen_JJJJ-MM-TT.json</code>. Diese an die Datenverwaltung schicken.</li>
+<li><b>Online übernehmen</b> (Datenverwaltung). In der Online-Version auf dieser Seite jede erhaltene Änderungsdatei laden. Vorher wird angezeigt, was neu, geändert oder gelöscht wird; bestätigt wird mit „Änderungen übernehmen“. Mehrere Dateien von verschiedenen Kollegen einfach nacheinander laden.</li>
+<li><b>Neu verteilen</b> (Datenverwaltung). Danach erneut „Alle Daten exportieren“ und die neue Datei an alle schicken. Wer sie lokal lädt, hat den gemeinsamen neuen Stand.</li>
+</ol>
+</section>
+<section class="sec">
+<h2>Gut zu wissen</h2>
+<ul class="steps">
+<li><b>Offline-Änderungen gelten erst nach der Übernahme für alle.</b> Bis dahin sieht sie nur der Rechner, auf dem sie gemacht wurden. Die lokale Datei kennt nur den Stand ihres letzten Exports.</li>
+<li><b>Neue App-Version = neue <code>index.html</code>.</b> Wenn die App verbessert wurde, verteilt die Datenverwaltung die neue <code>index.html</code> (aus GitHub) und die Exportdatei dort einmal neu laden. Ist die geladene Datei zu alt für die App, erscheint im Angebot ein roter Hinweis.</li>
+<li><b>Gleichzeitige Änderungen.</b> Wurde derselbe Eintrag online und offline geändert, wird er beim Übernehmen <i>nicht</i> überschrieben, sondern als Konflikt angezeigt. Dann online von Hand anpassen.</li>
+<li><b>Gemerkt wird je Browser.</b> Die geladenen Daten liegen nur in dem Browser auf dem Rechner, in dem du sie geladen hast. Ein anderer Browser oder Rechner braucht die Exportdatei erneut.</li>
+<li><b>Offene Änderungen zuerst exportieren.</b> Eine neue Exportdatei lässt sich erst laden, wenn eigene Änderungen exportiert (oder verworfen) sind – so geht nichts verloren. „Änderungen verwerfen“ und „Geladene Daten entfernen“ löschen noch nicht exportierte Änderungen.</li>
+</ul>
+</section>
+</div>
+</div>
+
+<div class="wrap1" id="vmu" hidden>
+<header>
+<h1>Mindestumsatz berechnen</h1>
+<p>Umsatz aus der Arbeitszeit aller Prüfer, abzüglich der Fahrtkosten, die über Kilometergeld oder An- und Abfahrtspauschale ohnehin berechnet werden. Das Ergebnis kannst du direkt ins Angebot übernehmen.</p>
+</header>
+<section class="sec" style="max-width:900px">
+<h2>Eingaben</h2>
+<div class="grid">
+<div><label for="mz_km">An- und Abfahrt (km gesamt)</label><input id="mz_km" data-mz="km" inputmode="decimal" placeholder="z. B. 120"></div>
+<div><label for="mz_h">Umsatz pro Stunde und Prüfer (€)</label><input id="mz_h" data-mz="h" inputmode="decimal"></div>
+<div><label for="mz_kms">€ pro Kilometer</label><input id="mz_kms" data-mz="kms" inputmode="decimal"></div>
+<div><label for="mz_n">Anzahl der Prüfer</label><input id="mz_n" data-mz="n" inputmode="numeric"></div>
+<div><label for="mz_az">Arbeitszeit (h)</label><input id="mz_az" data-mz="az" inputmode="decimal"></div>
+</div>
+<p class="hint" id="mzph" hidden style="margin-top:12px">Im Angebot ist eine An- und Abfahrtspauschale eingetragen. Abgezogen wird deshalb die Pauschale statt km × €/km. Ohne Pauschale gelten wieder die Kilometer.</p>
+</section>
+<section class="sec" style="max-width:900px">
+<h2>Ergebnis</h2>
+<table class="mzt" id="mzt"></table>
+<div class="row" style="margin-top:16px"><button class="pri" id="mzgo" type="button">Als Mindestumsatz ins Angebot übernehmen</button><span class="msg" id="mzmsg" role="status"></span></div>
+</section>
+</div>
+
+<div class="wrap1" id="vnorm" hidden>
+<header>
+<h1>Prüf- und Bewertungsgrundlagen</h1>
+<p>Die Zeilen, die du im Angebot unter „Prüf- und Bewertungsgrundlagen“ ankreuzen kannst. Titel steht in der linken Spalte der Normentabelle, der Text rechts. Die Nr. legt die Reihenfolge im Angebot fest.</p>
+</header>
+<p class="dbst" id="nst" role="status"></p>
+<section class="sec" id="nnewsec" hidden>
+<h2>Neue Zeile</h2>
+<form id="nnew">
+<div class="grid">
+<div><label for="nn_gruppe">Gruppe</label><input id="nn_gruppe" list="ngl" required placeholder="z. B. DIN EN, ONTRAS"></div>
+<div><label for="nn_sort">Nr. (Reihenfolge)</label><input id="nn_sort" inputmode="numeric" placeholder="z. B. 55"></div>
+<div class="w2"><label for="nn_titel">Titel (linke Spalte)</label><input id="nn_titel" required placeholder="z. B. Ultraschallprüfung (UT):"></div>
+<div class="w2"><label for="nn_text">Text (rechte Spalte)</label><textarea id="nn_text" required rows="4"></textarea></div>
+</div>
+<div class="row"><button class="pri" type="submit">Zeile anlegen</button><span class="msg" id="nmsg" role="status"></span></div>
+</form>
+</section>
+<section class="sec">
+<div class="ptool">
+<div><label for="nq">Suchen</label><input id="nq" type="search" placeholder="Titel oder Text"></div>
+<div><label for="ng">Gruppe</label><select id="ng"><option value="">Alle Gruppen</option></select></div>
+<span class="cnt" id="ncount"></span>
+</div>
+<div class="phead ngrid"><span>Nr.</span><span>Gruppe</span><span>Titel</span><span>Text</span><span></span></div>
+<div id="nlist"></div>
+<datalist id="ngl"></datalist>
+</section>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div><p>Alle Eingaben löschen und ein neues Angebot beginnen? Die Konditionen werden auf die Vorgaben zurückgesetzt.</p><div class="row"><button id="mno" type="button">Abbrechen</button><button id="myes" class="pri" type="button">Neu beginnen</button></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const XMLNS='http://www.w3.org/XML/1998/namespace';
+const eur=n=>(Number(n)||0).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const num=v=>{if(v===''||v==null)return NaN;return parseFloat(String(v).replace(/\./g,'').replace(',','.'))};
+const has=v=>v!==''&&v!=null&&!isNaN(num(v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dstr=v=>{if(!v)return '';const [y,m,d]=v.split('-');return d+'.'+m+'.'+y};
+
+/* ---------- Katalog */
+const DEFCAT=[]; // Positionen und Preise kommen ausschließlich aus der Datenbank bzw. der Exportdatei
+let CAT=DEFCAT;
+const ABDEF=['Durchstrahlungsprüfung mit Selen 75 oder Iridium 192','Ultraschallprüfung','Dopplungsprüfung','Oberflächenrissprüfung Magnetpulverprüfung/Farbeindringprüfung','Sichtprüfung','Vakuumprüfung','Garantienähte','Tagessätze'];
+let ABMAP=new Map();const listFor=a=>ABMAP.get(String(a||'').trim())||'cat';
+const catGrp=c=>c[5]!==undefined?c[5]:((/\(([^)]+)\)\s*$/.exec(c[0])||[])[1]||'');
+const curPG=()=>{try{return (S&&S.pg)||''}catch(e){return ''}};
+const fillCat=()=>{const pg=curPG(),gs=[...new Set(CAT.map(catGrp).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
+ $('pgsel').innerHTML='<option value="">Alle Gruppen</option>'+gs.map(g=>'<option value="'+esc(g)+'"'+(g===pg?' selected':'')+'>'+esc(g)+'</option>').join('');
+ const CATF=pg&&gs.includes(pg)?CAT.filter(c=>catGrp(c)===pg):CAT;
+ const opt=c=>'<option value="'+esc(c[0])+'">'+esc(c[1])+' – '+(c[3]?eur(c[3]):'Preis im Angebot eintragen')+'</option>';ABMAP=new Map();[...new Set(CATF.map(c=>c[4]||'').filter(Boolean))].forEach((a,i)=>ABMAP.set(a,'catA'+i));$('catlists').innerHTML=[...ABMAP].map(([a,id])=>'<datalist id="'+id+'">'+CATF.filter(c=>(c[4]||'')===a).map(opt).join('')+'</datalist>').join('');document.querySelectorAll('#pos tr').forEach(tr=>{const t=tr.querySelector('[data-f=t]'),ab=tr.querySelector('[data-f=a]');if(t&&ab)t.setAttribute('list',listFor(ab.value))});$('cat').innerHTML=CATF.map(c=>'<option value="'+esc(c[0])+'">'+esc((c[4]?c[4]+': ':'')+c[1])+' – '+(c[3]?eur(c[3]):'Preis im Angebot eintragen')+'</option>').join('');$('abl').innerHTML=[...new Set(ABDEF.concat(CAT.map(c=>c[4]||'').filter(Boolean)))].map(a=>'<option value="'+esc(a)+'">').join('')};
+fillCat();
+
+/* ---------- Normbausteine */
+const DEFNB=[
+['Standard','Durchstrahlungsprüfung (RT):','DIN EN ISO 17636-1: 2022-10, Prüfklasse B, Filmsystemklasse C4, Strahlenquelle Iridium 192 bzw. Selen 75. Bewertung nach DIN EN ISO 10675-1: 2022-03 / Zulässigkeitsgrenze nach Vorgabe des Auftraggebers.'],
+['Standard','Vereinbarungen nach Norm:','Mit Annahme dieses Angebotes vereinbaren die Vertragspartner gemäß DIN EN ISO 17636-1: 2022-10:\n– Reduzierung der durchstrahlten Dicke unter die Grenzwerte der Tabelle 2 (Abschnitt 7.2.2): Iridium 192 bis min. 10 mm, Selen 75 darunter, jeweils sofern die geforderte Bildgüte nach 6.9 erreicht wird;\n– bei Doppelwanddurchstrahlung nach 7.1.6 und 7.1.7 Anordnung des BPK auf der dem Film zugewandten Seite (Abschnitt 6.7, Tabelle B.9 bis B.12).\nBei Verwendung von Iridium 192 bzw. Selen 75 werden in Ausnahmefällen die nach Abschnitt 6.9 zulässigen verminderten Bildgütezahlen angewendet. Dies wird im Prüfbericht vermerkt.'],
+['Standard','Sichtprüfung (VT):','DIN EN ISO 17637: 2017-04. Bewertung nach DIN EN ISO 5817: 2023-07 / Bewertungsgruppe nach Vorgabe des Auftraggebers.'],
+['Standard','Magnetpulverprüfung (MT):','DIN EN ISO 17638: 2017-03, Jochmagnetisierung, Verfahren schwarz/weiß. Bewertung nach DIN EN ISO 23278: 2015-06 / Zulässigkeitsgrenze nach Vorgabe des Auftraggebers.'],
+['Standard','Vakuumprüfung (VK):','DIN EN 1593: 1999-11. Durchführung durch einen Prüfer mit Qualifikation VT 2.'],
+['ONTRAS','Durchstrahlungsprüfung (RT):','VN 121-003 (08/2026) und DIN EN ISO 17636-1: 2022-10, Prüfklasse B, Filmsystemklasse C4, Strahlenquelle Iridium 192 bzw. Selen 75. Bewertung nach VN 121-003 (08/2026), Abschnitt 7 (Zulässigkeitsgrenze 1 nach DIN EN ISO 10675-1: 2022-03 mit Ergänzungen).'],
+['ONTRAS','Ultraschallprüfung (UT):','VN 121-004 (08/2026) und DIN EN ISO 17640: 2022-12, Prüfklasse B. Bewertung nach VN 121-004 (08/2026).'],
+['ONTRAS','Dopplungsprüfung:','VN 121-004 (08/2026) in Anlehnung an DIN EN 10160: 1999-09. Bewertung nach VN 121-004 (08/2026).'],
+['ONTRAS','Magnetpulverprüfung (MT):','VN 121-002 (04/2026) und DIN EN ISO 17638: 2017-03, Jochmagnetisierung, Verfahren schwarz/weiß. Bewertung nach VN 121-002 (04/2026) und DIN EN ISO 23278: 2015-06 / Zulässigkeitsgrenze 1.'],
+['ONTRAS','Dichtheitsprüfung Vakuumbrille (VK):','DVGW-Arbeitsblatt G 469: 2019-07, Prüfverfahren E3. Durchführung durch einen Prüfer mit Qualifikation VT 2.'],
+['ONTRAS','Festlegungen zur RT (ONTRAS):','Es gelten die Festlegungen der VN 121-003 (08/2026).\nZusätzlich vereinbart: Bei Doppelwanddurchstrahlung nach 7.1.6 und 7.1.7 der DIN EN ISO 17636-1: 2022-10 Anordnung des BPK auf der dem Film zugewandten Seite (Abschnitt 6.7, Tabelle B.9 bis B.12), vorbehaltlich der Freigabe in der Prüfanweisung.']];
+const nId=i=>'n'+String(i+1).padStart(2,'0');
+const DEFNROWS=DEFNB.map((n,i)=>({id:nId(i),gruppe:n[0]==='ONTRAS'?'ONTRAS':'DIN EN',titel:n[1],text:n[2],sort:(i+1)*10}));
+// Gruppe DIN EN: 1 RT, 1,5 Vereinbarungen für RT, 2 UT, 3 MT, 4 PT, 5 VT, 6 VK
+{const ns={n01:1,n02:1.5,n04:3,n03:5,n05:6};DEFNROWS.forEach(r=>{if(ns[r.id]!==undefined)r.sort=ns[r.id];if(r.id==='n02')r.titel='Vereinbarungen für RT:'});
+DEFNROWS.push({id:'n12',gruppe:'DIN EN',titel:'Ultraschallprüfung (UT):',text:'DIN EN ISO 17640: 2022-12, Prüfklasse B. Bewertung nach DIN EN ISO 11666: 2018-05 / Zulässigkeitsgrenze nach Vorgabe des Auftraggebers.',sort:2},
+ {id:'n15',gruppe:'DIN EN',titel:'Durchstrahlungsprüfung (RT):',text:'DIN EN ISO 17636-1: 2022-10, Prüfklasse B, Filmsystemklasse C4, Strahlenquelle Iridium 192 bzw. Selen 75. Bewertung nach DIN EN ISO 10675-1: 2022-03 / Zulässigkeitsgrenze 1.',sort:1.1},
+ {id:'n16',gruppe:'DIN EN',titel:'Durchstrahlungsprüfung (RT):',text:'DIN EN ISO 17636-1: 2022-10, Prüfklasse Bᵃ, Filmsystemklasse C4, Strahlenquelle Iridium 192 bzw. Selen 75. Bewertung nach DIN EN ISO 10675-1: 2022-03 / Zulässigkeitsgrenze 2.',sort:1.2},
+ {id:'n17',gruppe:'DIN EN',titel:'Durchstrahlungsprüfung (RT):',text:'DIN EN ISO 17636-1: 2022-10, Prüfklasse A, Filmsystemklasse C4, Strahlenquelle Iridium 192 bzw. Selen 75. Bewertung nach DIN EN ISO 10675-1: 2022-03 / Zulässigkeitsgrenze 3.',sort:1.3},
+ {id:'n14',gruppe:'ONTRAS',titel:'Farbeindringprüfung (PT):',text:'VN 121-002 (04/2026) und DIN EN ISO 3452-1: 2022-02, Farbeindringmittel rot/weiß. Bewertung nach VN 121-002 (04/2026) und DIN EN ISO 23277: 2015-06 / Zulässigkeitsgrenze 1.',sort:95},
+ {id:'n13',gruppe:'DIN EN',titel:'Farbeindringprüfung (PT):',text:'DIN EN ISO 3452-1: 2022-02, Verfahren rot/weiß. Bewertung nach DIN EN ISO 23277: 2015-06 / Zulässigkeitsgrenze nach Vorgabe des Auftraggebers.',sort:4});
+DEFNROWS.push({id:'n18',gruppe:'DIN EN',titel:'Ultraschallprüfung Phased Array (UT-PA):',text:'DIN EN ISO 13588: 2019-07, Prüfklasse nach Vorgabe des Auftraggebers. Bewertung nach DIN EN ISO 19285: 2017-12 / Zulässigkeitsgrenze nach Vorgabe des Auftraggebers.',sort:2.1},{id:'n19',gruppe:'DIN EN',titel:'Ultraschallprüfung TOFD (UT-TOFD):',text:'DIN EN ISO 10863: 2020-09, Prüfklasse nach Vorgabe des Auftraggebers. Bewertung nach DIN EN ISO 15626: 2018-11 / Zulässigkeitsgrenze nach Vorgabe des Auftraggebers.',sort:2.2});
+// n01 (RT, Zulässigkeitsgrenze nach Vorgabe des Auftraggebers) entfernt – ersetzt durch n15–n17
+{const k=DEFNROWS.findIndex(r=>r.id==='n01');if(k>=0)DEFNROWS.splice(k,1)}}
+let NROWS=DEFNROWS,NLIVE=false,NCOL=null,NCONN=false,nDirty=false;
+const nSort=(a,b)=>(Number(a.sort)||0)-(Number(b.sort)||0)||String(a.titel).localeCompare(String(b.titel),'de');
+const selNB=()=>NROWS.filter(r=>S.n.includes(r.id)).sort(nSort).map(r=>[r.gruppe,r.titel,r.text||'']);
+const nKind=r=>/^Vereinbarungen/i.test(String(r.titel||''))?'V':/^Festlegungen/i.test(String(r.titel||''))?'F':'';
+const nBlocked=r=>{const k=nKind(r);if(!k||!S||S.n.includes(r.id))return '';const o=NROWS.find(x=>S.n.includes(x.id)&&nKind(x)&&nKind(x)!==k);return o?o.titel.replace(/:$/,''):''};
+function renderNormChk(){let g='';$('norm').innerHTML=NROWS.slice().sort(nSort).map(r=>{const t=String(r.text||''),hd=r.gruppe!==g?'<p class="grp">'+esc(r.gruppe||'Ohne Gruppe')+'</p>':'';g=r.gruppe;const bl=nBlocked(r);return hd+'<label class="chk"'+(bl?' style="opacity:.5;cursor:not-allowed"':'')+'><input type="checkbox" data-nb="'+esc(r.id)+'"'+(S&&S.n.includes(r.id)?' checked':'')+(bl?' disabled':'')+'><div><b>'+esc(String(r.titel).replace(/:$/,''))+'</b><span>'+(bl?'Nicht zusammen mit „'+esc(bl)+'“ wählbar – beide regeln die RT-Ausführung.':esc(t.split('\n')[0].slice(0,140))+(t.length>140?' …':''))+'</span></div></label>'}).join('')||'<p class="hint">Keine Prüfgrundlagen angelegt.</p>'}
+
+/* ---------- Konditionen */
+// Vorgabewerte der Konditionen (Preise) kommen aus der Datenbank (einstellungen/konditionen) bzw. der Exportdatei
+const KDEF={absender:'',bueroName:'',bueroOrt:'',bueroTel:'',bueroMail:'',mu:'',stdTrupp:'',stdPruef:'',wz1:'',wz2:'',bel:'',zHoehe:'',zz:'14 Tage netto',pausch:'',pauschGeb:'',kmPF:'',kmLF:'',bse:'',fahrtMn:'',zNacht:'',z9:'',zSa:'',zSo:'',zFt:'',rzVon:'06:00',rzBis:'18:00',z24:'',z12:'',ausl1:'',ausl2:'',stProz:'',stMin:'',mwst:19,mzh:''};
+const KTXT=['zz','pauschGeb','rzVon','rzBis','absender','bueroName','bueroOrt','bueroTel','bueroMail'];let KDEFOK=false;
+function gate(){const ok=KDEFOK&&PERSOK&&CAT.length>0&&!!TPL,was=!document.body.classList.contains('nodata');document.body.classList.toggle('nodata',!ok);if(!ok)$('paper').innerHTML='';else if(!was){try{preview()}catch(e){}}}
+function kdefApply(o){if(!o||typeof o!=='object')return;Object.keys(KDEF).forEach(k=>{if(o[k]!==undefined&&o[k]!==null)KDEF[k]=o[k]});KDEFOK=true;gate();
+ document.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(S.k[k]===undefined&&document.activeElement!==i)i.value=K(k)});
+ try{calc();if(!$('vmu').hidden)mzRender()}catch(e){}}
+const KF=[
+['mu','Mindestumsatz je Prüfeinsatz (€)',1],['stdTrupp','Stundensatz Prüftrupp (€/h)',1],['stdPruef','Stundensatz je Prüfer (€/h)',1],
+['wz1','Wartezeit 1 Prüfer (€/h)',1],['wz2','Wartezeit Prüftrupp (€/h)',1],['bel','Belehrung je Prüfer (€/h)',1],
+['pausch','An-/Abfahrt Pauschale (€, optional)',1],['zHoehe','Höhen-/Rohrgrabenzuschlag (%)',1],['zz','Zahlungsziel',1],
+['kmPF','km-Satz Prüffahrzeug (€/km)',0],['kmLF','km-Satz Laborfahrzeug (€/km)',0],['pauschGeb','Gebiet der An-/Abfahrtspauschale',0],['bse','Baustellenentwicklung je 15 Nähte (€)',0],['fahrtMn','Fahrten zwischen Maßnahmen (€/h, optional)',0],
+['rzVon','Regelarbeitszeit ab',0],['rzBis','Regelarbeitszeit bis / Nachtschicht ab',0],['zNacht','Zuschlag Nacht (%)',0],['z9','Zuschlag ab 9. Stunde (%)',0],['zSa','Zuschlag Samstag (%)',0],['zSo','Zuschlag Sonntag (%)',0],['zFt','Zuschlag Feiertag (%)',0],
+['z24','Zuschlag Anmeldung < 24 h (%)',0],['z12','Zuschlag Anmeldung < 12 h (%)',0],['ausl1','Auslöse 10–24 h (€/Tag/Prüfer)',0],['ausl2','Auslöse ab 24 h (€/Tag/Prüfer)',0],['stProz','Absage 12–24 h (%)',0],['stMin','Absage 12–24 h mindestens (€)',0],['mwst','Mehrwertsteuer (%)',0]];
+const fld=k=>'<div><label for="k_'+k[0]+'">'+esc(k[1])+'</label><input id="k_'+k[0]+'" data-k="'+k[0]+'"'+(k[0]==='pauschGeb'?' placeholder="z. B. Stadtgebiet Magdeburg"':'')+(KTXT.includes(k[0])?'':' inputmode="decimal"')+'></div>';
+$('kmain').innerHTML=KF.filter(k=>k[2]).map(fld).join('');
+$('kmore').innerHTML=KF.filter(k=>!k[2]).map(fld).join('');
+
+/* ---------- Zustand */
+const HEAD=['firma','anrede','vorname','nachname','str','ort','land','tel','mail','nr','datum','gueltig','bezug','bv','zeit','titel','zusatz'];
+const blankS=()=>({h:{anrede:'Herr',bezug:'Ihre Anfrage',titel:'Zerstörungsfreie Werkstoffprüfung',datum:new Date().toISOString().slice(0,10)},p:[],k:{},n:[],sample:false});
+let S;
+const KEY='angebot-entwurf-v1';
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.h||S.sample)S=blankS(); // alte Beispieldaten nicht übernehmen
+// einmalig: Reste des früheren Beispielangebots entfernen (erkennbar an Angebotsnummer/Positionen)
+if(S.h&&S.h.nr==='M-361/10/26'&&S.h.datum==='2026-10-07')S=blankS();
+S.p=(S.p||[]).filter(x=>!((x.t==='Rundnaht DN 80, Wanddicke max. 10 mm'&&x.q==='20')||(x.t==='Erstellung Prüfbericht'&&!x.q&&!x.a)));
+S.n=(S.n||[]).map(x=>typeof x==='number'?'n'+String(x+1).padStart(2,'0'):String(x));
+const K=k=>{const v=S.k[k];return v===undefined?String(KDEF[k]).replace('.',','):v};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+$('pgsel').addEventListener('change',e=>{S.pg=e.target.value;save();fillCat()});
+const SEGDEF={muh:'8',sigImg:'1'};
+function renderSegs(){document.querySelectorAll('[data-seg]').forEach(b=>{const k=b.dataset.seg,v=k==='sig'?sigKey():S.k[k]===undefined?SEGDEF[k]:S.k[k];b.setAttribute('aria-pressed',String(v===b.dataset.v))})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;S.k[b.dataset.seg]=b.dataset.v;renderSegs();save();preview()});
+function load(){
+ fillCat();renderSigSeg();
+ HEAD.forEach(id=>$(id).value=S.h[id]??(id==='anrede'?'Herr':''));
+ document.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;i.value=typeof KDEF[k]==='number'&&S.k[k]===undefined?String(KDEF[k]).replace('.',','):(S.k[k]??KDEF[k])});
+ renderNormChk();
+ renderPos();calc();
+}
+function renderPos(){
+ if(!S.p.length)S.p.push({t:'',u:'',q:'',e:''});
+ $('pos').innerHTML=S.p.map((p,i)=>'<tr data-i="'+i+'"><td>'+String(i+1).padStart(2,'0')+'</td><td class="t"><input list="'+listFor(p.a)+'" data-f="t" aria-label="Leistung" value="'+esc(p.t)+'"><input class="ab" list="abl" data-f="a" aria-label="Abschnitt im Angebot" placeholder="Abschnitt (leer = ohne)" value="'+esc(p.a||'')+'"><label class="dopl"'+(p.dop>0||dopFor(p)?'':' hidden')+'><input type="checkbox" data-dop'+(p.dop>0?' checked':'')+'> einschl. Dopplungsprüfung'+(p.dop>0?' (+'+eur(p.dop)+')':'')+'</label><span class="dopmsg"></span></td><td><input class="u" data-f="u" aria-label="Einheit" value="'+esc(p.u)+'"></td><td><input class="q num" data-f="q" inputmode="decimal" aria-label="Menge" value="'+esc(p.q)+'"></td><td><input class="p num" data-f="e" inputmode="decimal" aria-label="Preis" value="'+esc(p.e)+'"></td><td class="sum"></td><td class="x"><button class="ghost" data-del="'+i+'" type="button" aria-label="Position löschen">✕</button></td></tr>').join('');
+}
+function calc(){
+ let sum=0,n=0;
+ document.querySelectorAll('#pos tr').forEach((tr,i)=>{const p=S.p[i];if(!p)return;const g=has(p.q)&&has(p.e)?Math.round(num(p.q)*num(p.e)*100)/100:null;if(g!=null)sum+=g;if(p.t)n++;tr.querySelector('.sum').textContent=g==null?(p.t?'Bedarf':''):eur(g)});
+ const vat=Math.round(sum*num(K('mwst')))/100;
+ const b=$('sum');b.textContent=eur(sum);b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),300);
+ $('vat').textContent=eur(vat);$('gross').textContent=eur(sum+vat);$('npos').textContent=n;$('mu').textContent=has(K('mu'))?eur(num(K('mu'))):'–';
+ $('zp').innerHTML=zusatz().map(z=>'<li><span>'+esc(z[1])+'</span><span>'+esc(z[3])+' / '+esc(z[2])+'</span></li>').join('')||'<li><span>Keine</span><span></span></li>';
+ preview();
+ return sum;
+}
+document.addEventListener('input',e=>{
+ const t=e.target;S.sample=false;
+ if(HEAD.includes(t.id))S.h[t.id]=t.value;
+ else if(t.dataset.k)S.k[t.dataset.k]=t.value;
+ else if(t.dataset.f){const i=+t.closest('tr').dataset.i;S.p[i][t.dataset.f]=t.value;if(t.dataset.f==='a')t.closest('tr').querySelector('[data-f=t]').setAttribute('list',listFor(t.value));
+  if(t.dataset.f==='t'){const c=CAT.find(c=>c[0]===t.value);if(c){S.p[i]={...S.p[i],t:c[1],u:c[2],e:c[3]?String(c[3].toFixed(2)).replace('.',','):'',a:c[4]||'',g:catGrp(c),dop:0};const dc=t.closest('tr').querySelector('[data-dop]');if(dc){dc.checked=false;dc.closest('label').hidden=!dopFor(S.p[i])}const tr=t.closest('tr');tr.querySelector('[data-f=t]').value=c[1];tr.querySelector('[data-f=a]').value=c[4]||'';t.setAttribute('list',listFor(c[4]));tr.querySelector('[data-f=u]').value=c[2];tr.querySelector('[data-f=e]').value=S.p[i].e;tr.querySelector('[data-f=q]').focus()}}}
+ calc();save();
+});
+const DOPSUF=', einschl. Dopplungsprüfung';
+function dopFor(p){const t=String(p.t||'').replace(DOPSUF,''),m=/DN\s*(\d+)/.exec(t),key=m?'DN '+m[1]:/Längsn/i.test(t)?'Längsnähte':/Stutzen/i.test(t)?'Stutzennähte':'';if(!key)return null;
+ if((p.g||curPG())!=='ONTRAS'||!/^Durchstrahlung/.test(p.a||''))return null;
+ return CAT.find(c=>(c[4]||'')==='Dopplungsprüfung'&&catGrp(c)==='ONTRAS'&&String(c[1]).replace(/\s*\(.*$/,'').trim()===key)||null}
+const dopNorm=()=>{const r=NROWS.find(x=>x.gruppe==='ONTRAS'&&/^Dopplung/i.test(x.titel||''));if(r&&!S.n.includes(r.id)){S.n.push(r.id);renderNormChk()}};
+function toggleDop(i,on,box){const p=S.p[i],tr=box.closest('tr'),msg=tr.querySelector('.dopmsg');msg.textContent='';
+ if(on){const d=dopFor(p);if(!d){box.checked=false;msg.textContent='Keine passende Dopplungsposition gefunden (Nennweite im Text?).';return}
+  p.dop=Number(d[3])||0;p.e=String((Math.round((num(p.e)||0)*100+p.dop*100)/100).toFixed(2)).replace('.',',');if(!String(p.t).endsWith(DOPSUF))p.t=String(p.t)+DOPSUF;dopNorm()}
+ else{if(p.dop>0)p.e=String((Math.round((num(p.e)||0)*100-p.dop*100)/100).toFixed(2)).replace('.',',');p.dop=0;p.t=String(p.t).replace(DOPSUF,'')}
+ renderPos();calc();save();preview()}
+document.addEventListener('change',e=>{const c=e.target;if(c.dataset&&c.dataset.dop!==undefined&&c.closest('#pos')){toggleDop(+c.closest('tr').dataset.i,c.checked,c);return}if(c.dataset.nb!==undefined){const i=c.dataset.nb;S.n=S.n.filter(x=>x!==i);if(c.checked){const r=NROWS.find(x=>x.id===i),k=r&&nKind(r);if(k)S.n=S.n.filter(x=>{const o=NROWS.find(y=>y.id===x);return !(o&&nKind(o)&&nKind(o)!==k)});S.n.push(i)}save();renderNormChk();preview()}});
+$('pos').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;S.p.splice(+b.dataset.del,1);renderPos();calc();save()});
+$('addpos').addEventListener('click',()=>{S.p.push({t:'',u:'Stück',q:'',e:''});renderPos();calc();save();const ins=document.querySelectorAll('#pos [data-f=t]');ins[ins.length-1].focus()});
+$('reset').addEventListener('click',()=>$('modal').classList.add('on'));
+$('mno').addEventListener('click',()=>$('modal').classList.remove('on'));
+$('myes').addEventListener('click',()=>{S=blankS();renderNormChk();save();load();$('modal').classList.remove('on');$('firma').focus()});
+
+/* ---------- Texte */
+const pct=k=>(has(K(k))?num(K(k)).toLocaleString('de-DE'):'0')+' %';
+const ek=k=>eur(num(K(k)));
+// Unterzeichner (Name, Position, Telefon, Unterschrift) kommen aus der Datenbank bzw. der Exportdatei
+let PERS={},PERSOK=false;const NOP={name:'',pos:'',tel:''};
+const persIds=()=>Object.keys(PERS).sort((a,b)=>(Number(PERS[a].sort)||99)-(Number(PERS[b].sort)||99)||a.localeCompare(b));
+const sigKey=()=>{const k=S.k.sig;return k&&PERS[k]?k:(persIds()[0]||'')};
+const sigPerson=()=>PERS[sigKey()]||null;
+const sigImgB64=pp=>pp&&typeof pp.img==='string'?pp.img:'';
+function renderSigSeg(){const ids=persIds();$('sigseg').innerHTML=ids.length?ids.map(id=>'<button type="button" data-seg="sig" data-v="'+esc(id)+'">'+esc(PERS[id].name)+'</button>').join(''):'<span class="hint">wird mit den Daten geladen</span>';renderSegs()}
+function persApply(list){if(!Array.isArray(list))return;const P={};list.forEach(r=>{if(r&&typeof r.id==='string'&&typeof r.name==='string'&&r.name)P[r.id]={id:r.id,name:r.name,pos:String(r.pos||''),tel:String(r.tel||''),img:typeof r.img==='string'?r.img:'',w:Number(r.w)||500,h:Number(r.h)||150,cm:Number(r.cm)||4,sort:Number(r.sort)||99}});PERS=P;PERSOK=true;renderSigSeg();gate();try{preview()}catch(e){}}
+function sigDrawing(pp){const W=Math.round(pp.cm*360000),H=Math.round(W*pp.h/pp.w);
+ return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+W+'" cy="'+H+'"/><wp:docPr id="901" name="Unterschrift"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="Unterschrift.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdSig"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+W+'" cy="'+H+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>'}
+function zusatz(){
+ const out=[],P=has(K('pausch')),geb=String(K('pauschGeb')||'').trim();
+ const add=(k,t,u)=>{if(has(K(k)))out.push(['',t,u,ek(k)])};
+ add('pausch','An- und Abfahrtspauschale'+(geb?' '+geb:'')+' (nur Fahrzeugkosten, Fahrzeit zählt zur Arbeitszeit), je Einsatz und Tag','Pausch.');
+ if(!P)add('kmPF','An- und Abfahrt je Einsatz und Tag Prüffahrzeug','km');
+ if(!P)add('kmLF','An- und Abfahrt je Einsatz und Tag Laborfahrzeug','km');
+ add('bse','Baustellenentwicklung (außer Heiß-/Warmeinbindungen) je 15 entwickelte Nähte','Pausch.');
+ add('fahrtMn','Fahrten zwischen einzelnen Maßnahmen innerhalb eines Prüftages (zzgl. km)','h');
+ add('wz1','Unverschuldete Wartezeit, 1 Prüfer','h');
+ add('wz2','Unverschuldete Wartezeit, Prüftrupp','h');
+ add('bel','Belehrungen vor Ort, je Prüfer','h');
+ out.forEach((z,i)=>z[0]=String(i+1).padStart(2,'0'));return out;
+}
+function texts(sum){
+ const h=S.h,T={};
+ T.FIRMA=h.firma||'';T.NAME=(h.vorname||h.nachname)?[h.anrede,h.vorname,h.nachname].filter(Boolean).join(' '):'';T.STRASSE=h.str||'';T.ORT=(h.ort||'')+(h.land&&h.land.trim()?'\n'+h.land.trim().toUpperCase():'');
+ T.TEL=h.tel?'Tel.: '+h.tel:'';T.MAIL=h.mail&&h.mail.trim()?'Mail: '+h.mail.trim():'';T.DATUM=dstr(h.datum);T.BETREFF='Angebot Nr. '+(h.nr||'');
+ T.ANREDE=h.nachname&&h.anrede?(h.anrede==='Frau'?'Sehr geehrte Frau ':'Sehr geehrter Herr ')+h.nachname+',':'Sehr geehrte Damen und Herren,';
+ T.EINLEITUNG='vielen Dank für '+(h.bezug||'Ihre Anfrage')+'. Für das Bauvorhaben '+(h.bv||'')+(h.zeit?' (Ausführungszeitraum '+h.zeit+')':'')+' bieten wir Ihnen nachfolgende Leistungen an.'+(h.gueltig?' Die Preise gelten bis '+dstr(h.gueltig)+'.':'')+(h.zusatz?' '+h.zusatz:'');
+ T.TITEL=h.titel||'Zerstörungsfreie Werkstoffprüfung';{const pp=sigPerson()||NOP;T.SIGNAME=pp.name;T.SIGPOS=pp.pos;T.SIGTELLINE=pp.tel?'Telefon: \t\t\t'+pp.tel:''}
+ T.SUMMENZEILE=sum>0?'Abgerechnet wird nach tatsächlich erbrachter Leistung, Bedarfspositionen zum Einheitspreis.':'';
+ T.REGELZEIT='Die Preise basieren auf einer Leistungserbringung innerhalb der Regelarbeitszeit. Diese liegt von Montag bis Freitag zwischen '+K('rzVon')+' und '+K('rzBis')+' Uhr bei einem '+(S.k.muh||'8')+'-Stunden-Tag. Bei einer Leistungserbringung außerhalb der Regelarbeitszeit berechnen wir folgende Zuschläge:';
+ T.ZL1='Nachtarbeit ('+K('rzBis')+' bis '+K('rzVon')+' Uhr)\t'+pct('zNacht');T.ZL2='ab der '+(Number(S.k.muh||8)+1)+'. Arbeitsstunde (einschließlich An- und Abfahrtszeit)\t'+pct('z9');T.ZL3='Samstag\t\t'+pct('zSa');T.ZL4='Sonntag\t\t'+pct('zSo');T.ZL5='gesetzliche Feiertage\t\t'+pct('zFt');
+ T.STUNDENSATZ='Grundlage für die Berechnung dieser Zuschläge ist die gesamte Arbeitszeit mit einem Stundensatz von '+(has(K('stdTrupp'))?ek('stdTrupp')+' je Prüftrupp bzw. ':'')+ek('stdPruef')+' je Prüfer. Zur Arbeitszeit zählen die An- und Abfahrt zur Baustelle, die Prüfleistung vor Ort oder im Hause der TÜV AUSTRIA Deutschland GmbH sowie die Entwicklung, Auswertung und Dokumentation vor Ort und im Hause der TÜV AUSTRIA Deutschland GmbH.'+(has(K('pausch'))?' Die An- und Abfahrtspauschale deckt ausschließlich die Fahrzeugkosten ab. Die Fahrzeit ist damit nicht abgegolten, sie zählt zur Arbeitszeit und wird bei Mehrstunden mitgerechnet.':'');
+ T.ERSCHWERNIS=has(K('zHoehe'))?'Bei Prüfungen in über 2,0 m Höhe und in Rohrgräben mit erschwerter Zugänglichkeit (z. B. durch vermehrten Rohrgrabenverbau oder zusätzliche Verstrebungen) berechnen wir einen Zuschlag von '+pct('zHoehe')+' auf die Nahtpreise. Dieser Zuschlag wird ebenfalls berechnet, wenn sich aufgrund strahlenschutzrechtlicher Vorgaben durch die örtlichen Gegebenheiten ein erhöhter Zeit- und Arbeitsaufwand ergibt.':'';
+ T.KURZFRISTIG='Bei der Anmeldung eines Prüfeinsatzes unter 24 Stunden vor Prüfbeginn berechnen wir einen Zuschlag von '+pct('z24')+', unter 12 Stunden von '+pct('z12')+' auf alle anfallenden Leistungen.';
+ {const hh=S.k.muh||'8';const fk=has(K('pausch'))?'An- und Abfahrtspauschale':'Kilometergeld';
+ const TS=S.p.some(x=>(x.a||'')==='Tagessätze'&&/Tagessatz/i.test(x.t||'')),MH=S.p.some(x=>(x.a||'')==='Tagessätze'&&/weitere angefangene Stunde/i.test(x.t||''));
+ T.MINDESTUMSATZ=TS?'Der Tagessatz umfasst eine Arbeitszeit von bis zu '+hh+' Stunden je Prüfer und Tag einschließlich der An- und Abfahrtszeit (Reisezeit) und der Rüstzeit. Die An- und Abfahrtszeit ist Bestandteil dieser Arbeitszeit und wird nicht vom Tagessatz abgezogen. Überschreitet die Arbeitszeit einschließlich An- und Abfahrt '+hh+' Stunden je Prüfer und Tag, wird jede weitere angefangene Stunde zusätzlich zum Tagessatz '+(MH?'mit dem Preis für die Mehrstunde':'mit dem Stundensatz')+(has(K('z9'))&&num(K('z9'))>0?' zuzüglich '+pct('z9')+' Überstundenzuschlag':'')+' berechnet.':has(K('mu'))?'Bei den Preisen geht die TÜV AUSTRIA Deutschland GmbH davon aus, dass ein Mindestumsatz von '+ek('mu')+' je Prüfeinsatz bei einer Arbeitszeit von bis zu '+hh+' Stunden einschließlich der An- und Abfahrtszeit erreicht wird. Die An- und Abfahrtszeit ist Bestandteil dieser Arbeitszeit. Überschreitet die Arbeitszeit einschließlich An- und Abfahrt '+hh+' Stunden je Prüfer und Tag, wird jede weitere angefangene Stunde zusätzlich zum Mindestumsatz mit dem Stundensatz'+(has(K('z9'))&&num(K('z9'))>0?' zuzüglich '+pct('z9')+' Zuschlag':'')+' berechnet. In den Mindestumsatz können keine anderweitigen Leistungen wie Wartezeiten, Reparaturnähte, '+fk+', Zuschläge, Rabatte o. Ä. eingerechnet werden. Derartige Leistungen werden zusätzlich zum Mindestumsatz berechnet.':''}
+ T.VERSAND='Bei Bedarf berechnen wir die entstandenen Kosten für Film- und Dokumentationsversand, gewünschte Digitalisierung sowie Übernachtungskosten lt. Beleg.';
+ T.AUSLOESE='Bei Bedarf berechnen wir die entstandenen Kosten für den Verpflegungsmehraufwand (Auslöse) wie folgt:';
+ T.AUSL1='Abwesenheit von der Firma 10 bis 24 Stunden:\t'+ek('ausl1')+' pro Tag/pro Prüfer';T.AUSL2='Abwesenheit von der Firma ab 24 Stunden:\t'+ek('ausl2')+' pro Tag/pro Prüfer';
+ T.DOKU='Die Dokumentation (Filme und Protokolle) verbleibt bis zur vollständigen Bezahlung der Rechnung im Hause der TÜV AUSTRIA Deutschland GmbH.';
+ T.MELDEFRIST='Laut Strahlenschutzgesetz/-genehmigung sind die Prüfunternehmen verpflichtet, Durchstrahlungseinsätze mit einer Frist von 48 Stunden bei den zuständigen Gewerbeaufsichtsämtern und Bergämtern anzuzeigen. Bitte beachten Sie, dass Wochenenden und Feiertage nicht in diese Frist eingerechnet werden.';
+ T.ABRUF='Der Abruf der Prüfeinsätze mit Angaben zu Zeit, Ort und Menge (Stück, Meter etc.) erfolgt grundsätzlich schriftlich (z. B. per E-Mail) und ausschließlich über den zuständigen Einsatzleiter bzw. unser Büro in '+hx(KDEF.bueroOrt)+' (Tel. '+hx(KDEF.bueroTel)+'). Prüftermine, die auf der Baustelle mit dem Prüfpersonal abgesprochen werden, können aus organisatorischen Gründen nicht berücksichtigt werden.';
+ T.ABSAGE1='Bei einer kurzfristigen Abmeldung eines angemeldeten und eingeplanten Prüfeinsatzes von 12 bis 24 Stunden vor Prüfbeginn berechnen wir eine Aufwandspauschale von '+pct('stProz')+' des Auftragswertes, mindestens aber '+ek('stMin')+' netto.';
+ T.ABSAGE2='Wird ein geplanter Prüfeinsatz nach 15:00 Uhr für den Folgetag abgesagt, wird der volle Prüfumfang in Rechnung gestellt.';
+ T.TERMIN='Nach Vereinbarung, beginnend ab schriftlicher Auftragserteilung';
+ T.ZAHLB='Alle genannten Preise verstehen sich netto; die Mehrwertsteuer wird mit dem jeweils gültigen Steuersatz gesondert in Rechnung gestellt. Als Abrechnungsbasis dienen unsere Arbeitsnachweise.';
+ T.ZAHLZIEL=K('zz')||'14 Tage netto';
+ return T;
+}
+
+/* ---------- Vorschau */
+const hx=v=>esc(v).replace(/\t+/g,'<span class="tb"></span>').replace(/\n/g,'<br>');
+const or=(v,label)=>v?hx(v):'<span class="ph">'+label+'</span>';
+let pvT=0;
+function preview(){clearTimeout(pvT);pvT=setTimeout(drawPreview,120)}
+function drawPreview(){
+ if(document.body.classList.contains('nodata')){$('paper').innerHTML='';return}
+ let sum=0;S.p.forEach(p=>{if(has(p.q)&&has(p.e))sum+=Math.round(num(p.q)*num(p.e)*100)/100});
+ const T=texts(sum),h=S.h;
+ const nb=selNB();
+ const pos=S.p.filter(p=>p.t);
+ const z=zusatz();
+ const tbl=(hd,rows)=>'<table><tr>'+hd.map(x=>'<th'+(x[1]?' class="'+x[1]+'"':'')+'>'+x[0]+'</th>').join('')+'</tr>'+rows.join('')+'</table>';
+ let x='<div class="lh"><div class="snd">'+hx(KDEF.absender)+'</div><div class="logo">TÜV<small>AUSTRIA</small></div></div>';
+ x+='<p class="adr"><b>'+or(h.firma,'Firma')+'</b><b>'+or(T.NAME,'Ansprechpartner')+'</b><b>'+or(h.str,'Straße')+'</b><b>'+or(h.ort,'PLZ Ort')+'</b>'+(h.land&&h.land.trim()?'<b>'+hx(h.land.trim().toUpperCase())+'</b>':'')+(T.TEL?hx(T.TEL)+'<br>':'')+'<span class="meta"><span>'+hx(T.MAIL)+'</span><span>'+or(T.DATUM,'Datum')+'</span></span></p>';
+ x+='<p style="margin-top:18px"><b><u>Angebot Nr. '+or(h.nr,'Nummer')+'</u></b></p><p>'+hx(T.ANREDE)+'</p><p>'+hx(T.EINLEITUNG)+'</p>';
+ x+='<h4>Leistungsbeschreibung und -umfang</h4><p>'+or(T.TITEL,'Überschrift der Leistung')+'</p><p>Die Prüfungen werden nach den vorgegebenen Normen und Spezifikationen durchgeführt. Jede Prüfung umfasst die Bewertung und das Prüfprotokoll.</p>';
+ x+='<h5>Prüf- und Bewertungsgrundlagen</h5>'+(nb.length?'<table>'+nb.map(n=>'<tr><td class="l">'+hx(n[1])+'</td><td>'+hx(n[2])+'</td></tr>').join('')+'</table>':'<p><span class="ph">Keine Normzeile ausgewählt – Tabelle entfällt</span></p>');
+ x+='<h4>Technischer und kommerzieller Teil:</h4>';{const gs=posGroups(),one=gs.length<=1&&!(gs[0]&&gs[0].a),hd=[['Pos.'],['Leistung'],['Einheit','r'],['Preis [€]','r']];
+ if(!gs.length)x+='<h5>Leistungspositionen</h5>'+tbl(hd,['<tr><td colspan="4"><span class="ph">Noch keine Position</span></td></tr>']);
+ else gs.forEach(g=>{x+='<h5>'+hx(one?'Leistungspositionen':(g.a||'Weitere Leistungen'))+'</h5>'+tbl(hd,g.items.map((p,i)=>'<tr><td class="c">'+String(i+1).padStart(2,'0')+'</td><td>'+hx(posText(p))+'</td><td class="r">'+hx(p.u)+'</td><td class="r">'+(has(p.e)?plain(num(p.e)):'')+'</td></tr>'))})}
+ {const s=lvSums();if(s.sum>0)x+=tbl([[''],['Zusammenstellung bei den angefragten LV-Mengen'],[''],['Betrag [€]','r']],[['Summe LV netto',s.sum],['zzgl. '+K('mwst')+' % Mehrwertsteuer',s.vat],['Summe LV brutto',s.gross]].map(r=>'<tr><td></td><td>'+hx(r[0])+'</td><td></td><td class="r">'+plain(r[1])+'</td></tr>'))}
+ if(T.SUMMENZEILE)x+='<p>'+hx(T.SUMMENZEILE)+'</p>';
+ x+='<h5>Zusätzliche Angebotspositionen</h5>'+tbl([['Pos.'],['Leistung'],['Einheit','r'],['Preis [€]','r']],z.map(r=>'<tr><td class="c">'+r[0]+'</td><td>'+hx(r[1])+'</td><td class="r">'+hx(r[2])+'</td><td class="r">'+hx(String(r[3]).replace(/\s*€\s*$/,''))+'</td></tr>'));
+ x+='<h4>Zuschläge</h4><p>'+hx(T.REGELZEIT)+'</p><ul>'+[T.ZL1,T.ZL2,T.ZL3,T.ZL4,T.ZL5].map(l=>{const a=l.split(/\t+/);return '<li><span>'+hx(a[0])+'</span><span>'+hx(a[1]||'')+'</span></li>'}).join('')+'</ul>';
+ ['STUNDENSATZ','ERSCHWERNIS','KURZFRISTIG','MINDESTUMSATZ'].forEach(k=>{if(T[k])x+='<p>'+hx(T[k])+'</p>'});
+ x+='<h4>Nebenkosten</h4><p>'+hx(T.VERSAND)+'</p><p style="margin:0">'+hx(T.AUSLOESE)+'</p><p style="margin:0">'+hx(T.AUSL1)+'</p><p>'+hx(T.AUSL2)+'</p><p>'+hx(T.DOKU)+'</p>';
+ x+='<h4>Leistungen und Pflichten des Auftraggebers</h4>'+['Die Prüfflächen müssen frei sein von Fett, Öl, Rost und Zunder.','Sämtliche zur Durchführung der Prüfung und Protokollierung erforderlichen Angaben, z. B. Kennzeichnung, Rohrabmessung, Wanddicke, Schweißernummer, Iso-Nummer und Leitungsnummer, sind vom Auftraggeber eindeutig am Prüfobjekt zu kennzeichnen und zusammen mit einer Prüfliste zu übergeben. Das Zeichnen und Erstellen von isometrierten Leitungen ist nicht Teil dieses Angebotes.','Die Absicherung des Prüfortes gemäß berufsgenossenschaftlichem Regelwerk sowie Stellplatz, Wasser und Strom werden vom Auftraggeber kostenlos zur Verfügung gestellt.','Für eine ausreichende Beleuchtung der Prüfobjekte, auch bei Arbeiten in der Nacht, sowie für einen sicheren Zugang zu den Prüfobjekten nach Unfallverhütungsvorschrift sorgt der Auftraggeber.','Die Sicherung von Sensoren und Halbleitern (EDV oder Steuerelektronik), die auf ionisierende Strahlung reagieren, liegt in der Verantwortung des Auftraggebers und gehört nicht zu den Pflichten, die der TÜV AUSTRIA Deutschland GmbH aus dem Strahlenschutzgesetz (StrlSchG) und der Strahlenschutzverordnung (StrlSchV) erwachsen.'].map(t=>'<p>'+t+'</p>').join('');
+ x+='<h4>Terminierung und Absagen</h4>'+['MELDEFRIST','ABRUF','ABSAGE1','ABSAGE2'].map(k=>'<p>'+hx(T[k])+'</p>').join('');
+ x+='<h4>Vertragsbedingungen</h4><p>Ergänzend gelten die „Bedingungen für die Leistungserbringung ZFP“ der TÜV Austria Deutschland GmbH in ihrer jeweils aktuellen Fassung sowie die Allgemeinen Geschäftsbedingungen der TÜV Austria Deutschland GmbH.</p>';
+ x+='<p><b>Termin:</b><span class="tb"></span>'+hx(T.TERMIN)+'</p><p><b>Zahlungsbedingungen:</b> '+hx(T.ZAHLB)+'</p><p><b>Zahlungsziel:</b><span class="tb"></span>'+hx(T.ZAHLZIEL)+'</p>';
+ x+='<p style="margin-top:14px"><b>Zuständig für Terminierung und Ausführung:</b><br>Ansprechpartner: '+hx(KDEF.bueroName)+'<br>Telefon: '+hx(KDEF.bueroTel)+'<br>E-Mail: '+hx(KDEF.bueroMail)+'</p><p><b>Zuständig für Rückfragen zum Angebot:</b><br>Ansprechpartner: '+hx(T.SIGNAME)+(T.SIGTELLINE?'<br>Telefon: '+hx((sigPerson()||NOP).tel):'')+'</p>';
+ x+='<p>Wir hoffen, dass Ihnen unser Angebot zusagt, und stehen Ihnen für Rückfragen gerne zur Verfügung.</p><p>Mit freundlichen Grüßen</p>'+(S.k.sigImg!=='0'&&sigPerson()&&sigImgB64(sigPerson())?'<img alt="Unterschrift" style="height:'+((sigPerson().cm*sigPerson().h/sigPerson().w)*37.8*0.75).toFixed(0)+'px;display:block;margin:4px 0" src="data:image/png;base64,'+sigImgB64(sigPerson())+'">':'<br>')+'<p><b>TÜV AUSTRIA Deutschland GmbH</b><br>'+hx(T.SIGNAME)+'<br>'+hx(T.SIGPOS)+'</p>';
+ $('paper').innerHTML=x;
+}
+$('pvbtn').addEventListener('click',()=>{$('pv').classList.add('on');document.body.classList.add('pvopen')});
+$('pvclose').addEventListener('click',()=>{$('pv').classList.remove('on');document.body.classList.remove('pvopen')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pv').classList.contains('on'))$('pvclose').click()});
+
+/* ---------- DOCX */
+// Word-Vorlage kommt aus der Datenbank (vorlage/teil0…) bzw. der Exportdatei
+let TPL=null;
+function tplApply(o){if(o&&typeof o==='object'&&typeof o.doc==='string'&&Array.isArray(o.e)){TPL=o;gate()}}
+const b64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zip(files){
+ const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+ for(const f of files){
+  const nm=enc.encode(f.n),h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0,true);h.setUint16(8,f.m,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);
+  h.setUint32(14,f.c,true);h.setUint32(18,f.d.length,true);h.setUint32(22,f.us,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+  parts.push(new Uint8Array(h.buffer),nm,f.d);
+  const c=new DataView(new ArrayBuffer(46));
+  c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0,true);c.setUint16(10,f.m,true);c.setUint16(12,0,true);c.setUint16(14,0x21,true);
+  c.setUint32(16,f.c,true);c.setUint32(20,f.d.length,true);c.setUint32(24,f.us,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+  cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+f.d.length;
+ }
+ let cs=0;cen.forEach(x=>cs+=x.length);
+ const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cen,new Uint8Array(e.buffer)]);
+}
+const pText=p=>[...p.getElementsByTagNameNS(W,'t')].map(t=>t.textContent).join('');
+function writeT(t,text){
+ const d=t.ownerDocument,frag=[];
+ text.split('\n').forEach((line,li)=>{if(li)frag.push(d.createElementNS(W,'w:br'));line.split('\t').forEach((seg,si)=>{if(si)frag.push(d.createElementNS(W,'w:tab'));if(seg){const n=d.createElementNS(W,'w:t');n.setAttributeNS(XMLNS,'xml:space','preserve');n.textContent=seg;frag.push(n)}})});
+ frag.forEach(n=>t.parentNode.insertBefore(n,t));t.parentNode.removeChild(t);
+}
+function setPH(root,ph,val){
+ const key='{{'+ph+'}}';
+ [...root.getElementsByTagNameNS(W,'t')].filter(t=>t.textContent.includes(key)).forEach(t=>{
+  let par=t.parentNode;while(par&&par.localName!=='p')par=par.parentNode;
+  if(val===''&&par&&pText(par).trim()===key&&par.parentNode.localName!=='tc'){par.parentNode.removeChild(par);return}
+  writeT(t,t.textContent.split(key).join(val));
+ });
+}
+const up=(n,name)=>{while(n&&n.localName!==name)n=n.parentNode;return n};
+const fmtQ=v=>num(v).toLocaleString('de-DE',{maximumFractionDigits:3});
+const lvLine=p=>!has(p.q)?'Bedarfsposition':num(p.q)<=0.01?'Bedarfsposition (LV-Menge '+fmtQ(p.q)+')':'LV-Menge: '+fmtQ(p.q)+' '+((p.u||'Stück')==='Tag'&&num(p.q)!==1?'Tage':(p.u||'Stück'));
+const posText=p=>p.t+'\n'+lvLine(p);
+const plain=n=>(Number(n)||0).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+function lvSums(){const sum=S.p.filter(p=>p.t).reduce((a,p)=>a+(has(p.q)&&has(p.e)?Math.round(num(p.q)*num(p.e)*100)/100:0),0),vat=Math.round(sum*num(K('mwst')))/100;return {sum,vat,gross:sum+vat}}
+function posGroups(){const gs=[];S.p.filter(p=>p.t).forEach(p=>{const a=(p.a||'').trim();let g=gs.find(x=>x.a===a);if(!g){g={a,items:[]};gs.push(g)}g.items.push(p)});return gs}
+function fillRows(tr,phs,rows){rows.forEach(r=>{const c=tr.cloneNode(true);for(const el of c.getElementsByTagName('*')){el.removeAttribute('w14:paraId');el.removeAttribute('w14:textId')}phs.forEach((ph,i)=>setPH(c,ph,String(r[i]??'')));tr.parentNode.insertBefore(c,tr)});tr.parentNode.removeChild(tr)}
+function addZus(doc,zt,zgap){
+ const s=lvSums();if(!(s.sum>0))return;
+ const t=[...doc.getElementsByTagNameNS(W,'t')].find(t=>t.textContent.includes('{{SUMMENZEILE}}'));if(!t)return;
+ const para=up(t,'p');
+ for(const x of zt.getElementsByTagName('*')){x.removeAttribute('w14:paraId');x.removeAttribute('w14:textId')}
+ const trs=[...zt.getElementsByTagNameNS(W,'tr')],hd=trs[0];
+ [...hd.getElementsByTagNameNS(W,'tc')].forEach((tc,i)=>{const ts=[...tc.getElementsByTagNameNS(W,'t')];if(ts.length){ts[0].textContent=['','Zusammenstellung bei den angefragten LV-Mengen','','Betrag [€]'][i]||'';ts.slice(1).forEach(x=>{const r=x.parentNode;r.parentNode.removeChild(r)})}});
+ const tt=[...zt.getElementsByTagNameNS(W,'t')].find(x=>x.textContent.includes('{{P_POS}}'));
+ fillRows(up(tt,'tr'),['P_POS','P_TEXT','P_EINH','P_PREIS'],[['','Summe LV netto','',plain(s.sum)],['','zzgl. '+K('mwst')+' % Mehrwertsteuer','',plain(s.vat)],['','Summe LV brutto','',plain(s.gross)]]);
+ para.parentNode.insertBefore(zt,para);if(zgap)para.parentNode.insertBefore(zgap,para);
+}
+function fillPosSections(doc){
+ const phs=['P_POS','P_TEXT','P_EINH','P_PREIS'];
+ const t=[...doc.getElementsByTagNameNS(W,'t')].find(t=>t.textContent.includes('{{P_POS}}'));if(!t)return;
+ const tbl=up(up(t,'tr'),'tbl');
+ const el=n=>{let x=n.previousSibling;while(x&&x.nodeType!==1)x=x.previousSibling;return x};
+ const gap=el(tbl),head=gap&&el(gap);
+ const gs=posGroups(),row=p=>[0,posText(p),p.u,has(p.e)?plain(num(p.e)):''];const zt=tbl.cloneNode(true),zgap=gap?gap.cloneNode(true):null;addZus(doc,zt,zgap);
+ if(!head||!gs.length||(gs.length===1&&!gs[0].a)){const tr=up(t,'tr');fillRows(tr,phs,gs.length?gs[0].items.map((p,i)=>{const r=row(p);r[0]=String(i+1).padStart(2,'0');return r}):[]);return}
+ gs.forEach(g=>{
+  const h2=head.cloneNode(true),g2=gap.cloneNode(true),t2=tbl.cloneNode(true);
+  const ts=[...h2.getElementsByTagNameNS(W,'t')];if(ts.length){ts[0].textContent=g.a||'Weitere Leistungen';ts.slice(1).forEach(x=>{const r=x.parentNode;r.parentNode.removeChild(r)})}
+  for(const e of [h2,g2,t2])for(const x of e.getElementsByTagName('*')){x.removeAttribute('w14:paraId');x.removeAttribute('w14:textId')}
+  head.parentNode.insertBefore(h2,head);head.parentNode.insertBefore(g2,head);head.parentNode.insertBefore(t2,head);
+  const tt=[...t2.getElementsByTagNameNS(W,'t')].find(x=>x.textContent.includes('{{P_POS}}'));
+  fillRows(up(tt,'tr'),phs,g.items.map((p,i)=>{const r=row(p);r[0]=String(i+1).padStart(2,'0');return r}));
+  const sp=gap.cloneNode(true);head.parentNode.insertBefore(sp,head);
+ });
+ [head,gap,tbl].forEach(n=>n.parentNode.removeChild(n));
+}
+function fillTable(doc,phs,rows,delEmpty){
+ const t=[...doc.getElementsByTagNameNS(W,'t')].find(t=>t.textContent.includes('{{'+phs[0]+'}}'));if(!t)return;
+ const tr=up(t,'tr'),tbl=up(tr,'tbl');
+ if(!rows.length&&delEmpty){tbl.parentNode.removeChild(tbl);return}
+ rows.forEach(r=>{const c=tr.cloneNode(true);
+  for(const el of c.getElementsByTagName('*')){el.removeAttribute('w14:paraId');el.removeAttribute('w14:textId')}
+  phs.forEach((ph,i)=>setPH(c,ph,String(r[i]??'')));tr.parentNode.insertBefore(c,tr)});
+ tr.parentNode.removeChild(tr);
+}
+async function build(){
+ let SIGON=false;const sum=calc(),T=texts(sum);
+ const doc=new DOMParser().parseFromString(TPL.doc,'application/xml');
+ const pos=S.p.filter(p=>p.t).map((p,i)=>[String(i+1).padStart(2,'0'),p.t,p.u,has(p.e)?eur(num(p.e)):'']);
+ const nb=selNB().map(n=>[n[1],n[2]]);
+ fillTable(doc,['N_LABEL','N_TEXT'],nb,true);
+ fillPosSections(doc);
+ fillTable(doc,['Z_POS','Z_TEXT','Z_EINH','Z_PREIS'],zusatz().map(z=>[z[0],z[1],z[2],String(z[3]).replace(/\s*€\s*$/,'')]),false);
+ Object.keys(T).forEach(k=>setPH(doc,k,T[k]));
+ let xml=new XMLSerializer().serializeToString(doc);{const pp=sigPerson();SIGON=S.k.sigImg!=='0'&&!!pp&&!!sigImgB64(pp);xml=xml.replace(/<w:r>(?:(?!<\/w:r>).)*?\{\{SIGIMG\}\}(?:(?!<\/w:r>).)*?<\/w:r>/,SIGON?sigDrawing(pp):'')}if(!xml.startsWith('<?xml'))xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'+xml;
+ const left=(xml.match(/\{\{[A-Z_0-9]+\}\}/g)||[]);
+ const db=new TextEncoder().encode(xml);
+ const xe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const files=TPL.e.map(e=>{if(e.doc)return {n:e.n,m:0,c:crc32(db),us:db.length,d:db};
+  if(e.rels){let r=new TextDecoder().decode(b64(e.d)).replace('{{MAILTO}}',xe(String(S.h.mail||'').trim()));if(SIGON)r=r.replace('</Relationships>','<Relationship Id="rIdSig" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/sig.png"/></Relationships>');const rb=new TextEncoder().encode(r);return {n:e.n,m:0,c:crc32(rb),us:rb.length,d:rb}}
+  return {n:e.n,m:e.m,c:e.c,us:e.us,d:b64(e.d)}});
+ if(SIGON){const ib=b64(sigImgB64(sigPerson()));files.push({n:'word/media/sig.png',m:0,c:crc32(ib),us:ib.length,d:ib})}
+ return {blob:zip(files),left};
+}
+let DL=null;
+if(window.claude&&window.claude.use)(async()=>{try{DL=await window.claude.use('downloads')}catch(e){DL=null}})();
+$('go').addEventListener('click',async()=>{
+ const m=$('msg');m.className='msg';if(document.body.classList.contains('nodata')||!TPL)return;m.textContent='Wird erstellt …';
+ const miss=[];if(!S.h.firma)miss.push('Firma');if(!S.h.nr)miss.push('Angebotsnummer');if(!S.p.some(p=>p.t))miss.push('mindestens eine Leistung');
+ if(miss.length){m.className='msg err';m.textContent='Bitte noch ausfüllen: '+miss.join(', ')+'.';return}
+ let r;try{r=await build()}catch(e){m.className='msg err';m.textContent='Fehler beim Erstellen: '+e.message;return}
+ const name=(S.h.nr+'_'+S.h.firma).replace(/[\\/:*?"<>|.,]/g,'-').replace(/\s+/g,'_').slice(0,120)+'.docx';
+ if(!DL){const u=URL.createObjectURL(r.blob),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);m.textContent='Gespeichert im Download-Ordner: '+name+(r.left.length?' – Hinweis: Platzhalter übrig ('+r.left.join(', ')+')':'');return}
+ try{await DL.save({filename:name,data:r.blob});m.textContent='Gespeichert: '+name+(r.left.length?' – Hinweis: Platzhalter übrig ('+r.left.join(', ')+')':'')}
+ catch(e){m.className='msg err';m.textContent=e&&e.code==='declined'?'Download abgebrochen.':'Download nicht möglich ('+(e&&e.code||e)+').'}
+});
+if(location.protocol==='file:')window.__build=async()=>{const r=await build();const b=new Uint8Array(await r.blob.arrayBuffer());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return {d:btoa(s),left:r.left}};
+/* ---------- Ansichten */
+function showView(v){const p=v==='positionen';$('vang').hidden=v!=='angebot';$('vpos').hidden=!p;$('vkun').hidden=v!=='kunden';$('vnorm').hidden=v!=='normen';$('vmu').hidden=v!=='mindest';$('vsync').hidden=v!=='abgleich';if(v==='mindest')mzRender();
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',b.dataset.view===v?'page':'false'));
+ try{sessionStorage.setItem('ansicht',v)}catch(e){}
+ if(p)renderPL();if(v==='kunden')renderKL();if(v==='normen')renderNL();window.scrollTo(0,0)}
+$('xslot').replaceWith($('xsec'));
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+/* ---------- Mindestumsatz-Rechner */
+const MZDEF={km:'',n:'2'};
+const mzVal=k=>{const m=S.mz||{};if(m[k]!==undefined)return m[k];if(k==='kms')return K('kmPF');if(k==='az')return S.k.muh||'8';if(k==='h')return String(KDEF.mzh).replace('.',',');return MZDEF[k]};
+const mzNum=k=>{const v=num(mzVal(k));return isNaN(v)?0:v};
+function mzCalc(){const km=mzNum('km'),h=mzNum('h'),kms=mzNum('kms'),n=mzNum('n'),az=mzNum('az');const pv=num(K('pausch')),P=!isNaN(pv)&&pv>0;const ums=Math.round(h*n*az*100)/100,fk=Math.round((P?pv:kms*km)*100)/100;return {km,h,kms,n,az,ums,fk,P,mu:Math.round((ums-fk)*100)/100}}
+const fz=x=>x.toLocaleString('de-DE',{maximumFractionDigits:2});
+function mzRender(){document.querySelectorAll('[data-mz]').forEach(i=>{if(document.activeElement!==i)i.value=mzVal(i.dataset.mz)});
+ const c=mzCalc();
+ $('mzt').innerHTML='<tr><td>Umsatz Arbeitszeit: '+eur(c.h)+' × '+fz(c.n)+' Prüfer × '+fz(c.az)+' h</td><td class="r">'+eur(c.ums)+'</td></tr>'
+  +'<tr><td>'+(c.P?'abzüglich An- und Abfahrtspauschale (aus den Konditionen)':'abzüglich Fahrtkosten: '+fz(c.km)+' km × '+eur(c.kms))+'</td><td class="r">− '+eur(c.fk)+'</td></tr>'
+  +'<tr class="tot'+(c.mu<0?' neg':'')+'"><td>Errechneter Mindestumsatz</td><td class="r">'+eur(c.mu)+'</td></tr>';
+ $('mzgo').disabled=!(c.mu>0);['mz_km','mz_kms'].forEach(id=>$(id).disabled=c.P);$('mzph').hidden=!c.P}
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||t.dataset.mz===undefined)return;S.mz=Object.assign({},S.mz,{[t.dataset.mz]:t.value});save();mzRender();$('mzmsg').textContent=''});
+$('mzgo').addEventListener('click',()=>{const c=mzCalc();if(!(c.mu>0))return;const v=c.mu.toFixed(2).replace('.',',');S.k.mu=v;const i=$('k_mu');if(i)i.value=v;
+ if(c.az===8||c.az===10){S.k.muh=String(c.az);renderSegs()}
+ save();calc();preview();const m=$('mzmsg');m.className='msg';m.textContent='Übernommen: Mindestumsatz '+eur(c.mu)+(c.az===8||c.az===10?' bei '+fz(c.az)+' Stunden':'')+'.'});
+
+
+/* ---------- Positionen-Datenbank */
+const gruppeOf=k=>{const m=/\(([^)]+)\)\s*$/.exec(k);return m?m[1]:''};
+const pnum=v=>{v=String(v==null?'':v).trim().replace(/\s|€/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');return v===''?NaN:Number(v)};
+const fmtP=v=>(Number(v)||0).toFixed(2).replace('.',',');
+const prSort=(a,b)=>(a.gruppe||'').localeCompare(b.gruppe||'','de')||String(a.kurz).localeCompare(String(b.kurz),'de',{numeric:true});
+const DEFROWS=DEFCAT.map((c,i)=>({id:'d'+i,kurz:c[0],text:c[1],einheit:c[2],preis:c[3],gruppe:c[5]!==undefined?c[5]:gruppeOf(c[0]),abschnitt:c[4]||''}));
+let PCOL=null,PLIVE=false,PCONN=false,PCAN=false,PROWS=[],pDirty=false;
+let ECOL=null,KDEFARM=0;
+function ksaveUI(){$('kdefw').hidden=!(ECOL&&PCAN&&!XLOCAL&&KDEFOK)}
+$('kdefsave').addEventListener('click',async()=>{const m=$('kdefmsg'),b=$('kdefsave');m.className='msg';
+ if(Date.now()-KDEFARM>6000){KDEFARM=Date.now();b.textContent='Wirklich als Vorgabe für alle neuen Angebote speichern? Nochmal klicken';return}
+ KDEFARM=0;b.textContent='Aktuelle Werte als Standard-Vorgabe speichern';
+ const o={};Object.keys(KDEF).forEach(k=>{if(k==='mzh'||k==='pausch'||k==='pauschGeb'){o[k]=KDEF[k];return}const v=K(k);o[k]=KTXT.includes(k)?v:(has(v)?num(v):'')});
+ try{b.disabled=true;await ECOL.doc('konditionen').set(o);m.textContent='Gespeichert – gilt ab jetzt als Vorgabe für neue Angebote (offline nach dem nächsten Export).'}catch(e){m.className='msg err';m.textContent='Speichern nicht möglich ('+(e&&e.code||e)+').'}finally{b.disabled=false}});
+const OFFLINE='Offline-Modus: Noch keine Positionen geladen. Bitte auf der Seite „Datenabgleich“ die Exportdatei laden.';
+function dbStatus(t,err){const e=$('dbst');e.textContent=t;e.className='dbst'+(err?' err':'')}
+function pMsg(t,err){const m=$('pmsg');m.textContent=t;m.className='msg'+(err?' err':'')}
+function dbErr(e){const c=e&&e.code;return c==='quota_exceeded'?'Die Datenbank ist voll – bitte nicht mehr benötigte Positionen löschen.':c==='invalid_argument'?'Keine Berechtigung zum Ändern oder ungültige Eingabe.':c==='resource_exhausted'?'Zu viele Änderungen auf einmal – bitte kurz warten.':'Speichern nicht möglich ('+(c||e)+').'}
+function renderPL(){
+ const pl=$('plist');
+ if(pl.contains(document.activeElement)){pDirty=true;return}
+ pDirty=false;
+ const src=PLIVE?PROWS:DEFROWS;
+ const gs=[...new Set(src.map(r=>r.gruppe||''))].sort((a,b)=>a.localeCompare(b,'de'));
+ const sel=$('pg');let cur=sel.value;if(cur&&cur!=='-'&&!gs.includes(cur))cur='';
+ sel.innerHTML='<option value="">Alle Gruppen</option>'+gs.filter(Boolean).map(g=>'<option value="'+esc(g)+'"'+(g===cur?' selected':'')+'>'+esc(g)+'</option>').join('')+(gs.includes('')&&gs.length>1?'<option value="-"'+(cur==='-'?' selected':'')+'>Ohne Gruppe</option>':'');
+ $('pgl').innerHTML=gs.filter(Boolean).map(g=>'<option value="'+esc(g)+'">').join('');
+ const q=$('pq').value.trim().toLowerCase();
+ const list=src.filter(r=>(!cur||(cur==='-'?!r.gruppe:r.gruppe===cur))&&(!q||(r.kurz+' '+r.text).toLowerCase().includes(q))).sort(prSort);
+ $('pcount').textContent=list.length===src.length?src.length+' Positionen':list.length+' von '+src.length+' Positionen';
+ const ed=PLIVE&&PCAN,ro=ed?'':' readonly';
+ pl.innerHTML=list.length?list.map(r=>'<div class="prow pgrid" data-id="'+esc(r.id)+'">'+
+  '<div class="pk" data-pl="Kurzname"><input data-pf="kurz" aria-label="Kurzname" value="'+esc(r.kurz)+'"'+ro+'></div>'+
+  '<div data-pl="Abschnitt"><input data-pf="abschnitt" aria-label="Abschnitt" list="abl" value="'+esc(r.abschnitt||'')+'"'+ro+'></div>'+
+  '<div class="pt" data-pl="Leistungstext"><textarea data-pf="text" aria-label="Leistungstext"'+ro+'>'+esc(r.text||'')+'</textarea></div>'+
+  '<div data-pl="Einheit"><input data-pf="einheit" aria-label="Einheit" value="'+esc(r.einheit||'')+'"'+ro+'></div>'+
+  '<div data-pl="Preis €"><input data-pf="preis" aria-label="Preis in Euro" inputmode="decimal" value="'+esc(fmtP(r.preis))+'"'+ro+'></div>'+
+  '<div data-pl="Gruppe"><input data-pf="gruppe" aria-label="Gruppe" list="pgl" value="'+esc(r.gruppe||'')+'"'+ro+'></div>'+
+  '<div class="pdel">'+(ed?'<button type="button" class="ghost" data-pdel>Löschen</button>':'')+'</div></div>').join('')
+  :'<p class="hint" style="margin-top:12px">'+(src.length?'Keine Treffer.':'Noch keine Positionen angelegt.')+'</p>';
+}
+$('pq').addEventListener('input',renderPL);
+$('pg').addEventListener('change',renderPL);
+$('plist').addEventListener('focusout',()=>setTimeout(()=>{if(pDirty&&!$('plist').contains(document.activeElement))renderPL()},0));
+$('plist').addEventListener('change',async e=>{
+ const t=e.target;if(!t.dataset.pf||!PLIVE||!PCAN)return;
+ const id=t.closest('.prow').dataset.id,f=t.dataset.pf;let v=t.value.trim();
+ if(f==='preis'){const n=pnum(v);if(isNaN(n)){t.classList.add('bad');dbStatus('Preis bitte als Zahl eingeben, z. B. 69,70.',1);return}v=Math.round(n*100)/100;t.value=fmtP(v)}
+ if(f==='kurz'&&!v){t.classList.add('bad');dbStatus('Der Kurzname darf nicht leer sein.',1);return}
+ t.classList.remove('bad');
+ try{await PCOL.doc(id).update({[f]:v,geaendert:new Date().toISOString()});dbStatus('Gespeichert.')}catch(err){dbStatus(dbErr(err),1)}
+});
+$('plist').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-pdel]');if(!b||!PLIVE||!PCAN)return;
+ if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Wirklich löschen?';setTimeout(()=>{b.classList.remove('arm');b.textContent='Löschen'},4000);return}
+ const id=b.closest('.prow').dataset.id;b.disabled=true;
+ try{await PCOL.doc(id).delete();dbStatus('Position gelöscht.')}catch(err){b.disabled=false;dbStatus(dbErr(err),1)}
+});
+$('pnew').addEventListener('submit',async e=>{
+ e.preventDefault();if(!PLIVE||!PCAN)return;
+ const g=k=>$('n_'+k).value.trim();
+ const r={kurz:g('kurz'),text:g('text'),einheit:g('einheit'),preis:pnum(g('preis')),gruppe:g('gruppe'),abschnitt:g('abschnitt')};if(!r.gruppe)r.gruppe=gruppeOf(r.kurz);
+ if(isNaN(r.preis)){$('n_preis').classList.add('bad');pMsg('Preis bitte als Zahl eingeben, z. B. 69,70.',1);return}
+ $('n_preis').classList.remove('bad');r.preis=Math.round(r.preis*100)/100;
+ if(PROWS.some(x=>x.kurz.toLowerCase()===r.kurz.toLowerCase())){pMsg('Diesen Kurznamen gibt es schon – bitte eindeutig benennen.',1);return}
+ r.erstellt=new Date().toISOString();
+ try{await PCOL.add(r);$('pnew').reset();pMsg('Position „'+r.kurz+'“ angelegt.');$('n_kurz').focus()}catch(err){pMsg(dbErr(err),1)}
+});
+(async()=>{
+ let v='angebot';try{v=sessionStorage.getItem('ansicht')||v}catch(e){}
+ if(v!=='angebot')setTimeout(()=>showView(v));
+ dbStatus(OFFLINE);
+ if(!(window.claude&&window.claude.use))return;
+ let db=null;try{db=await window.claude.use('db')}catch(e){}
+ if(!db)return;
+ let u=null;try{u=await window.claude.use('user')}catch(e){}
+ let cw=null;try{cw=u?await u.can('data.write'):null}catch(e){}
+ PCAN=cw!==false;
+ PCOL=db.collection('positionen');
+ try{db.collection('vorlage').onSnapshot(s=>{const ps=s.docs.map(d=>d.data()).filter(x=>x&&typeof x.s==='string').sort((a,b)=>a.i-b.i);if(ps.length&&ps.length===Number(ps[0].n)){try{tplApply(JSON.parse(ps.map(x=>x.s).join('')))}catch(e){}}},()=>{})}catch(e){}
+ try{db.collection('unterzeichner').onSnapshot(s=>persApply(s.docs.map(d=>Object.assign({},d.data(),{id:d.id}))),()=>{})}catch(e){}
+ try{ECOL=db.collection('einstellungen');ECOL.onSnapshot(s=>{const d=s.docs.find(x=>x.id==='konditionen');if(d)kdefApply(d.data());ksaveUI()},()=>{})}catch(e){}
+ dbStatus('Verbinde mit der Datenbank …');
+ const tm=setTimeout(()=>dbStatus('Die Datenbank antwortet gerade nicht.',1),10000);
+ PCOL.onSnapshot(s=>{
+  if(!s.metadata.fromCache)clearTimeout(tm);
+  PLIVE=true;
+  PROWS=s.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(r=>r.kurz);
+  CAT=PROWS.slice().sort(prSort).map(r=>[r.kurz,r.text||'',r.einheit||'',Number(r.preis)||0,r.abschnitt||'',r.gruppe||'']);fillCat();gate();
+  $('pnewsec').hidden=!PCAN;
+  if(!s.metadata.fromCache&&!PCONN){PCONN=true;dbStatus(PCAN?'Mit der Datenbank verbunden. Änderungen werden sofort gespeichert.':'Nur Lesen: Du kannst die Positionen ansehen, aber nicht ändern.')}
+  renderPL();
+ },err=>{clearTimeout(tm);dbStatus(err&&err.code==='revoked'?'Kein Zugriff mehr auf die Datenbank.':'Datenbank nicht erreichbar.',1)});
+})();
+/* ---------- Kunden-Datenbank */
+let KCOL=null,KLIVE=false,KCONN=false,KROWS=[],KEDIT=null,KSHOW=100,KMAP=new Map();
+const KFLD=['firma','strasse','plz','ort','land','anrede','vorname','nachname','tel','mail'];
+const kAdr=k=>[k.strasse,[k.plz,k.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+const kPers=k=>[k.anrede,k.vorname,k.nachname].filter(Boolean).join(' ');
+const kKey=k=>k.firma+' · '+[k.plz,k.ort].filter(Boolean).join(' ')+(k.land?' ('+k.land+')':'');
+function kStatus(t,err){const e=$('kst');e.textContent=t;e.className='dbst'+(err?' err':'')}
+function kMsg(t,err){const m=$('kmsg');m.textContent=t;m.className='msg'+(err?' err':'')}
+function renderKL(){
+ if(!KLIVE){$('klist').innerHTML='';$('kcount').textContent='';$('kmorebtn').hidden=true;return}
+ const ls=[...new Set(KROWS.map(k=>k.land||''))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'de'));
+ const sel=$('kl');let cur=sel.value;if(cur&&cur!=='-'&&!ls.includes(cur))cur='';
+ sel.innerHTML='<option value="">Alle Länder</option><option value="-"'+(cur==='-'?' selected':'')+'>Deutschland</option>'+ls.map(l=>'<option value="'+esc(l)+'"'+(l===cur?' selected':'')+'>'+esc(l)+'</option>').join('');
+ $('kll').innerHTML=ls.map(l=>'<option value="'+esc(l)+'">').join('');
+ const q=$('kq').value.trim().toLowerCase();
+ const list=KROWS.filter(k=>(!cur||(cur==='-'?!k.land:k.land===cur))&&(!q||[k.firma,k.ort,k.plz,k.strasse,kPers(k),k.mail].join(' ').toLowerCase().includes(q)));
+ $('kcount').textContent=list.length===KROWS.length?KROWS.length+' Kunden':list.length+' von '+KROWS.length+' Kunden';
+ const ed=PCAN;
+ $('klist').innerHTML=list.length?list.slice(0,KSHOW).map(k=>'<div class="krow" data-id="'+esc(k.id)+'"><div><b>'+esc(k.firma)+'</b>'+(kPers(k)?'<small>'+esc(kPers(k))+'</small>':'')+'</div>'+
+  '<div class="adr2">'+esc(kAdr(k)||'–')+(k.land?'<span class="land">'+esc(k.land.toUpperCase())+'</span>':'')+'</div>'+
+  '<div class="act"><button type="button" data-kuse>Ins Angebot</button>'+(ed?'<button type="button" class="ghost" data-kedit>Bearbeiten</button><button type="button" class="ghost" data-kdel>Löschen</button>':'')+'</div></div>').join('')
+  :'<p class="hint" style="margin-top:12px">'+(KROWS.length?'Keine Treffer.':'Noch keine Kunden angelegt.')+'</p>';
+ $('kmorebtn').hidden=list.length<=KSHOW;
+ if(list.length>KSHOW)$('kmorebtn').textContent='Weitere anzeigen ('+(list.length-KSHOW)+' übrig)';
+}
+$('kq').addEventListener('input',()=>{KSHOW=100;renderKL()});
+$('kl').addEventListener('change',()=>{KSHOW=100;renderKL()});
+$('kmorebtn').addEventListener('click',()=>{KSHOW+=200;renderKL()});
+function useKunde(k){
+ const v={firma:k.firma||'',str:k.strasse||'',ort:[k.plz,k.ort].filter(Boolean).join(' '),land:k.land||'',vorname:k.vorname||'',nachname:k.nachname||'',tel:k.tel||'',mail:k.mail||''};
+ v.anrede=k.anrede||'';
+ Object.entries(v).forEach(([f,x])=>{S.h[f]=x;$(f).value=x});
+ S.sample=false;
+ save();calc();preview();
+}
+function editKunde(k){
+ KEDIT=k?k.id:null;
+ KFLD.forEach(f=>$('k_'+f).value=k?(k[f]||''):'');
+ $('kedh').textContent=k?'Kunde bearbeiten':'Neuer Kunde';$('ksave').textContent=k?'Änderungen speichern':'Kunde anlegen';$('kcancel').hidden=!k;kMsg('');
+ if(k){$('kedsec').scrollIntoView({behavior:'smooth',block:'start'});$('k_firma').focus({preventScroll:true})}
+}
+$('kcancel').addEventListener('click',()=>editKunde(null));
+$('klist').addEventListener('click',async e=>{
+ const row=e.target.closest('.krow');if(!row)return;const k=KROWS.find(x=>x.id===row.dataset.id);if(!k)return;
+ if(e.target.closest('[data-kuse]')){useKunde(k);showView('angebot');return}
+ if(e.target.closest('[data-kedit]')){editKunde(k);return}
+ const b=e.target.closest('[data-kdel]');if(!b||!PCAN)return;
+ if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Wirklich löschen?';setTimeout(()=>{b.classList.remove('arm');b.textContent='Löschen'},4000);return}
+ b.disabled=true;
+ try{await KCOL.doc(k.id).delete();if(KEDIT===k.id)editKunde(null);kStatus('Kunde „'+k.firma+'“ gelöscht.')}catch(err){b.disabled=false;kStatus(dbErr(err),1)}
+});
+$('ked').addEventListener('submit',async e=>{
+ e.preventDefault();if(!KLIVE||!PCAN)return;
+ const r={};KFLD.forEach(f=>r[f]=$('k_'+f).value.trim());
+ if(/^(d|de|deu|deutschland|germany)$/i.test(r.land))r.land='';
+ if(!r.firma){kMsg('Bitte eine Firma eintragen.',1);return}
+ try{
+  if(KEDIT){r.geaendert=new Date().toISOString();await KCOL.doc(KEDIT).update(r);kMsg('Gespeichert.');kStatus('Kunde „'+r.firma+'“ gespeichert.');editKunde(null)}
+  else{r.erstellt=new Date().toISOString();await KCOL.add(r);$('ked').reset();kMsg('Kunde „'+r.firma+'“ angelegt.');$('k_firma').focus()}
+ }catch(err){kMsg(dbErr(err),1)}
+});
+/* ---------- Prüf- und Bewertungsgrundlagen */
+function nStatus(t,err){const e=$('nst');e.textContent=t;e.className='dbst'+(err?' err':'')}
+function setNormen(rows){NROWS=rows.filter(r=>r&&r.titel);NLIVE=true;renderNormChk();preview();if(!$('vnorm').hidden)renderNL()}
+function renderNL(){
+ const nl=$('nlist');if(nl.contains(document.activeElement)){nDirty=true;return}nDirty=false;
+ const gs=[...new Set(NROWS.map(r=>r.gruppe||''))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'de'));
+ const sel=$('ng');let cur=sel.value;if(cur&&!gs.includes(cur))cur='';
+ sel.innerHTML='<option value="">Alle Gruppen</option>'+gs.map(g=>'<option value="'+esc(g)+'"'+(g===cur?' selected':'')+'>'+esc(g)+'</option>').join('');
+ $('ngl').innerHTML=gs.map(g=>'<option value="'+esc(g)+'">').join('');
+ const q=$('nq').value.trim().toLowerCase();
+ const list=NROWS.filter(r=>(!cur||r.gruppe===cur)&&(!q||(r.titel+' '+r.text).toLowerCase().includes(q))).sort(nSort);
+ $('ncount').textContent=list.length===NROWS.length?NROWS.length+' Zeilen':list.length+' von '+NROWS.length+' Zeilen';
+ const ed=NLIVE&&NCOL&&PCAN,ro=ed?'':' readonly';
+ nl.innerHTML=list.length?list.map(r=>'<div class="nrow ngrid" data-id="'+esc(r.id)+'">'+
+  '<div><input data-nf="sort" aria-label="Nr." inputmode="numeric" value="'+esc(r.sort??'')+'"'+ro+'></div>'+
+  '<div><input data-nf="gruppe" aria-label="Gruppe" list="ngl" value="'+esc(r.gruppe||'')+'"'+ro+'></div>'+
+  '<div><textarea data-nf="titel" aria-label="Titel" rows="2"'+ro+'>'+esc(r.titel||'')+'</textarea></div>'+
+  '<div><textarea data-nf="text" aria-label="Text" rows="4"'+ro+'>'+esc(r.text||'')+'</textarea></div>'+
+  '<div class="pdel">'+(ed?'<button type="button" class="ghost" data-ndel>Löschen</button>':'')+'</div></div>').join('')
+  :'<p class="hint" style="margin-top:12px">'+(NROWS.length?'Keine Treffer.':'Noch keine Zeilen angelegt.')+'</p>';
+}
+$('nq').addEventListener('input',renderNL);$('ng').addEventListener('change',renderNL);
+$('nlist').addEventListener('focusout',()=>setTimeout(()=>{if(nDirty&&!$('nlist').contains(document.activeElement))renderNL()},0));
+$('nlist').addEventListener('change',async e=>{
+ const t=e.target;if(!t.dataset.nf||!NCOL||!PCAN)return;
+ const id=t.closest('.nrow').dataset.id,f=t.dataset.nf;let v=t.value.trim();
+ if(f==='sort'){const n=pnum(v);if(v!==''&&isNaN(n)){t.classList.add('bad');nStatus('Nr. bitte als Zahl eingeben.',1);return}v=v===''?'':n}
+ if(f==='titel'&&!v){t.classList.add('bad');nStatus('Der Titel darf nicht leer sein.',1);return}
+ t.classList.remove('bad');
+ try{await NCOL.doc(id).update({[f]:v,geaendert:new Date().toISOString()});nStatus('Gespeichert.')}catch(err){nStatus(dbErr(err),1)}
+});
+$('nlist').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-ndel]');if(!b||!NCOL||!PCAN)return;
+ if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Wirklich löschen?';setTimeout(()=>{b.classList.remove('arm');b.textContent='Löschen'},4000);return}
+ const id=b.closest('.nrow').dataset.id;b.disabled=true;
+ try{await NCOL.doc(id).delete();nStatus('Zeile gelöscht.')}catch(err){b.disabled=false;nStatus(dbErr(err),1)}
+});
+$('nnew').addEventListener('submit',async e=>{
+ e.preventDefault();if(!NCOL||!PCAN)return;const m=$('nmsg');m.className='msg';
+ const g=k=>$('nn_'+k).value.trim();
+ const r={gruppe:g('gruppe'),titel:g('titel'),text:g('text')};let s=g('sort');
+ if(s!==''){s=pnum(s);if(isNaN(s)){m.className='msg err';m.textContent='Nr. bitte als Zahl eingeben.';return}}
+ else s=NROWS.reduce((a,x)=>Math.max(a,Number(x.sort)||0),0)+10;
+ r.sort=s;r.erstellt=new Date().toISOString();
+ try{await NCOL.add(r);$('nnew').reset();m.textContent='Zeile „'+r.titel+'“ angelegt (Nr. '+s+').';$('nn_titel').focus()}catch(err){m.className='msg err';m.textContent=dbErr(err)}
+});
+(async()=>{
+ nStatus('Offline-Modus: Angezeigt wird die eingebaute Standardliste. Bearbeiten nach Laden einer Exportdatei (Seite „Datenabgleich“) oder online.');
+ renderNormChk();
+ if(!(window.claude&&window.claude.use))return;
+ let db=null;try{db=await window.claude.use('db')}catch(e){}
+ if(!db)return;
+ try{const u=await window.claude.use('user');const cw=u?await u.can('data.write'):null;PCAN=cw!==false}catch(e){}
+ NCOL=db.collection('normen');
+ nStatus('Verbinde mit der Datenbank …');
+ const tm=setTimeout(()=>nStatus('Die Datenbank antwortet gerade nicht – bis dahin gilt die eingebaute Standardliste.',1),10000);
+ NCOL.onSnapshot(s=>{
+  if(!s.metadata.fromCache)clearTimeout(tm);
+  setNormen(s.docs.map(d=>Object.assign({},d.data(),{id:d.id})));
+  $('nnewsec').hidden=!PCAN;
+  if(!s.metadata.fromCache&&!NCONN){NCONN=true;nStatus(PCAN?'Mit der Datenbank verbunden. Änderungen werden sofort gespeichert.':'Nur Lesen: Du kannst die Zeilen ansehen, aber nicht ändern.')}
+ },err=>{clearTimeout(tm);nStatus('Datenbank nicht erreichbar – es gilt die eingebaute Standardliste.',1)});
+})();
+/* ---------- Export / Import und Offline-Bearbeitung */
+function setKunden(rows){
+ KROWS=rows.filter(k=>k&&k.firma).sort((a,b)=>a.firma.localeCompare(b.firma,'de',{numeric:true})||String(a.ort||'').localeCompare(String(b.ort||''),'de'));
+ KMAP=new Map();const opts=[];KROWS.forEach(k=>{let key=kKey(k),n=2;while(KMAP.has(key))key=kKey(k)+' ['+(n++)+']';KMAP.set(key,k);opts.push('<option value="'+esc(key)+'">')});
+ $('kdl').innerHTML=opts.join('');$('kpickw').hidden=!KROWS.length;
+}
+const XKEY='angebot-offline-daten-v1',XCKEY='angebot-offline-aenderungen-v1';
+const PFLD=['kurz','text','einheit','preis','gruppe','abschnitt'];
+const NFLD=['gruppe','titel','text','sort'];
+const FLD={kunden:KFLD,positionen:PFLD,normen:NFLD};
+const xfld=(r,fs)=>{const o={};fs.forEach(f=>{if(r[f]!==undefined&&r[f]!==null&&r[f]!=='')o[f]=f==='preis'||f==='sort'?Number(r[f])||0:String(r[f])});return o};
+const xsame=(a,b,fs)=>fs.every(f=>{const x=a?a[f]:undefined,y=b?b[f]:undefined;return f==='preis'||f==='sort'?(Number(x)||0)===(Number(y)||0):String(x??'')===String(y??'')});
+let XSTALE=false,XDATA=null,XCHG={kunden:{},positionen:{},normen:{},exportiert:true},XLOCAL=false;
+const xCount=()=>Object.keys(XCHG.kunden).length+Object.keys(XCHG.positionen).length+Object.keys(XCHG.normen||{}).length;
+function xSave(){try{localStorage.setItem(XKEY,JSON.stringify(XDATA));localStorage.setItem(XCKEY,JSON.stringify(XCHG))}catch(e){kStatus('Achtung: Die Änderungen konnten im Browser nicht gespeichert werden.',1)}}
+function xUI(){
+ const n=xCount(),nk=Object.keys(XCHG.kunden).length,np=Object.keys(XCHG.positionen).length,nn=Object.keys(XCHG.normen||{}).length;
+ $('xchg').hidden=!XLOCAL;$('xclr').hidden=!XLOCAL;
+ const xb=$('xbanner');xb.hidden=!XLOCAL;
+ if(XLOCAL){const st=XDATA&&XDATA.stand?new Date(XDATA.stand):null,sd=st&&!isNaN(st)?st.toLocaleDateString('de-DE'):'unbekannt';
+  xb.className='dbst'+(XSTALE?' err':'');
+  xb.textContent=XSTALE?'Achtung: Die geladenen Offline-Daten (Stand '+sd+') stammen aus einer älteren Version der App – z. B. fehlen die Word-Vorlage, die Konditionen (Preise), die Unterzeichner oder die Abschnitte der Positionen. Bitte online auf der Seite „Datenabgleich“ neu exportieren und hier auf der Seite „Datenabgleich“ laden, oder dort „Geladene Daten entfernen“.':'Offline-Daten geladen (Stand '+sd+'). Änderungen an Kunden, Positionen und Prüfgrundlagen über die Seite „Datenabgleich“ online übernehmen.'}
+ $('xcnt').textContent=n?n+(n===1?' Änderung':' Änderungen')+' noch nicht online übernommen':'Keine offenen Änderungen';
+ $('xcnth').textContent=n?'('+nk+' Kunden, '+np+' Positionen, '+nn+' Prüfgrundlagen'+(XCHG.exportiert?', bereits exportiert':'')+')':'';
+ $('xexpc').disabled=!n;$('xdisc').hidden=!n;
+}
+function xRefresh(){
+ KLIVE=true;setKunden(XDATA.kunden);
+ PROWS=XDATA.positionen.slice();PLIVE=true;CAT=PROWS.slice().sort(prSort).map(r=>[r.kurz,String(r.text||''),String(r.einheit||''),Number(r.preis)||0,String(r.abschnitt||''),String(r.gruppe||'')]);fillCat();gate();
+ setNormen(XDATA.normen.slice());
+ $('kedsec').hidden=false;$('pnewsec').hidden=false;$('nnewsec').hidden=false;
+ const msg='Offline-Bearbeitung: Änderungen werden in diesem Browser gemerkt'+(xCount()?' ('+xCount()+' offen – auf der Seite „Datenabgleich“ exportieren).':'.');
+ kStatus(msg);dbStatus(msg);nStatus(msg);xUI();
+ if(!$('vkun').hidden)renderKL();if(!$('vpos').hidden)renderPL();
+}
+function xWrite(kind,id,patch,isNew){
+ const rows=XDATA[kind];let row=rows.find(r=>r.id===id);
+ const prev=XCHG[kind][id];const base=prev?prev.base:(isNew||!row?null:xfld(row,FLD[kind]));
+ if(!row){row={id};rows.push(row)}
+ Object.assign(row,xfld(patch,FLD[kind]));FLD[kind].forEach(f=>{if(patch[f]==='')delete row[f]});
+ XCHG[kind][id]={op:'upsert',data:xfld(row,FLD[kind]),base};XCHG.exportiert=false;xSave();xRefresh();
+}
+function xDel(kind,id){
+ const rows=XDATA[kind],i=rows.findIndex(r=>r.id===id);if(i<0)return;
+ const prev=XCHG[kind][id];const base=prev?prev.base:xfld(rows[i],FLD[kind]);rows.splice(i,1);
+ if(base===null)delete XCHG[kind][id];else XCHG[kind][id]={op:'delete',base};
+ XCHG.exportiert=false;xSave();xRefresh();
+}
+const xNewId=()=>'neu-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+const localCol=kind=>({doc:id=>({update:async d=>xWrite(kind,id,d,false),delete:async()=>xDel(kind,id)}),add:async d=>xWrite(kind,xNewId(),d,true)});
+function xLoad(d){
+ if(!d||d.format==='angebot-aenderungen')throw new Error('das ist eine Änderungsdatei – sie wird online übernommen, nicht hier geladen');
+ if(!Array.isArray(d.kunden))throw new Error('keine Kundenliste in der Datei');
+ const mk=(arr,kind,need)=>(Array.isArray(arr)?arr:[]).filter(r=>r&&typeof r[need]==='string').map((r,i)=>Object.assign(xfld(r,FLD[kind]),{id:typeof r.id==='string'&&r.id?r.id:'alt-'+i}));
+ XDATA={version:Number(d.version)||0,konditionen:d.konditionen&&typeof d.konditionen==='object'?d.konditionen:null,unterzeichner:Array.isArray(d.unterzeichner)?d.unterzeichner:null,vorlage:d.vorlage&&typeof d.vorlage==='object'?d.vorlage:null,stand:d.stand||'',kunden:mk(d.kunden,'kunden','firma'),positionen:mk(d.positionen,'positionen','kurz'),normen:d.normen&&d.normen.length?mk(d.normen,'normen','titel'):DEFNROWS.map(r=>Object.assign({},r))};
+ XSTALE=!(Number(d.version)>=6)||!XDATA.positionen.some(r=>r.abschnitt)||!d.konditionen||!XDATA.unterzeichner||!XDATA.vorlage;if(XDATA.vorlage)tplApply(XDATA.vorlage);if(d.konditionen)kdefApply(d.konditionen);if(XDATA.unterzeichner)persApply(XDATA.unterzeichner);XLOCAL=true;KCOL=localCol('kunden');PCOL=localCol('positionen');NCOL=localCol('normen');PCAN=true;
+ const st=XDATA.stand?new Date(XDATA.stand):null;
+ $('xstand').textContent=st&&!isNaN(st)?'Stand der geladenen Datei: '+st.toLocaleDateString('de-DE')+' '+st.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'';
+ xRefresh();
+}
+async function saveFile(name,blob){
+ if(DL){await DL.save({filename:name,data:blob});return}
+ const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+const xErr=(m,e)=>{m.className='msg err';m.textContent=e&&e.code==='declined'?'Download abgebrochen.':'Nicht möglich ('+(e&&(e.code||e.message)||e)+').'};
+const today=()=>new Date().toISOString().slice(0,10);
+// online: vollständigen Export herunterladen
+$('xexp').addEventListener('click',async()=>{
+ const m=$('xmsg');m.className='msg';
+ if(!KLIVE||XLOCAL){m.className='msg err';m.textContent='Die Kunden sind noch nicht geladen.';return}
+ if(!KDEFOK||!PERSOK||!TPL){m.className='msg err';m.textContent='Konditionen, Unterzeichner bzw. Vorlage sind noch nicht geladen.';return}
+ const d={format:'angebot-export',version:6,vorlage:TPL,konditionen:Object.assign({},KDEF),unterzeichner:persIds().map(id=>Object.assign({},PERS[id])),stand:new Date().toISOString(),kunden:KROWS.map(k=>Object.assign({id:k.id},xfld(k,KFLD))),positionen:(PLIVE?PROWS:DEFROWS).map(r=>Object.assign(PLIVE?{id:r.id}:{},xfld(r,PFLD))),normen:NROWS.map(r=>Object.assign({id:r.id},xfld(r,NFLD)))};
+ const name='Angebote-Daten_'+today()+'.json';
+ try{await saveFile(name,new Blob([JSON.stringify(d)],{type:'application/json'}));m.textContent='Exportiert: '+name+' ('+d.kunden.length+' Kunden, '+d.positionen.length+' Positionen, '+d.normen.length+' Prüfgrundlagen)'}catch(e){xErr(m,e)}
+});
+// lokal: Exportdatei laden
+$('ximp').addEventListener('change',async e=>{
+ const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const m=$('xmsg2');m.className='msg';
+ if(XLOCAL&&xCount()&&!XCHG.exportiert){m.className='msg err';m.textContent='Es gibt '+xCount()+' Änderungen, die noch nicht exportiert sind. Bitte zuerst „Änderungen exportieren“ – oder die Änderungen verwerfen.';return}
+ try{const d=JSON.parse(await f.text());xLoad(d);XCHG={kunden:{},positionen:{},normen:{},exportiert:true};xSave();xUI();m.textContent='Geladen: '+f.name+' ('+XDATA.kunden.length+' Kunden, '+XDATA.positionen.length+' Positionen, '+XDATA.normen.length+' Prüfgrundlagen)'}
+ catch(err){m.className='msg err';m.textContent='Die Datei konnte nicht geladen werden: '+(err.message||err)+'.'}
+});
+// lokal: Änderungen exportieren
+$('xexpc').addEventListener('click',async()=>{
+ const m=$('xmsg3');m.className='msg';if(!xCount())return;
+ const d={format:'angebot-aenderungen',version:1,stand:new Date().toISOString(),basis:XDATA.stand,kunden:XCHG.kunden,positionen:XCHG.positionen,normen:XCHG.normen||{}};
+ const name='Angebote-Aenderungen_'+today()+'.json';
+ try{await saveFile(name,new Blob([JSON.stringify(d)],{type:'application/json'}));XCHG.exportiert=true;xSave();xUI();m.textContent='Exportiert: '+name+'. Diese Datei an die Datenverwaltung schicken – sie wird online auf der Seite „Datenabgleich“ übernommen.'}catch(e){xErr(m,e)}
+});
+$('xdisc').addEventListener('click',e=>{
+ const b=e.currentTarget;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Wirklich alle verwerfen?';setTimeout(()=>{b.classList.remove('arm');b.textContent='Änderungen verwerfen'},4000);return}
+ try{localStorage.removeItem(XCKEY);const t=localStorage.getItem(XKEY);if(t)localStorage.setItem(XKEY,t)}catch(err){}
+ // Ausgangsstand wiederherstellen: Änderungen rückwärts zurücknehmen
+ ['kunden','positionen','normen'].forEach(kind=>{Object.entries(XCHG[kind]||{}).forEach(([id,c])=>{const rows=XDATA[kind];const i=rows.findIndex(r=>r.id===id);if(c.base===null){if(i>=0)rows.splice(i,1)}else if(i>=0)rows[i]=Object.assign({id},c.base);else rows.push(Object.assign({id},c.base))})});
+ XCHG={kunden:{},positionen:{},normen:{},exportiert:true};xSave();xRefresh();$('xmsg3').textContent='Änderungen verworfen.';
+});
+$('xclr').addEventListener('click',e=>{
+ const b=e.currentTarget;if(xCount()&&!XCHG.exportiert&&!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Nicht exportierte Änderungen gehen verloren – trotzdem entfernen?';setTimeout(()=>{b.classList.remove('arm');b.textContent='Geladene Daten entfernen'},5000);return}
+ try{localStorage.removeItem(XKEY);localStorage.removeItem(XCKEY)}catch(err){}location.reload();
+});
+const xRestore=()=>{let t=null,c=null;try{t=localStorage.getItem(XKEY);c=localStorage.getItem(XCKEY)}catch(e){}
+ if(!t)return;try{const d=JSON.parse(t);xLoad(Object.assign({format:'angebot-export'},d));if(c){const x=JSON.parse(c);if(x&&x.kunden&&x.positionen){x.normen=x.normen||{};XCHG=x}}xUI();xRefresh()}catch(e){}};
+// online: Änderungsdatei prüfen und übernehmen
+let XPLAN=null;
+function xPlan(d){
+ if(!d||d.format!=='angebot-aenderungen')throw new Error(d&&d.format==='angebot-export'?'das ist eine vollständige Exportdatei, keine Änderungsdatei':'keine Änderungsdatei');
+ const live={kunden:new Map(KROWS.map(r=>[r.id,r])),positionen:new Map((PLIVE?PROWS:[]).map(r=>[r.id,r])),normen:new Map((NLIVE?NROWS:[]).map(r=>[r.id,r]))};
+ const plan={ops:[],neu:0,geaendert:0,geloescht:0,schon:0,konflikt:[]};
+ ['kunden','positionen','normen'].forEach(kind=>{Object.entries(d[kind]||{}).forEach(([id,c])=>{
+  if(!/^[A-Za-z0-9_\-.~:@+]{1,200}$/.test(id)||!c)return;
+  const fs=FLD[kind],cur=live[kind].get(id),label=(kind==='kunden'?'Kunde ':kind==='normen'?'Prüfgrundlage ':'Position ')+'„'+((c.data&&(c.data.firma||c.data.kurz||c.data.titel))||(c.base&&(c.base.firma||c.base.kurz||c.base.titel))||id)+'“';
+  if(c.op==='delete'){
+   if(!cur){plan.schon++;return}
+   if(xsame(cur,c.base,fs)){plan.ops.push({kind,id,op:'delete'});plan.geloescht++}else plan.konflikt.push(label+' (online geändert, nicht gelöscht)');
+   return}
+  const data=xfld(c.data||{},fs);if(kind==='kunden'&&!data.firma||kind==='positionen'&&!data.kurz||kind==='normen'&&!data.titel)return;
+  if(cur&&xsame(cur,data,fs)){plan.schon++;return}
+  if(c.base===null){if(cur){plan.konflikt.push(label+' (online bereits anders vorhanden)');return}plan.ops.push({kind,id,op:'set',data});plan.neu++;return}
+  if(!cur){plan.konflikt.push(label+' (online inzwischen gelöscht)');return}
+  if(!xsame(cur,c.base,fs)){plan.konflikt.push(label+' (online inzwischen geändert)');return}
+  const upd={};fs.forEach(f=>upd[f]=data[f]===undefined?'':data[f]);plan.ops.push({kind,id,op:'update',data:upd});plan.geaendert++;
+ })});
+ return plan;
+}
+function xPlanText(p){
+ const t=[];if(p.neu)t.push(p.neu+' neu');if(p.geaendert)t.push(p.geaendert+' geändert');if(p.geloescht)t.push(p.geloescht+' gelöscht');
+ let s=p.ops.length?'Bereit zum Übernehmen: '+t.join(', ')+'.':'Nichts zu übernehmen.';
+ if(p.schon)s+=' '+p.schon+' bereits online vorhanden.';
+ if(p.konflikt.length)s+=' Nicht übernommen, weil online inzwischen anders ('+p.konflikt.length+'): '+p.konflikt.slice(0,8).join('; ')+(p.konflikt.length>8?' …':'')+' – diese bitte von Hand prüfen.';
+ return s;
+}
+$('ximpc').addEventListener('change',async e=>{
+ const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const m=$('xprev');m.className='msg';$('xapply').hidden=true;XPLAN=null;
+ if(!PCAN){m.className='msg err';m.textContent='Du hast keine Schreibrechte für die Datenbank.';return}
+ try{XPLAN=xPlan(JSON.parse(await f.text()));m.textContent=xPlanText(XPLAN);$('xapply').hidden=!XPLAN.ops.length}
+ catch(err){m.className='msg err';m.textContent='Die Datei konnte nicht geprüft werden: '+(err.message||err)+'.'}
+});
+$('xapply').addEventListener('click',async()=>{
+ if(!XPLAN)return;const b=$('xapply'),m=$('xprev');b.disabled=true;let ok=0,fail=0;const now=new Date().toISOString();
+ for(const o of XPLAN.ops){const col=o.kind==='kunden'?KCOL:o.kind==='normen'?NCOL:PCOL;
+  try{if(o.op==='delete')await col.doc(o.id).delete();else if(o.op==='set')await col.doc(o.id).set(Object.assign({},o.data,{erstellt:now,quelle:'offline'}));else await col.doc(o.id).update(Object.assign({},o.data,{geaendert:now}));ok++}
+  catch(err){fail++}
+  m.textContent='Übernehme … '+(ok+fail)+' von '+XPLAN.ops.length;}
+ m.className='msg'+(fail?' err':'');m.textContent=ok+' Änderungen übernommen'+(fail?', '+fail+' fehlgeschlagen':'')+'.'+(XPLAN.konflikt.length?' '+XPLAN.konflikt.length+' nicht übernommen (online inzwischen anders): '+XPLAN.konflikt.slice(0,8).join('; '):'');
+ XPLAN=null;b.hidden=true;b.disabled=false;
+});
+$('kpick').addEventListener('input',e=>{const k=KMAP.get(e.target.value);if(!k)return;useKunde(k);e.target.value='';e.target.blur()});
+(async()=>{
+ kStatus('Offline-Modus: Keine Kundendatenbank verbunden. Unten kannst du eine Exportdatei aus der Online-Version laden.');
+ xRestore();
+ if(!(window.claude&&window.claude.use))return;
+ let db=null;try{db=await window.claude.use('db')}catch(e){}
+ if(!db)return;
+ try{const u=await window.claude.use('user');const cw=u?await u.can('data.write'):null;PCAN=cw!==false}catch(e){}
+ XLOCAL=false;KCOL=db.collection('kunden');
+ kStatus('Verbinde mit der Datenbank …');
+ const tm=setTimeout(()=>kStatus('Die Kundendatenbank antwortet gerade nicht.',1),10000);
+ KCOL.onSnapshot(s=>{
+  if(!s.metadata.fromCache)clearTimeout(tm);
+  KLIVE=true;
+  setKunden(s.docs.map(d=>Object.assign({},d.data(),{id:d.id})));$('xon').hidden=false;$('xoff').hidden=true;
+  $('kedsec').hidden=!PCAN;
+  if(!s.metadata.fromCache&&!KCONN){KCONN=true;kStatus(PCAN?'Mit der Datenbank verbunden. Änderungen werden sofort gespeichert.':'Nur Lesen: Du kannst die Kunden ansehen, aber nicht ändern.')}
+  if(!$('vkun').hidden)renderKL();
+ },err=>{clearTimeout(tm);kStatus(err&&err.code==='revoked'?'Kein Zugriff mehr auf die Datenbank.':'Kundendatenbank nicht erreichbar.',1)});
+})();
+load();
+}
+</script>
+</body>
+</html>

@@ -1,1 +1,75 @@
 # Angebote
+
+Werkzeug zum Erstellen von Angeboten als Word-Dokument (TÜV-AUSTRIA-Vorlage).
+
+## Benutzung
+
+`index.html` im Browser öffnen, Felder ausfüllen, Positionen eintragen und
+„Word-Angebot herunterladen“ klicken. Die `.docx` wird vollständig im Browser
+erzeugt – kein Server, keine Installation nötig.
+
+## Positionen
+
+Über den Reiter **Positionen** wird die Liste gepflegt, aus der unter
+„Leistungen“ ausgewählt wird (Kurzname, Leistungstext, Einheit, Preis, Gruppe).
+
+- **Online (Claude-Artifact):** Die Positionen liegen in der Artifact-Datenbank
+  (Collection `positionen`) und sind dort anleg-, änder- und löschbar.
+- **Offline (`index.html` lokal geöffnet):** Positionen kommen ausschließlich aus
+  der geladenen Exportdatei. Die `index.html` selbst enthält bewusst keine Positionen
+  und keine Preise.
+
+## Konditionen
+
+Die Vorgabewerte der Konditionen (Mindestumsatz, Stundensätze, km-Sätze, Zuschläge,
+Auslöse …) liegen in der Datenbank (Collection `einstellungen`, Dokument `konditionen`)
+und werden mit exportiert. Online lassen sie sich im Angebot über
+„Aktuelle Werte als Standard-Vorgabe speichern“ ändern.
+
+## Unterzeichner
+
+Name, Position, Telefonnummer und Unterschrift der Unterzeichner liegen in der Datenbank
+(Collection `unterzeichner`) und werden mit exportiert. Die Auswahlknöpfe im Angebot werden
+daraus erzeugt. Die `index.html` enthält keine Namen und keine Unterschriften.
+
+## Word-Vorlage und Firmenangaben
+
+Die Word-Vorlage (Briefkopf, Logo, Fußzeile mit Bankverbindung, feste Textbausteine) liegt in der
+Datenbank (Collection `vorlage`, aufgeteilt in mehrere Teile) und in der Exportdatei. Büro-Telefon,
+Büro-E-Mail und Absenderzeile stehen bei den Konditionen. Ohne geladene Daten zeigt die App weder
+Vorschau noch Word-Export.
+
+## Kunden
+
+Über den Reiter **Kunden** werden Kundenadressen gepflegt (Collection `kunden`,
+nur online). Im Angebot unter „Kunde“ lässt sich ein Kunde auswählen; Firma,
+Adresse und Ansprechpartner werden übernommen. Das Land wird nur bei
+ausländischen Kunden gespeichert und erscheint dann in Großbuchstaben unter
+dem Ort.
+
+## Prüf- und Bewertungsgrundlagen
+
+Über den Reiter **Prüfgrundlagen** werden die Zeilen der Normentabelle gepflegt
+(Collection `normen`: Gruppe, Nr. für die Reihenfolge, Titel, Text). Im Angebot
+werden sie unter „Prüf- und Bewertungsgrundlagen“ angekreuzt. Offline gilt die
+eingebaute Standardliste (`DEFNB`) bzw. die geladene Exportdatei.
+
+## Offline-Nutzung
+
+Export, Import und Änderungen laufen über die eigene Seite **Datenabgleich** (mit ausführlicher Anleitung); sie umfassen immer alle drei Datenbanken.
+
+1. Online „Alle Daten exportieren“ → JSON-Datei mit allen Daten (inkl. Datenbank-IDs).
+2. Lokal (`index.html` aus dem Repo) diese Datei laden. Kunden und Positionen sind
+   dann auswähl- und bearbeitbar; Änderungen werden im Browser gemerkt.
+3. Lokal „Änderungen exportieren“ → Änderungsdatei (nur die Änderungen + Ausgangsstand).
+4. Online unter „Offline-Änderungen übernehmen“ die Änderungsdatei laden, Vorschau
+   prüfen, „Änderungen übernehmen“. Datensätze, die online seit dem Export geändert
+   oder gelöscht wurden, werden nicht überschrieben, sondern als Konflikt gemeldet.
+   Mehrfaches Übernehmen derselben Datei erzeugt keine Dubletten.
+
+## Aufbau
+
+- `index.html` – die gesamte Anwendung (HTML, CSS, JavaScript).
+  Die Word-Vorlage ist als komprimierte Daten im `<script id="tpl">`-Block
+  eingebettet (daher die Dateigröße von knapp 1 MB).
+- Ursprünglich als Claude-Artifact „Angebot erstellen“ entstanden.
