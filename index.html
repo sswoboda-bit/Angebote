@@ -176,7 +176,8 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <div class="grid" id="kmain"></div>
 <div class="segs" id="ksegs">
 <div><span class="seglab">Arbeitszeit (Mindestumsatz / Tagessatz)</span><div class="seg"><button type="button" data-seg="muh" data-v="8">8 Stunden</button><button type="button" data-seg="muh" data-v="10">10 Stunden</button></div></div>
-<div><span class="seglab">Unterzeichner / Ansprechpartner</span><div class="seg" id="sigseg"></div></div>
+<div><span class="seglab">Technische und organisatorische Ausführung</span><div class="seg" id="stseg"></div></div>
+<div><span class="seglab">Kaufmännische Ausführung / Unterzeichner</span><div class="seg" id="sigseg"></div></div>
 <div><span class="seglab">Unterschrift einfügen</span><div class="seg"><button type="button" data-seg="sigImg" data-v="1">mit Unterschrift</button><button type="button" data-seg="sigImg" data-v="0">ohne</button></div></div>
 </div>
 <details><summary>Weitere Konditionen (Zuschläge, Auslöse, Absagen …)</summary><div class="grid" id="kmore" style="margin-top:12px"></div></details>
@@ -450,7 +451,7 @@ function renderNormChk(){let g='';$('norm').innerHTML=NROWS.slice().sort(nSort).
 // Vorgabewerte der Konditionen (Preise) kommen aus der Datenbank (einstellungen/konditionen) bzw. der Datendatei
 const KDEF={absender:'',bueroName:'',bueroOrt:'',bueroTel:'',bueroMail:'',mu:'',stdTrupp:'',stdPruef:'',wz1:'',wz2:'',bel:'',zHoehe:'',zz:'14 Tage netto',pausch:'',pauschGeb:'',kmPF:'',kmLF:'',bse:'',fahrtMn:'',zNacht:'',z9:'',zSa:'',zSo:'',zFt:'',rzVon:'06:00',rzBis:'18:00',z24:'',z12:'',ausl1:'',ausl2:'',stProz:'',stMin:'',mwst:19,mzh:''};
 const KTXT=['zz','pauschGeb','rzVon','rzBis','absender','bueroName','bueroOrt','bueroTel','bueroMail'];let KDEFOK=false;
-function gate(){const ok=KDEFOK&&PERSOK&&CAT.length>0&&!!TPL,was=!document.body.classList.contains('nodata');document.body.classList.toggle('nodata',!ok);if(!ok)$('paper').innerHTML='';else if(!was){try{preview()}catch(e){}}}
+function gate(){const ok=KDEFOK&&PERSOK&&STOK&&CAT.length>0&&!!TPL,was=!document.body.classList.contains('nodata');document.body.classList.toggle('nodata',!ok);if(!ok)$('paper').innerHTML='';else if(!was){try{preview()}catch(e){}}}
 function kdefApply(o){if(!o||typeof o!=='object')return;Object.keys(KDEF).forEach(k=>{if(o[k]!==undefined&&o[k]!==null)KDEF[k]=o[k]});KDEFOK=true;gate();
  document.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(S.k[k]===undefined&&document.activeElement!==i)i.value=K(k)});
  try{calc();if(!$('vmu').hidden)mzRender()}catch(e){}}
@@ -481,10 +482,10 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 $('pgsel').addEventListener('change',e=>{S.pg=e.target.value;save();fillCat()});
 const SEGDEF={muh:'8',sigImg:'1'};
-function renderSegs(){document.querySelectorAll('[data-seg]').forEach(b=>{const k=b.dataset.seg,v=k==='sig'?sigKey():S.k[k]===undefined?SEGDEF[k]:S.k[k];b.setAttribute('aria-pressed',String(v===b.dataset.v))})}
+function renderSegs(){document.querySelectorAll('[data-seg]').forEach(b=>{const k=b.dataset.seg,v=k==='sig'?sigKey():k==='stelle'?stKey():S.k[k]===undefined?SEGDEF[k]:S.k[k];b.setAttribute('aria-pressed',String(v===b.dataset.v))})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;S.k[b.dataset.seg]=b.dataset.v;renderSegs();save();preview()});
 function load(){
- fillCat();renderSigSeg();
+ fillCat();renderSigSeg();renderStSeg();
  HEAD.forEach(id=>$(id).value=S.h[id]??(id==='anrede'?'Herr':''));
  document.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;i.value=typeof KDEF[k]==='number'&&S.k[k]===undefined?String(KDEF[k]).replace('.',','):(S.k[k]??KDEF[k])});
  renderNormChk();
@@ -540,6 +541,13 @@ const sigPerson=()=>PERS[sigKey()]||null;
 const sigImgB64=pp=>pp&&typeof pp.img==='string'?pp.img:'';
 function renderSigSeg(){const ids=persIds();$('sigseg').innerHTML=ids.length?ids.map(id=>'<button type="button" data-seg="sig" data-v="'+esc(id)+'">'+esc(PERS[id].name)+'</button>').join(''):'<span class="hint">wird mit den Daten geladen</span>';renderSegs()}
 function persApply(list){if(!Array.isArray(list))return;const P={};list.forEach(r=>{if(r&&typeof r.id==='string'&&typeof r.name==='string'&&r.name)P[r.id]={id:r.id,name:r.name,pos:String(r.pos||''),tel:String(r.tel||''),mail:String(r.mail||''),img:typeof r.img==='string'?r.img:'',w:Number(r.w)||500,h:Number(r.h)||150,cm:Number(r.cm)||4,sort:Number(r.sort)||99}});PERS=P;PERSOK=true;renderSigSeg();gate();try{preview()}catch(e){}}
+// Ausführende Stellen (technische und organisatorische Ausführung) – aus Datenbank bzw. Datendatei
+let STELLEN={},STOK=false;
+const stIds=()=>Object.keys(STELLEN).sort((a,b)=>(STELLEN[a].sort||99)-(STELLEN[b].sort||99)||a.localeCompare(b));
+const stKey=()=>{const k=S.k.stelle;return k&&STELLEN[k]?k:(stIds()[0]||'')};
+const stCur=()=>STELLEN[stKey()]||{name:'',tel:'',mail:''};
+function renderStSeg(){const ids=stIds();$('stseg').innerHTML=ids.length?ids.map(id=>'<button type="button" data-seg="stelle" data-v="'+esc(id)+'">'+esc(STELLEN[id].label||STELLEN[id].name)+'</button>').join(''):'<span class="hint">wird mit den Daten geladen</span>';renderSegs()}
+function stApply(list){if(!Array.isArray(list))return;const P={};list.forEach(r=>{if(r&&typeof r.id==='string'&&typeof r.name==='string'&&r.name)P[r.id]={id:r.id,label:String(r.label||r.name),name:r.name,tel:String(r.tel||''),mail:String(r.mail||''),sort:Number(r.sort)||99}});STELLEN=P;STOK=true;renderStSeg();gate();try{preview()}catch(e){}}
 function sigDrawing(pp){const W=Math.round(pp.cm*360000),H=Math.round(W*pp.h/pp.w);
  return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+W+'" cy="'+H+'"/><wp:docPr id="901" name="Unterschrift"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="Unterschrift.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdSig"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+W+'" cy="'+H+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>'}
 function zusatz(){
@@ -561,7 +569,8 @@ function texts(sum){
  T.TEL=h.tel?'Tel.: '+h.tel:'';T.MAIL=h.mail&&h.mail.trim()?'Mail: '+h.mail.trim():'';T.DATUM=dstr(h.datum);T.BETREFF='Angebot Nr. '+(h.nr||'');
  T.ANREDE=h.nachname&&h.anrede?(h.anrede==='Frau'?'Sehr geehrte Frau ':'Sehr geehrter Herr ')+h.nachname+',':'Sehr geehrte Damen und Herren,';
  T.EINLEITUNG='vielen Dank für '+(h.bezug||'Ihre Anfrage')+'. Für das Bauvorhaben '+(h.bv||'')+(h.zeit?' (Ausführungszeitraum '+h.zeit+')':'')+' bieten wir Ihnen nachfolgende Leistungen an.'+(h.gueltig?' Die Preise gelten bis '+dstr(h.gueltig)+'.':'')+(h.zusatz?' '+h.zusatz:'');
- T.TITEL=h.titel||'Zerstörungsfreie Werkstoffprüfung';{const pp=sigPerson()||NOP;T.SIGNAME=pp.name;T.SIGPOS=pp.pos;T.SIGTELLINE=[pp.tel?'Telefon: \t\t\t'+pp.tel:'',pp.mail?'E-Mail: \t\t\t\t'+pp.mail:''].filter(Boolean).join('\n')}
+ T.TITEL=h.titel||'Zerstörungsfreie Werkstoffprüfung';{const st=stCur();T.STNAME=st.name;T.STTEL=st.tel;T.STMAIL=st.mail}
+ {const pp=sigPerson()||NOP;T.SIGNAME=pp.name;T.SIGPOS=pp.pos;T.SIGTELLINE=[pp.tel?'Telefon: \t\t\t'+pp.tel:'',pp.mail?'E-Mail: \t\t\t\t'+pp.mail:''].filter(Boolean).join('\n')}
  T.SUMMENZEILE=sum>0?'Abgerechnet wird nach tatsächlich erbrachter Leistung, Bedarfspositionen zum Einheitspreis.':'';
  T.REGELZEIT='Die Preise basieren auf einer Leistungserbringung innerhalb der Regelarbeitszeit. Diese liegt von Montag bis Freitag zwischen '+K('rzVon')+' und '+K('rzBis')+' Uhr bei einem '+(S.k.muh||'8')+'-Stunden-Tag. Bei einer Leistungserbringung außerhalb der Regelarbeitszeit berechnen wir folgende Zuschläge:';
  T.ZL1='Nachtarbeit ('+K('rzBis')+' bis '+K('rzVon')+' Uhr)\t'+pct('zNacht');T.ZL2='ab der '+(Number(S.k.muh||8)+1)+'. Arbeitsstunde (einschließlich An- und Abfahrtszeit)\t'+pct('z9');T.ZL3='Samstag\t\t'+pct('zSa');T.ZL4='Sonntag\t\t'+pct('zSo');T.ZL5='gesetzliche Feiertage\t\t'+pct('zFt');
@@ -576,7 +585,7 @@ function texts(sum){
  T.AUSL1='Abwesenheit von der Firma 10 bis 24 Stunden:\t'+ek('ausl1')+' pro Tag/pro Prüfer';T.AUSL2='Abwesenheit von der Firma ab 24 Stunden:\t'+ek('ausl2')+' pro Tag/pro Prüfer';
  T.DOKU='Die Dokumentation (Filme und Protokolle) verbleibt bis zur vollständigen Bezahlung der Rechnung im Hause der TÜV AUSTRIA Deutschland GmbH.';
  T.MELDEFRIST='Laut Strahlenschutzgesetz/-genehmigung sind die Prüfunternehmen verpflichtet, Durchstrahlungseinsätze mit einer Frist von 48 Stunden bei den zuständigen Gewerbeaufsichtsämtern und Bergämtern anzuzeigen. Bitte beachten Sie, dass Wochenenden und Feiertage nicht in diese Frist eingerechnet werden.';
- T.ABRUF='Der Abruf der Prüfeinsätze mit Angaben zu Zeit, Ort und Menge (Stück, Meter etc.) erfolgt grundsätzlich schriftlich (z. B. per E-Mail) und ausschließlich über den zuständigen Einsatzleiter bzw. unser Büro in '+hx(KDEF.bueroOrt)+' (Tel. '+hx(KDEF.bueroTel)+'). Prüftermine, die auf der Baustelle mit dem Prüfpersonal abgesprochen werden, können aus organisatorischen Gründen nicht berücksichtigt werden.';
+ T.ABRUF='Der Abruf der Prüfeinsätze mit Angaben zu Zeit, Ort und Menge (Stück, Meter etc.) erfolgt grundsätzlich schriftlich (z. B. per E-Mail) und ausschließlich über den unten genannten Ansprechpartner für die technische und organisatorische Ausführung ('+stCur().name+(stCur().tel?', Tel. '+stCur().tel:'')+'). Prüftermine, die auf der Baustelle mit dem Prüfpersonal abgesprochen werden, können aus organisatorischen Gründen nicht berücksichtigt werden.';
  T.ABSAGE1='Bei einer kurzfristigen Abmeldung eines angemeldeten und eingeplanten Prüfeinsatzes von 12 bis 24 Stunden vor Prüfbeginn berechnen wir eine Aufwandspauschale von '+pct('stProz')+' des Auftragswertes, mindestens aber '+ek('stMin')+' netto.';
  T.ABSAGE2='Wird ein geplanter Prüfeinsatz nach 15:00 Uhr für den Folgetag abgesagt, wird der volle Prüfumfang in Rechnung gestellt.';
  T.TERMIN='Nach Vereinbarung, beginnend ab schriftlicher Auftragserteilung';
@@ -616,7 +625,7 @@ function drawPreview(){
  x+='<h4>Terminierung und Absagen</h4>'+['MELDEFRIST','ABRUF','ABSAGE1','ABSAGE2'].map(k=>'<p>'+hx(T[k])+'</p>').join('');
  x+='<h4>Vertragsbedingungen</h4><p>Ergänzend gelten die „Bedingungen für die Leistungserbringung ZFP“ der TÜV Austria Deutschland GmbH in ihrer jeweils aktuellen Fassung sowie die Allgemeinen Geschäftsbedingungen der TÜV Austria Deutschland GmbH.</p>';
  x+='<p><b>Termin:</b><span class="tb"></span>'+hx(T.TERMIN)+'</p><p><b>Zahlungsbedingungen:</b> '+hx(T.ZAHLB)+'</p><p><b>Zahlungsziel:</b><span class="tb"></span>'+hx(T.ZAHLZIEL)+'</p>';
- x+='<p style="margin-top:14px"><b>Zuständig für Terminierung und Ausführung:</b><br>Ansprechpartner: '+hx(KDEF.bueroName)+'<br>Telefon: '+hx(KDEF.bueroTel)+'<br>E-Mail: '+hx(KDEF.bueroMail)+'</p><p><b>Zuständig für die kaufmännische Ausführung:</b><br>Ansprechpartner: '+hx(T.SIGNAME)+((sigPerson()||NOP).tel?'<br>Telefon: '+hx((sigPerson()||NOP).tel):'')+((sigPerson()||NOP).mail?'<br>E-Mail: '+hx((sigPerson()||NOP).mail):'')+'</p>';
+ x+='<p style="margin-top:14px"><b>Zuständig für die technische und organisatorische Ausführung:</b><br>Ansprechpartner: '+hx(stCur().name)+(stCur().tel?'<br>Telefon: '+hx(stCur().tel):'')+(stCur().mail?'<br>E-Mail: '+hx(stCur().mail):'')+'</p><p><b>Zuständig für die kaufmännische Ausführung:</b><br>Ansprechpartner: '+hx(T.SIGNAME)+((sigPerson()||NOP).tel?'<br>Telefon: '+hx((sigPerson()||NOP).tel):'')+((sigPerson()||NOP).mail?'<br>E-Mail: '+hx((sigPerson()||NOP).mail):'')+'</p>';
  x+='<p>Wir hoffen, dass Ihnen unser Angebot zusagt, und stehen Ihnen für Rückfragen gerne zur Verfügung.</p><p>Mit freundlichen Grüßen</p>'+(S.k.sigImg!=='0'&&sigPerson()&&sigImgB64(sigPerson())?'<img alt="Unterschrift" style="height:'+((sigPerson().cm*sigPerson().h/sigPerson().w)*37.8*0.75).toFixed(0)+'px;display:block;margin:4px 0" src="data:image/png;base64,'+sigImgB64(sigPerson())+'">':'<br>')+'<p><b>TÜV AUSTRIA Deutschland GmbH</b><br>'+hx(T.SIGNAME)+'<br>'+hx(T.SIGPOS)+'</p>';
  $('paper').innerHTML=x;
 }
@@ -845,6 +854,7 @@ $('pnew').addEventListener('submit',async e=>{
  PCAN=cw!==false;
  PCOL=db.collection('positionen');
  try{db.collection('vorlage').onSnapshot(s=>{const ps=s.docs.map(d=>d.data()).filter(x=>x&&typeof x.s==='string').sort((a,b)=>a.i-b.i);if(ps.length&&ps.length===Number(ps[0].n)){try{tplApply(JSON.parse(ps.map(x=>x.s).join('')))}catch(e){}}},()=>{})}catch(e){}
+ try{db.collection('stellen').onSnapshot(s=>stApply(s.docs.map(d=>Object.assign({},d.data(),{id:d.id}))),()=>{})}catch(e){}
  try{db.collection('unterzeichner').onSnapshot(s=>persApply(s.docs.map(d=>Object.assign({},d.data(),{id:d.id}))),()=>{})}catch(e){}
  try{ECOL=db.collection('einstellungen');ECOL.onSnapshot(s=>{const d=s.docs.find(x=>x.id==='konditionen');if(d)kdefApply(d.data());ksaveUI()},()=>{})}catch(e){}
  dbStatus('Verbinde mit der Datenbank …');
@@ -1037,8 +1047,8 @@ function xLoad(d){
  if(!d||d.format==='angebot-aenderungen')throw new Error('das ist eine Änderungsdatei – sie wird online übernommen, nicht hier geladen');
  if(!Array.isArray(d.kunden))throw new Error('keine Kundenliste in der Datei');
  const mk=(arr,kind,need)=>(Array.isArray(arr)?arr:[]).filter(r=>r&&typeof r[need]==='string').map((r,i)=>Object.assign(xfld(r,FLD[kind]),{id:typeof r.id==='string'&&r.id?r.id:'alt-'+i}));
- XDATA={version:Number(d.version)||0,konditionen:d.konditionen&&typeof d.konditionen==='object'?d.konditionen:null,unterzeichner:Array.isArray(d.unterzeichner)?d.unterzeichner:null,vorlage:d.vorlage&&typeof d.vorlage==='object'?d.vorlage:null,stand:d.stand||'',kunden:mk(d.kunden,'kunden','firma'),positionen:mk(d.positionen,'positionen','kurz'),normen:d.normen&&d.normen.length?mk(d.normen,'normen','titel'):DEFNROWS.map(r=>Object.assign({},r))};
- XSTALE=!(Number(d.version)>=6)||!XDATA.positionen.some(r=>r.abschnitt)||!d.konditionen||!XDATA.unterzeichner||!XDATA.vorlage;if(XDATA.vorlage)tplApply(XDATA.vorlage);if(d.konditionen)kdefApply(d.konditionen);if(XDATA.unterzeichner)persApply(XDATA.unterzeichner);XLOCAL=true;KCOL=localCol('kunden');PCOL=localCol('positionen');NCOL=localCol('normen');PCAN=true;
+ XDATA={version:Number(d.version)||0,konditionen:d.konditionen&&typeof d.konditionen==='object'?d.konditionen:null,unterzeichner:Array.isArray(d.unterzeichner)?d.unterzeichner:null,vorlage:d.vorlage&&typeof d.vorlage==='object'?d.vorlage:null,stellen:Array.isArray(d.stellen)?d.stellen:null,stand:d.stand||'',kunden:mk(d.kunden,'kunden','firma'),positionen:mk(d.positionen,'positionen','kurz'),normen:d.normen&&d.normen.length?mk(d.normen,'normen','titel'):DEFNROWS.map(r=>Object.assign({},r))};
+ XSTALE=!(Number(d.version)>=7)||!XDATA.positionen.some(r=>r.abschnitt)||!d.konditionen||!XDATA.unterzeichner||!XDATA.vorlage||!XDATA.stellen;if(XDATA.stellen)stApply(XDATA.stellen);if(XDATA.vorlage)tplApply(XDATA.vorlage);if(d.konditionen)kdefApply(d.konditionen);if(XDATA.unterzeichner)persApply(XDATA.unterzeichner);XLOCAL=true;KCOL=localCol('kunden');PCOL=localCol('positionen');NCOL=localCol('normen');PCAN=true;
  const st=XDATA.stand?new Date(XDATA.stand):null;
  $('xstand').textContent=st&&!isNaN(st)?'Stand der geladenen Datei: '+st.toLocaleDateString('de-DE')+' '+st.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'';
  xRefresh();
@@ -1053,8 +1063,8 @@ const today=()=>new Date().toISOString().slice(0,10);
 $('xexp').addEventListener('click',async()=>{
  const m=$('xmsg');m.className='msg';
  if(!KLIVE||XLOCAL){m.className='msg err';m.textContent='Die Kunden sind noch nicht geladen.';return}
- if(!KDEFOK||!PERSOK||!TPL){m.className='msg err';m.textContent='Konditionen, Unterzeichner bzw. Vorlage sind noch nicht geladen.';return}
- const d={format:'angebot-export',version:6,vorlage:TPL,konditionen:Object.assign({},KDEF),unterzeichner:persIds().map(id=>Object.assign({},PERS[id])),stand:new Date().toISOString(),kunden:KROWS.map(k=>Object.assign({id:k.id},xfld(k,KFLD))),positionen:(PLIVE?PROWS:DEFROWS).map(r=>Object.assign(PLIVE?{id:r.id}:{},xfld(r,PFLD))),normen:NROWS.map(r=>Object.assign({id:r.id},xfld(r,NFLD)))};
+ if(!KDEFOK||!PERSOK||!STOK||!TPL){m.className='msg err';m.textContent='Konditionen, Unterzeichner, Stellen bzw. Vorlage sind noch nicht geladen.';return}
+ const d={format:'angebot-export',version:7,vorlage:TPL,stellen:stIds().map(id=>Object.assign({},STELLEN[id])),konditionen:Object.assign({},KDEF),unterzeichner:persIds().map(id=>Object.assign({},PERS[id])),stand:new Date().toISOString(),kunden:KROWS.map(k=>Object.assign({id:k.id},xfld(k,KFLD))),positionen:(PLIVE?PROWS:DEFROWS).map(r=>Object.assign(PLIVE?{id:r.id}:{},xfld(r,PFLD))),normen:NROWS.map(r=>Object.assign({id:r.id},xfld(r,NFLD)))};
  const name='Angebote-Daten_'+today()+'.json';
  try{await saveFile(name,new Blob([JSON.stringify(d)],{type:'application/json'}));m.textContent='Exportiert: '+name+' ('+d.kunden.length+' Kunden, '+d.positionen.length+' Positionen, '+d.normen.length+' Prüfgrundlagen)'}catch(e){xErr(m,e)}
 });
