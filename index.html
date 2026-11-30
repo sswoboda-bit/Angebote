@@ -616,7 +616,7 @@ function drawPreview(){
  x+='<h4>Technischer und kommerzieller Teil:</h4>';{const gs=posGroups(),one=gs.length<=1&&!(gs[0]&&gs[0].a),hd=[['Pos.'],['Leistung'],['Menge','r'],['Einheit','r'],['EP (€)','r'],['GP (€)','r']];
  if(!gs.length)x+='<h5>Leistungspositionen</h5>'+tbl(hd,['<tr><td colspan="6"><span class="ph">Noch keine Position</span></td></tr>']);
  else gs.forEach(g=>{x+='<h5>'+hx(one?'Leistungspositionen':(g.a||'Weitere Leistungen'))+'</h5>'+tbl(hd,g.items.map((p,i)=>'<tr><td class="c">'+String(i+1).padStart(2,'0')+'</td><td>'+hx(posText(p))+'</td><td class="r">'+posMenge(p)+'</td><td class="r">'+hx(uAbbr(p.u))+'</td><td class="r">'+(has(p.e)?plain(num(p.e)):'')+'</td><td class="r">'+posGP(p)+'</td></tr>'))})}
- {const s=lvSums();if(s.sum>0)x+=tbl([[''],['Zusammenstellung bei den angefragten LV-Mengen'],[''],[''],[''],['Betrag (€)','r']],[['Summe LV netto',s.sum],['zzgl. '+K('mwst')+' % Mehrwertsteuer',s.vat],['Summe LV brutto',s.gross]].map(r=>'<tr><td></td><td>'+hx(r[0])+'</td><td></td><td></td><td></td><td class="r">'+plain(r[1])+'</td></tr>'))}
+ {const s=lvSums();if(s.sum>0)x+=tbl([['Zusammenstellung bei den angefragten LV-Mengen'],['Betrag (€)','r']],[['Summe LV netto',s.sum],['zzgl. '+K('mwst')+' % Mehrwertsteuer',s.vat],['Summe LV brutto',s.gross]].map(r=>'<tr><td>'+hx(r[0])+'</td><td class="r">'+plain(r[1])+'</td></tr>'))}
  if(T.SUMMENZEILE)x+='<p>'+hx(T.SUMMENZEILE)+'</p>';
  x+='<h5>Zusätzliche Angebotspositionen</h5>'+tbl([['Pos.'],['Leistung'],['Einheit','r'],['Preis [€]','r']],z.map(r=>'<tr><td class="c">'+r[0]+'</td><td>'+hx(r[1])+'</td><td class="r">'+hx(r[2])+'</td><td class="r">'+hx(String(r[3]).replace(/\s*€\s*$/,''))+'</td></tr>'));
  x+='<h4>Zuschläge</h4><p>'+hx(T.REGELZEIT)+'</p><ul>'+[T.ZL1,T.ZL2,T.ZL3,T.ZL4,T.ZL5].map(l=>{const a=l.split(/\t+/);return '<li><span>'+hx(a[0])+'</span><span>'+hx(a[1]||'')+'</span></li>'}).join('')+'</ul>';
@@ -688,9 +688,18 @@ function addZus(doc,zt,zgap){
  const t=[...doc.getElementsByTagNameNS(W,'t')].find(t=>t.textContent.includes('{{SUMMENZEILE}}'));if(!t)return;
  const para=up(t,'p');
  for(const x of zt.getElementsByTagName('*')){x.removeAttribute('w14:paraId');x.removeAttribute('w14:textId')}
+ // auf 2 Spalten reduzieren: Bezeichnung (breit) | Betrag
+ const gw=[...zt.getElementsByTagNameNS(W,'gridCol')].map(g=>Number(g.getAttributeNS(W,'w')||g.getAttribute('w:w'))||0);
+ const wTxt=gw.slice(0,gw.length-1).reduce((a,b)=>a+b,0),wAmt=gw[gw.length-1]||1050;
+ const grid=zt.getElementsByTagNameNS(W,'tblGrid')[0];if(grid){while(grid.firstChild)grid.removeChild(grid.firstChild);[wTxt,wAmt].forEach(w=>{const g=doc.createElementNS(W,'w:gridCol');g.setAttributeNS(W,'w:w',String(w));grid.appendChild(g)})}
+ [...zt.getElementsByTagNameNS(W,'tr')].forEach(tr=>{const tcs=[...tr.childNodes].filter(n=>n.localName==='tc');if(tcs.length<3)return;
+  tcs.forEach((tc,i)=>{if(i!==1&&i!==tcs.length-1)tr.removeChild(tc)});
+  const w=tcs[1].getElementsByTagNameNS(W,'tcW')[0];if(w)w.setAttributeNS(W,'w:w',String(wTxt));
+  const l=tcs[1].getElementsByTagNameNS(W,'left')[0];if(l){l.setAttributeNS(W,'w:val','single');l.setAttributeNS(W,'w:sz','4');l.setAttributeNS(W,'w:space','0');l.setAttributeNS(W,'w:color','auto')}});
  const trs=[...zt.getElementsByTagNameNS(W,'tr')],hd=trs[0];
- [...hd.getElementsByTagNameNS(W,'tc')].forEach((tc,i)=>{const ts=[...tc.getElementsByTagNameNS(W,'t')];if(ts.length){ts[0].textContent=['','Zusammenstellung bei den angefragten LV-Mengen','','','','Betrag (€)'][i]||'';ts.slice(1).forEach(x=>{const r=x.parentNode;r.parentNode.removeChild(r)})}});
- const tt=[...zt.getElementsByTagNameNS(W,'t')].find(x=>x.textContent.includes('{{P_POS}}'));
+ {let pr=[...hd.childNodes].find(n=>n.localName==='trPr');if(!pr){pr=doc.createElementNS(W,'w:trPr');hd.insertBefore(pr,hd.firstChild)}pr.appendChild(doc.createElementNS(W,'w:tblHeader'))}
+ [...hd.getElementsByTagNameNS(W,'tc')].forEach((tc,i)=>{const ts=[...tc.getElementsByTagNameNS(W,'t')];if(ts.length){ts[0].textContent=['Zusammenstellung bei den angefragten LV-Mengen','Betrag (€)'][i]||'';ts.slice(1).forEach(x=>{const r=x.parentNode;r.parentNode.removeChild(r)})}});
+ const tt=[...zt.getElementsByTagNameNS(W,'t')].find(x=>x.textContent.includes('{{P_TEXT}}'));
  fillRows(up(tt,'tr'),['P_POS','P_TEXT','P_MENGE','P_EINH','P_PREIS','P_GP'],[['','Summe LV netto','','','',plain(s.sum)],['','zzgl. '+K('mwst')+' % Mehrwertsteuer','','','',plain(s.vat)],['','Summe LV brutto','','','',plain(s.gross)]]);
  para.parentNode.insertBefore(zt,para);if(zgap)para.parentNode.insertBefore(zgap,para);
 }
