@@ -175,7 +175,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <p class="hint">Vorgaben sind eingetragen – nur ändern, was beim Kunden abweicht. Leere Felder entfallen im Angebot.</p>
 <div class="grid" id="kmain"></div>
 <div class="segs" id="ksegs">
-<div><span class="seglab">Arbeitszeit (Mindestumsatz / Tagessatz)</span><div class="seg"><button type="button" data-seg="muh" data-v="8">8 Stunden</button><button type="button" data-seg="muh" data-v="10">10 Stunden</button></div></div>
+<div><span class="seglab">Einsatzzeit (Mindestumsatz / Tagessatz)</span><div class="seg"><button type="button" data-seg="muh" data-v="8">8 Stunden</button><button type="button" data-seg="muh" data-v="10">10 Stunden</button></div></div>
 <div><span class="seglab">Technische und organisatorische Ausführung</span><div class="seg" id="stseg"></div></div>
 <div><span class="seglab">Kaufmännische Ausführung / Unterzeichner</span><div class="seg" id="sigseg"></div></div>
 <div><span class="seglab">Unterschrift einfügen</span><div class="seg"><button type="button" data-seg="sigImg" data-v="1">mit Unterschrift</button><button type="button" data-seg="sigImg" data-v="0">ohne</button></div></div>
@@ -338,7 +338,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <div class="wrap1" id="vmu" hidden>
 <header>
 <h1>Mindestumsatz berechnen</h1>
-<p>Umsatz aus der Arbeitszeit aller Prüfer, abzüglich der Fahrtkosten, die über Kilometergeld oder An- und Abfahrtspauschale ohnehin berechnet werden. Das Ergebnis kannst du direkt ins Angebot übernehmen.</p>
+<p>Umsatz aus der Einsatzzeit aller Prüfer (Fahrzeit ist Einsatzzeit), abzüglich der Fahrtkosten, die über Kilometergeld oder An- und Abfahrtspauschale ohnehin berechnet werden. Das Ergebnis kannst du direkt ins Angebot übernehmen.</p>
 </header>
 <section class="sec" style="max-width:900px">
 <h2>Eingaben</h2>
@@ -347,7 +347,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <div><label for="mz_h">Umsatz pro Stunde und Prüfer (€)</label><input id="mz_h" data-mz="h" inputmode="decimal"></div>
 <div><label for="mz_kms">€ pro Kilometer</label><input id="mz_kms" data-mz="kms" inputmode="decimal"></div>
 <div><label for="mz_n">Anzahl der Prüfer</label><input id="mz_n" data-mz="n" inputmode="numeric"></div>
-<div><label for="mz_az">Arbeitszeit (h)</label><input id="mz_az" data-mz="az" inputmode="decimal"></div>
+<div><label for="mz_az">Einsatzzeit (h)</label><input id="mz_az" data-mz="az" inputmode="decimal"></div>
 </div>
 <p class="hint" id="mzph" hidden style="margin-top:12px">Im Angebot ist eine An- und Abfahrtspauschale eingetragen. Abgezogen wird deshalb die Pauschale statt km × €/km. Ohne Pauschale gelten wieder die Kilometer.</p>
 </section>
@@ -553,7 +553,7 @@ function sigDrawing(pp){const W=Math.round(pp.cm*360000),H=Math.round(W*pp.h/pp.
 function zusatz(){
  const out=[],P=has(K('pausch')),geb=String(K('pauschGeb')||'').trim();
  const add=(k,t,u)=>{if(has(K(k)))out.push(['',t,u,ek(k)])};
- add('pausch','An- und Abfahrtspauschale'+(geb?' '+geb:'')+' (nur Fahrzeugkosten, Fahrzeit zählt zur Arbeitszeit), je Einsatz und Tag','Pausch.');
+ add('pausch','An- und Abfahrtspauschale'+(geb?' '+geb:'')+' (nur Fahrzeugkosten – Fahrzeit ist Einsatzzeit), je Einsatz und Tag','Pausch.');
  if(!P)add('kmPF','An- und Abfahrt je Einsatz und Tag Prüffahrzeug','km');
  if(!P)add('kmLF','An- und Abfahrt je Einsatz und Tag Laborfahrzeug','km');
  add('bse','Baustellenentwicklung (außer Heiß-/Warmeinbindungen) je 15 entwickelte Nähte','Pausch.');
@@ -573,13 +573,13 @@ function texts(sum){
  {const pp=sigPerson()||NOP;T.SIGNAME=pp.name;T.SIGPOS=pp.pos;T.SIGTELLINE=[pp.tel?'Telefon: \t\t\t'+pp.tel:'',pp.mail?'E-Mail: \t\t\t\t'+pp.mail:''].filter(Boolean).join('\n')}
  T.SUMMENZEILE=sum>0?'Abgerechnet wird nach tatsächlich erbrachter Leistung, Bedarfspositionen zum Einheitspreis.':'';
  T.REGELZEIT='Die Preise basieren auf einer Leistungserbringung innerhalb der Regelarbeitszeit. Diese liegt von Montag bis Freitag zwischen '+K('rzVon')+' und '+K('rzBis')+' Uhr bei einem '+(S.k.muh||'8')+'-Stunden-Tag. Bei einer Leistungserbringung außerhalb der Regelarbeitszeit berechnen wir folgende Zuschläge:';
- T.ZL1='Nachtarbeit ('+K('rzBis')+' bis '+K('rzVon')+' Uhr)\t'+pct('zNacht');T.ZL2='ab der '+(Number(S.k.muh||8)+1)+'. Arbeitsstunde (einschließlich An- und Abfahrtszeit)\t'+pct('z9');T.ZL3='Samstag\t\t'+pct('zSa');T.ZL4='Sonntag\t\t'+pct('zSo');T.ZL5='gesetzliche Feiertage\t\t'+pct('zFt');
- T.STUNDENSATZ='Grundlage für die Berechnung dieser Zuschläge ist die gesamte Arbeitszeit mit einem Stundensatz von '+(has(K('stdTrupp'))?ek('stdTrupp')+' je Prüftrupp bzw. ':'')+ek('stdPruef')+' je Prüfer. Zur Arbeitszeit zählen die An- und Abfahrt zur Baustelle, die Prüfleistung vor Ort oder im Hause der TÜV AUSTRIA Deutschland GmbH sowie die Entwicklung, Auswertung und Dokumentation vor Ort und im Hause der TÜV AUSTRIA Deutschland GmbH.'+(has(K('pausch'))?' Die An- und Abfahrtspauschale deckt ausschließlich die Fahrzeugkosten ab. Die Fahrzeit ist damit nicht abgegolten, sie zählt zur Arbeitszeit und wird bei Mehrstunden mitgerechnet.':'');
+ T.ZL1='Nachtarbeit ('+K('rzBis')+' bis '+K('rzVon')+' Uhr)\t'+pct('zNacht');T.ZL2='ab der '+(Number(S.k.muh||8)+1)+'. Stunde Einsatzzeit (Fahrzeit ist Einsatzzeit)\t'+pct('z9');T.ZL3='Samstag\t\t'+pct('zSa');T.ZL4='Sonntag\t\t'+pct('zSo');T.ZL5='gesetzliche Feiertage\t\t'+pct('zFt');
+ T.STUNDENSATZ='Grundlage für die Berechnung dieser Zuschläge ist die gesamte Einsatzzeit mit einem Stundensatz von '+(has(K('stdTrupp'))?ek('stdTrupp')+' je Prüftrupp bzw. ':'')+ek('stdPruef')+' je Prüfer. Fahrzeit ist Einsatzzeit: Die Einsatzzeit beginnt mit dem Arbeitsbeginn unserer Mitarbeiter an unserem Standort und endet nach Abschluss aller Arbeiten einschließlich An- und Abfahrt, Prüfung, Auswertung und Dokumentation.'+(has(K('pausch'))?' Die An- und Abfahrtspauschale deckt ausschließlich die Fahrzeugkosten ab, nicht die Fahrzeit.':'');
  T.ERSCHWERNIS=has(K('zHoehe'))?'Bei Prüfungen in über 2,0 m Höhe und in Rohrgräben mit erschwerter Zugänglichkeit (z. B. durch vermehrten Rohrgrabenverbau oder zusätzliche Verstrebungen) berechnen wir einen Zuschlag von '+pct('zHoehe')+' auf die Nahtpreise. Dieser Zuschlag wird ebenfalls berechnet, wenn sich aufgrund strahlenschutzrechtlicher Vorgaben durch die örtlichen Gegebenheiten ein erhöhter Zeit- und Arbeitsaufwand ergibt.':'';
  T.KURZFRISTIG='Bei der Anmeldung eines Prüfeinsatzes unter 24 Stunden vor Prüfbeginn berechnen wir einen Zuschlag von '+pct('z24')+', unter 12 Stunden von '+pct('z12')+' auf alle anfallenden Leistungen.';
  {const hh=S.k.muh||'8';const fk=has(K('pausch'))?'An- und Abfahrtspauschale':'Kilometergeld';
  const TS=S.p.some(x=>(x.a||'')==='Tagessätze'&&/Tagessatz/i.test(x.t||'')),MH=S.p.some(x=>(x.a||'')==='Tagessätze'&&/weitere angefangene Stunde/i.test(x.t||''));
- T.MINDESTUMSATZ=TS?'Der Tagessatz umfasst eine Arbeitszeit von bis zu '+hh+' Stunden je Prüfer und Tag einschließlich der An- und Abfahrtszeit (Reisezeit) und der Rüstzeit. Die An- und Abfahrtszeit ist Bestandteil dieser Arbeitszeit und wird nicht vom Tagessatz abgezogen. Überschreitet die Arbeitszeit einschließlich An- und Abfahrt '+hh+' Stunden je Prüfer und Tag, wird jede weitere angefangene Stunde zusätzlich zum Tagessatz '+(MH?'mit dem Preis für die Mehrstunde':'mit dem Stundensatz')+(has(K('z9'))&&num(K('z9'))>0?' zuzüglich '+pct('z9')+' Überstundenzuschlag':'')+' berechnet.':has(K('mu'))?'Bei den Preisen geht die TÜV AUSTRIA Deutschland GmbH davon aus, dass ein Mindestumsatz von '+ek('mu')+' je Prüfeinsatz bei einer Arbeitszeit von bis zu '+hh+' Stunden einschließlich der An- und Abfahrtszeit erreicht wird. Die An- und Abfahrtszeit ist Bestandteil dieser Arbeitszeit. Überschreitet die Arbeitszeit einschließlich An- und Abfahrt '+hh+' Stunden je Prüfer und Tag, wird jede weitere angefangene Stunde zusätzlich zum Mindestumsatz mit dem Stundensatz'+(has(K('z9'))&&num(K('z9'))>0?' zuzüglich '+pct('z9')+' Zuschlag':'')+' berechnet. In den Mindestumsatz können keine anderweitigen Leistungen wie Wartezeiten, Reparaturnähte, '+fk+', Zuschläge, Rabatte o. Ä. eingerechnet werden. Derartige Leistungen werden zusätzlich zum Mindestumsatz berechnet.':''}
+ T.MINDESTUMSATZ=TS?'Der Tagessatz umfasst eine Einsatzzeit von bis zu '+hh+' Stunden je Prüfer und Tag (Fahrzeit ist Einsatzzeit). Überschreitet die Einsatzzeit '+hh+' Stunden je Prüfer und Tag, wird jede weitere angefangene Stunde zusätzlich zum Tagessatz '+(MH?'mit dem Preis für die Mehrstunde':'mit dem Stundensatz')+(has(K('z9'))&&num(K('z9'))>0?' zuzüglich '+pct('z9')+' Überstundenzuschlag':'')+' berechnet.':has(K('mu'))?'Bei den Preisen geht die TÜV AUSTRIA Deutschland GmbH davon aus, dass ein Mindestumsatz von '+ek('mu')+' je Prüfeinsatz bei einer Einsatzzeit von bis zu '+hh+' Stunden erreicht wird (Fahrzeit ist Einsatzzeit). Überschreitet die Einsatzzeit '+hh+' Stunden je Prüfer und Tag, wird jede weitere angefangene Stunde zusätzlich zum Mindestumsatz mit dem Stundensatz'+(has(K('z9'))&&num(K('z9'))>0?' zuzüglich '+pct('z9')+' Zuschlag':'')+' berechnet. In den Mindestumsatz können keine anderweitigen Leistungen wie Wartezeiten, Reparaturnähte, '+fk+', Zuschläge, Rabatte o. Ä. eingerechnet werden. Derartige Leistungen werden zusätzlich zum Mindestumsatz berechnet.':''}
  T.VERSAND='Bei Bedarf berechnen wir die entstandenen Kosten für Film- und Dokumentationsversand, gewünschte Digitalisierung sowie Übernachtungskosten lt. Beleg.';
  T.AUSLOESE='Bei Bedarf berechnen wir die entstandenen Kosten für den Verpflegungsmehraufwand (Auslöse) wie folgt:';
  T.AUSL1='Abwesenheit von der Firma 10 bis 24 Stunden:\t'+ek('ausl1')+' pro Tag/pro Prüfer';T.AUSL2='Abwesenheit von der Firma ab 24 Stunden:\t'+ek('ausl2')+' pro Tag/pro Prüfer';
@@ -764,7 +764,7 @@ function mzCalc(){const km=mzNum('km'),h=mzNum('h'),kms=mzNum('kms'),n=mzNum('n'
 const fz=x=>x.toLocaleString('de-DE',{maximumFractionDigits:2});
 function mzRender(){document.querySelectorAll('[data-mz]').forEach(i=>{if(document.activeElement!==i)i.value=mzVal(i.dataset.mz)});
  const c=mzCalc();
- $('mzt').innerHTML='<tr><td>Umsatz Arbeitszeit: '+eur(c.h)+' × '+fz(c.n)+' Prüfer × '+fz(c.az)+' h</td><td class="r">'+eur(c.ums)+'</td></tr>'
+ $('mzt').innerHTML='<tr><td>Umsatz Einsatzzeit: '+eur(c.h)+' × '+fz(c.n)+' Prüfer × '+fz(c.az)+' h</td><td class="r">'+eur(c.ums)+'</td></tr>'
   +'<tr><td>'+(c.P?'abzüglich An- und Abfahrtspauschale (aus den Konditionen)':'abzüglich Fahrtkosten: '+fz(c.km)+' km × '+eur(c.kms))+'</td><td class="r">− '+eur(c.fk)+'</td></tr>'
   +'<tr class="tot'+(c.mu<0?' neg':'')+'"><td>Errechneter Mindestumsatz</td><td class="r">'+eur(c.mu)+'</td></tr>';
  $('mzgo').disabled=!(c.mu>0);['mz_km','mz_kms'].forEach(id=>$(id).disabled=c.P);$('mzph').hidden=!c.P}
