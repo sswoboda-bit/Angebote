@@ -612,10 +612,10 @@ function drawPreview(){
  x+='<p style="margin-top:18px"><b><u>Angebot Nr. '+or(h.nr,'Nummer')+'</u></b></p><p>'+hx(T.ANREDE)+'</p><p>'+hx(T.EINLEITUNG)+'</p>';
  x+='<h4>Leistungsbeschreibung und -umfang</h4><p>'+or(T.TITEL,'Überschrift der Leistung')+'</p><p>Die Prüfungen werden nach den vorgegebenen Normen und Spezifikationen durchgeführt. Jede Prüfung umfasst die Bewertung und das Prüfprotokoll.</p>';
  x+='<h5>Prüf- und Bewertungsgrundlagen</h5>'+(nb.length?'<table>'+nb.map(n=>'<tr><td class="l">'+hx(n[1])+'</td><td>'+hx(n[2])+'</td></tr>').join('')+'</table>':'<p><span class="ph">Keine Normzeile ausgewählt – Tabelle entfällt</span></p>');
- x+='<h4>Technischer und kommerzieller Teil:</h4>';{const gs=posGroups(),one=gs.length<=1&&!(gs[0]&&gs[0].a),hd=[['Pos.'],['Leistung'],['Einheit','r'],['Preis [€]','r']];
- if(!gs.length)x+='<h5>Leistungspositionen</h5>'+tbl(hd,['<tr><td colspan="4"><span class="ph">Noch keine Position</span></td></tr>']);
- else gs.forEach(g=>{x+='<h5>'+hx(one?'Leistungspositionen':(g.a||'Weitere Leistungen'))+'</h5>'+tbl(hd,g.items.map((p,i)=>'<tr><td class="c">'+String(i+1).padStart(2,'0')+'</td><td>'+hx(posText(p))+'</td><td class="r">'+hx(p.u)+'</td><td class="r">'+(has(p.e)?plain(num(p.e)):'')+'</td></tr>'))})}
- {const s=lvSums();if(s.sum>0)x+=tbl([[''],['Zusammenstellung bei den angefragten LV-Mengen'],[''],['Betrag [€]','r']],[['Summe LV netto',s.sum],['zzgl. '+K('mwst')+' % Mehrwertsteuer',s.vat],['Summe LV brutto',s.gross]].map(r=>'<tr><td></td><td>'+hx(r[0])+'</td><td></td><td class="r">'+plain(r[1])+'</td></tr>'))}
+ x+='<h4>Technischer und kommerzieller Teil:</h4>';{const gs=posGroups(),one=gs.length<=1&&!(gs[0]&&gs[0].a),hd=[['Pos.'],['Leistung'],['Menge','r'],['Einheit','r'],['EP (€)','r'],['GP (€)','r']];
+ if(!gs.length)x+='<h5>Leistungspositionen</h5>'+tbl(hd,['<tr><td colspan="6"><span class="ph">Noch keine Position</span></td></tr>']);
+ else gs.forEach(g=>{x+='<h5>'+hx(one?'Leistungspositionen':(g.a||'Weitere Leistungen'))+'</h5>'+tbl(hd,g.items.map((p,i)=>'<tr><td class="c">'+String(i+1).padStart(2,'0')+'</td><td>'+hx(posText(p))+'</td><td class="r">'+posMenge(p)+'</td><td class="r">'+hx(uAbbr(p.u))+'</td><td class="r">'+(has(p.e)?plain(num(p.e)):'')+'</td><td class="r">'+posGP(p)+'</td></tr>'))})}
+ {const s=lvSums();if(s.sum>0)x+=tbl([[''],['Zusammenstellung bei den angefragten LV-Mengen'],[''],[''],[''],['Betrag (€)','r']],[['Summe LV netto',s.sum],['zzgl. '+K('mwst')+' % Mehrwertsteuer',s.vat],['Summe LV brutto',s.gross]].map(r=>'<tr><td></td><td>'+hx(r[0])+'</td><td></td><td></td><td></td><td class="r">'+plain(r[1])+'</td></tr>'))}
  if(T.SUMMENZEILE)x+='<p>'+hx(T.SUMMENZEILE)+'</p>';
  x+='<h5>Zusätzliche Angebotspositionen</h5>'+tbl([['Pos.'],['Leistung'],['Einheit','r'],['Preis [€]','r']],z.map(r=>'<tr><td class="c">'+r[0]+'</td><td>'+hx(r[1])+'</td><td class="r">'+hx(r[2])+'</td><td class="r">'+hx(String(r[3]).replace(/\s*€\s*$/,''))+'</td></tr>'));
  x+='<h4>Zuschläge</h4><p>'+hx(T.REGELZEIT)+'</p><ul>'+[T.ZL1,T.ZL2,T.ZL3,T.ZL4,T.ZL5].map(l=>{const a=l.split(/\t+/);return '<li><span>'+hx(a[0])+'</span><span>'+hx(a[1]||'')+'</span></li>'}).join('')+'</ul>';
@@ -673,7 +673,11 @@ function setPH(root,ph,val){
 const up=(n,name)=>{while(n&&n.localName!==name)n=n.parentNode;return n};
 const fmtQ=v=>num(v).toLocaleString('de-DE',{maximumFractionDigits:3});
 const lvLine=p=>!has(p.q)?'Bedarfsposition':num(p.q)<=0.01?'Bedarfsposition (LV-Menge '+fmtQ(p.q)+')':'LV-Menge: '+fmtQ(p.q)+' '+((p.u||'Stück')==='Tag'&&num(p.q)!==1?'Tage':(p.u||'Stück'));
-const posText=p=>p.t+'\n'+lvLine(p);
+const isBedarf=p=>!has(p.q)||num(p.q)<=0.01;
+const posText=p=>p.t+(isBedarf(p)?'\nBedarfsposition':'');
+const uAbbr=u=>(u||'Stück')==='Stück'?'Stck':u;
+const posMenge=p=>has(p.q)?fmtQ(p.q):'';
+const posGP=p=>has(p.q)&&has(p.e)?plain(Math.round(num(p.q)*num(p.e)*100)/100):'';
 const plain=n=>(Number(n)||0).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
 function lvSums(){const sum=S.p.filter(p=>p.t).reduce((a,p)=>a+(has(p.q)&&has(p.e)?Math.round(num(p.q)*num(p.e)*100)/100:0),0),vat=Math.round(sum*num(K('mwst')))/100;return {sum,vat,gross:sum+vat}}
 function posGroups(){const gs=[];S.p.filter(p=>p.t).forEach(p=>{const a=(p.a||'').trim();let g=gs.find(x=>x.a===a);if(!g){g={a,items:[]};gs.push(g)}g.items.push(p)});return gs}
@@ -684,18 +688,18 @@ function addZus(doc,zt,zgap){
  const para=up(t,'p');
  for(const x of zt.getElementsByTagName('*')){x.removeAttribute('w14:paraId');x.removeAttribute('w14:textId')}
  const trs=[...zt.getElementsByTagNameNS(W,'tr')],hd=trs[0];
- [...hd.getElementsByTagNameNS(W,'tc')].forEach((tc,i)=>{const ts=[...tc.getElementsByTagNameNS(W,'t')];if(ts.length){ts[0].textContent=['','Zusammenstellung bei den angefragten LV-Mengen','','Betrag [€]'][i]||'';ts.slice(1).forEach(x=>{const r=x.parentNode;r.parentNode.removeChild(r)})}});
+ [...hd.getElementsByTagNameNS(W,'tc')].forEach((tc,i)=>{const ts=[...tc.getElementsByTagNameNS(W,'t')];if(ts.length){ts[0].textContent=['','Zusammenstellung bei den angefragten LV-Mengen','','','','Betrag (€)'][i]||'';ts.slice(1).forEach(x=>{const r=x.parentNode;r.parentNode.removeChild(r)})}});
  const tt=[...zt.getElementsByTagNameNS(W,'t')].find(x=>x.textContent.includes('{{P_POS}}'));
- fillRows(up(tt,'tr'),['P_POS','P_TEXT','P_EINH','P_PREIS'],[['','Summe LV netto','',plain(s.sum)],['','zzgl. '+K('mwst')+' % Mehrwertsteuer','',plain(s.vat)],['','Summe LV brutto','',plain(s.gross)]]);
+ fillRows(up(tt,'tr'),['P_POS','P_TEXT','P_MENGE','P_EINH','P_PREIS','P_GP'],[['','Summe LV netto','','','',plain(s.sum)],['','zzgl. '+K('mwst')+' % Mehrwertsteuer','','','',plain(s.vat)],['','Summe LV brutto','','','',plain(s.gross)]]);
  para.parentNode.insertBefore(zt,para);if(zgap)para.parentNode.insertBefore(zgap,para);
 }
 function fillPosSections(doc){
- const phs=['P_POS','P_TEXT','P_EINH','P_PREIS'];
+ const phs=['P_POS','P_TEXT','P_MENGE','P_EINH','P_PREIS','P_GP'];
  const t=[...doc.getElementsByTagNameNS(W,'t')].find(t=>t.textContent.includes('{{P_POS}}'));if(!t)return;
  const tbl=up(up(t,'tr'),'tbl');
  const el=n=>{let x=n.previousSibling;while(x&&x.nodeType!==1)x=x.previousSibling;return x};
  const gap=el(tbl),head=gap&&el(gap);
- const gs=posGroups(),row=p=>[0,posText(p),p.u,has(p.e)?plain(num(p.e)):''];const zt=tbl.cloneNode(true),zgap=gap?gap.cloneNode(true):null;addZus(doc,zt,zgap);
+ const gs=posGroups(),row=p=>[0,posText(p),posMenge(p),uAbbr(p.u),has(p.e)?plain(num(p.e)):'',posGP(p)];const zt=tbl.cloneNode(true),zgap=gap?gap.cloneNode(true):null;addZus(doc,zt,zgap);
  if(!head||!gs.length||(gs.length===1&&!gs[0].a)){const tr=up(t,'tr');fillRows(tr,phs,gs.length?gs[0].items.map((p,i)=>{const r=row(p);r[0]=String(i+1).padStart(2,'0');return r}):[]);return}
  gs.forEach(g=>{
   const h2=head.cloneNode(true),g2=gap.cloneNode(true),t2=tbl.cloneNode(true);
