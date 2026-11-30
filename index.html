@@ -445,7 +445,11 @@ const nSort=(a,b)=>(Number(a.sort)||0)-(Number(b.sort)||0)||String(a.titel).loca
 const selNB=()=>NROWS.filter(r=>S.n.includes(r.id)).sort(nSort).map(r=>[r.gruppe,r.titel,r.text||'']);
 const nKind=r=>/^Vereinbarungen/i.test(String(r.titel||''))?'V':/^Festlegungen/i.test(String(r.titel||''))?'F':'';
 const nBlocked=r=>{const k=nKind(r);if(!k||!S||S.n.includes(r.id))return '';const o=NROWS.find(x=>S.n.includes(x.id)&&nKind(x)&&nKind(x)!==k);return o?o.titel.replace(/:$/,''):''};
-function renderNormChk(){let g='';$('norm').innerHTML=NROWS.slice().sort(nSort).map(r=>{const t=String(r.text||''),hd=r.gruppe!==g?'<p class="grp">'+esc(r.gruppe||'Ohne Gruppe')+'</p>':'';g=r.gruppe;const bl=nBlocked(r);return hd+'<label class="chk"'+(bl?' style="opacity:.5;cursor:not-allowed"':'')+'><input type="checkbox" data-nb="'+esc(r.id)+'"'+(S&&S.n.includes(r.id)?' checked':'')+(bl?' disabled':'')+'><div><b>'+esc(String(r.titel).replace(/:$/,''))+'</b><span>'+(bl?'Nicht zusammen mit „'+esc(bl)+'“ wählbar – beide regeln die RT-Ausführung.':esc(t.split('\n')[0].slice(0,140))+(t.length>140?' …':''))+'</span></div></label>'}).join('')||'<p class="hint">Keine Prüfgrundlagen angelegt.</p>'}
+// ONTRAS-Prüfgrundlagen nur bei ONTRAS-Angeboten, DIN-EN-Prüfgrundlagen nur bei anderen
+const nMode=()=>{const pg=curPG();return pg?(pg==='ONTRAS'?'ONTRAS':'DIN'):(S&&S.p.some(p=>p.g==='ONTRAS')?'ONTRAS':'DIN')};
+const nOff=r=>{const og=r.gruppe==='ONTRAS'?'ONTRAS':'DIN';return og===nMode()?'':(og==='ONTRAS'?'Nur bei ONTRAS-Angeboten wählbar (Gruppe der Leistungen auf „ONTRAS“).':'Bei ONTRAS-Angeboten nicht wählbar – dort gelten die ONTRAS-Prüfgrundlagen.')};
+const isRT=r=>/^Durchstrahlungsprüfung \(RT\)/i.test(String(r.titel||''));
+function renderNormChk(){if(S){const ok=new Set(NROWS.filter(r=>!nOff(r)).map(r=>r.id));S.n=S.n.filter(id=>ok.has(id)||!NROWS.some(r=>r.id===id))}let g='';$('norm').innerHTML=NROWS.slice().sort(nSort).map(r=>{const t=String(r.text||''),hd=r.gruppe!==g?'<p class="grp">'+esc(r.gruppe||'Ohne Gruppe')+'</p>':'';g=r.gruppe;const off=nOff(r),bl=off||nBlocked(r);return hd+'<label class="chk"'+(bl?' style="opacity:.5;cursor:not-allowed"':'')+'><input type="checkbox" data-nb="'+esc(r.id)+'"'+(S&&S.n.includes(r.id)?' checked':'')+(bl?' disabled':'')+'><div><b>'+esc(String(r.titel).replace(/:$/,''))+'</b><span>'+(off?esc(off):bl?'Nicht zusammen mit „'+esc(bl)+'“ wählbar – beide regeln die RT-Ausführung.':esc(t.split('\n')[0].slice(0,140))+(t.length>140?' …':''))+'</span></div></label>'}).join('')||'<p class="hint">Keine Prüfgrundlagen angelegt.</p>'}
 
 /* ---------- Konditionen */
 // Vorgabewerte der Konditionen (Preise) kommen aus der Datenbank (einstellungen/konditionen) bzw. der Datendatei
@@ -481,7 +485,7 @@ S.n=(S.n||[]).map(x=>typeof x==='number'?'n'+String(x+1).padStart(2,'0'):String(
 const K=k=>{const v=S.k[k];return v===undefined?String(KDEF[k]).replace('.',','):v};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
-$('pgsel').addEventListener('change',e=>{S.pg=e.target.value;save();fillCat()});
+$('pgsel').addEventListener('change',e=>{S.pg=e.target.value;save();fillCat();renderNormChk();preview()});
 const SEGDEF={muh:'8',sigImg:'1'};
 function renderSegs(){document.querySelectorAll('[data-seg]').forEach(b=>{const k=b.dataset.seg,v=k==='sig'?sigKey():k==='stelle'?stKey():S.k[k]===undefined?SEGDEF[k]:S.k[k];b.setAttribute('aria-pressed',String(v===b.dataset.v))})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;S.k[b.dataset.seg]=b.dataset.v;renderSegs();save();preview()});
@@ -511,7 +515,7 @@ document.addEventListener('input',e=>{
  if(HEAD.includes(t.id))S.h[t.id]=t.value;
  else if(t.dataset.k){S.k[t.dataset.k]=t.value;gebCheck()}
  else if(t.dataset.f){const i=+t.closest('tr').dataset.i;S.p[i][t.dataset.f]=t.value;if(t.dataset.f==='a')t.closest('tr').querySelector('[data-f=t]').setAttribute('list',listFor(t.value));
-  if(t.dataset.f==='t'){const c=CAT.find(c=>c[0]===t.value);if(c){S.p[i]={...S.p[i],t:c[1],u:c[2],e:c[3]?String(c[3].toFixed(2)).replace('.',','):'',a:c[4]||'',g:catGrp(c),dop:0};const dc=t.closest('tr').querySelector('[data-dop]');if(dc){dc.checked=false;dc.closest('label').hidden=!dopFor(S.p[i])}const tr=t.closest('tr');tr.querySelector('[data-f=t]').value=c[1];tr.querySelector('[data-f=a]').value=c[4]||'';t.setAttribute('list',listFor(c[4]));tr.querySelector('[data-f=u]').value=c[2];tr.querySelector('[data-f=e]').value=S.p[i].e;tr.querySelector('[data-f=q]').focus()}}}
+  if(t.dataset.f==='t'){const c=CAT.find(c=>c[0]===t.value);if(c){S.p[i]={...S.p[i],t:c[1],u:c[2],e:c[3]?String(c[3].toFixed(2)).replace('.',','):'',a:c[4]||'',g:catGrp(c),dop:0};const dc=t.closest('tr').querySelector('[data-dop]');if(dc){dc.checked=false;dc.closest('label').hidden=!dopFor(S.p[i])}const tr=t.closest('tr');tr.querySelector('[data-f=t]').value=c[1];tr.querySelector('[data-f=a]').value=c[4]||'';t.setAttribute('list',listFor(c[4]));tr.querySelector('[data-f=u]').value=c[2];tr.querySelector('[data-f=e]').value=S.p[i].e;tr.querySelector('[data-f=q]').focus();renderNormChk()}}}
  calc();save();
 });
 const DOPSUF=', einschl. Dopplungsprüfung';
@@ -524,7 +528,9 @@ function toggleDop(i,on,box){const p=S.p[i],tr=box.closest('tr'),msg=tr.querySel
   p.dop=Number(d[3])||0;p.e=String((Math.round((num(p.e)||0)*100+p.dop*100)/100).toFixed(2)).replace('.',',');if(!String(p.t).endsWith(DOPSUF))p.t=String(p.t)+DOPSUF;dopNorm()}
  else{if(p.dop>0)p.e=String((Math.round((num(p.e)||0)*100-p.dop*100)/100).toFixed(2)).replace('.',',');p.dop=0;p.t=String(p.t).replace(DOPSUF,'')}
  renderPos();calc();save();preview()}
-document.addEventListener('change',e=>{const c=e.target;if(c.dataset&&c.dataset.dop!==undefined&&c.closest('#pos')){toggleDop(+c.closest('tr').dataset.i,c.checked,c);return}if(c.dataset.nb!==undefined){const i=c.dataset.nb;S.n=S.n.filter(x=>x!==i);if(c.checked){const r=NROWS.find(x=>x.id===i),k=r&&nKind(r);if(k)S.n=S.n.filter(x=>{const o=NROWS.find(y=>y.id===x);return !(o&&nKind(o)&&nKind(o)!==k)});S.n.push(i)}save();renderNormChk();preview()}});
+document.addEventListener('change',e=>{const c=e.target;if(c.dataset&&c.dataset.dop!==undefined&&c.closest('#pos')){toggleDop(+c.closest('tr').dataset.i,c.checked,c);return}if(c.dataset.nb!==undefined){const i=c.dataset.nb,r=NROWS.find(x=>x.id===i);S.n=S.n.filter(x=>x!==i);if(c.checked){const k=r&&nKind(r);if(k)S.n=S.n.filter(x=>{const o=NROWS.find(y=>y.id===x);return !(o&&nKind(o)&&nKind(o)!==k)});S.n.push(i)}
+ if(r&&isRT(r)){const partner=NROWS.filter(x=>x.gruppe===r.gruppe&&nKind(x));if(c.checked)partner.forEach(x=>{if(!S.n.includes(x.id))S.n.push(x.id)});else if(!NROWS.some(x=>x.gruppe===r.gruppe&&isRT(x)&&S.n.includes(x.id)))S.n=S.n.filter(x=>!partner.some(y=>y.id===x))}
+ save();renderNormChk();preview()}});
 $('pos').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;S.p.splice(+b.dataset.del,1);renderPos();calc();save()});
 $('addpos').addEventListener('click',()=>{S.p.push({t:'',u:'Stück',q:'',e:''});renderPos();calc();save();const ins=document.querySelectorAll('#pos [data-f=t]');ins[ins.length-1].focus()});
 $('reset').addEventListener('click',()=>$('modal').classList.add('on'));
