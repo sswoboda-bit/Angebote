@@ -450,6 +450,7 @@ function renderNormChk(){let g='';$('norm').innerHTML=NROWS.slice().sort(nSort).
 /* ---------- Konditionen */
 // Vorgabewerte der Konditionen (Preise) kommen aus der Datenbank (einstellungen/konditionen) bzw. der Datendatei
 const KDEF={absender:'',bueroName:'',bueroOrt:'',bueroTel:'',bueroMail:'',mu:'',stdTrupp:'',stdPruef:'',wz1:'',wz2:'',bel:'',zHoehe:'',zz:'14 Tage netto',pausch:'',pauschGeb:'',kmPF:'',kmLF:'',bse:'',fahrtMn:'',zNacht:'',z9:'',zSa:'',zSo:'',zFt:'',rzVon:'06:00',rzBis:'18:00',z24:'',z12:'',ausl1:'',ausl2:'',stProz:'',stMin:'',mwst:19,mzh:''};
+function gebCheck(){const i=$('k_pauschGeb');if(!i)return true;const need=has(K('pausch'))&&!String(K('pauschGeb')||'').trim();i.classList.toggle('bad',need);i.required=has(K('pausch'));return !need}
 const KTXT=['zz','pauschGeb','rzVon','rzBis','absender','bueroName','bueroOrt','bueroTel','bueroMail'];let KDEFOK=false;
 function gate(){const ok=KDEFOK&&PERSOK&&STOK&&CAT.length>0&&!!TPL,was=!document.body.classList.contains('nodata');document.body.classList.toggle('nodata',!ok);if(!ok)$('paper').innerHTML='';else if(!was){try{preview()}catch(e){}}}
 function kdefApply(o){if(!o||typeof o!=='object')return;Object.keys(KDEF).forEach(k=>{if(o[k]!==undefined&&o[k]!==null)KDEF[k]=o[k]});KDEFOK=true;gate();
@@ -458,8 +459,8 @@ function kdefApply(o){if(!o||typeof o!=='object')return;Object.keys(KDEF).forEac
 const KF=[
 ['mu','Mindestumsatz je Prüfeinsatz (€)',1],['stdTrupp','Stundensatz Prüfteam (€/h)',1],['stdPruef','Stundensatz je Prüfer (€/h)',1],
 ['wz1','Wartezeit 1 Prüfer (€/h)',1],['wz2','Wartezeit Prüfteam (€/h)',1],['bel','Belehrung je Prüfer (€/h)',1],
-['pausch','An-/Abfahrt Pauschale (€, optional)',1],['zHoehe','Höhen-/Rohrgrabenzuschlag (%)',1],['zz','Zahlungsziel',1],
-['kmPF','km-Satz Prüffahrzeug (€/km)',0],['kmLF','km-Satz Laborfahrzeug (€/km)',0],['pauschGeb','Gebiet der An-/Abfahrtspauschale',0],['bse','Baustellenentwicklung je 15 Nähte (€)',0],['fahrtMn','Fahrten zwischen Maßnahmen (€/h, optional)',0],
+['pausch','An-/Abfahrt Pauschale (€, optional)',1],['pauschGeb','Gebiet der An-/Abfahrtspauschale (Pflicht bei Pauschale)',1],['bse','Baustellenentwicklung je 15 Nähte (€)',1],['zHoehe','Höhen-/Rohrgrabenzuschlag (%)',1],['zz','Zahlungsziel',1],
+['kmPF','km-Satz Prüffahrzeug (€/km)',0],['kmLF','km-Satz Laborfahrzeug (€/km)',0],['fahrtMn','Fahrten zwischen Maßnahmen (€/h, optional)',0],
 ['rzVon','Regelarbeitszeit ab',0],['rzBis','Regelarbeitszeit bis / Nachtschicht ab',0],['zNacht','Zuschlag Nacht (%)',0],['z9','Zuschlag ab 9. Stunde (%)',0],['zSa','Zuschlag Samstag (%)',0],['zSo','Zuschlag Sonntag (%)',0],['zFt','Zuschlag Feiertag (%)',0],
 ['z24','Zuschlag Anmeldung < 24 h (%)',0],['z12','Zuschlag Anmeldung < 12 h (%)',0],['ausl1','Auslöse 10–24 h (€/Tag/Prüfer)',0],['ausl2','Auslöse ab 24 h (€/Tag/Prüfer)',0],['stProz','Absage 12–24 h (%)',0],['stMin','Absage 12–24 h mindestens (€)',0],['mwst','Mehrwertsteuer (%)',0]];
 const fld=k=>'<div><label for="k_'+k[0]+'">'+esc(k[1])+'</label><input id="k_'+k[0]+'" data-k="'+k[0]+'"'+(k[0]==='pauschGeb'?' placeholder="z. B. Stadtgebiet Magdeburg"':'')+(KTXT.includes(k[0])?'':' inputmode="decimal"')+'></div>';
@@ -485,7 +486,7 @@ const SEGDEF={muh:'8',sigImg:'1'};
 function renderSegs(){document.querySelectorAll('[data-seg]').forEach(b=>{const k=b.dataset.seg,v=k==='sig'?sigKey():k==='stelle'?stKey():S.k[k]===undefined?SEGDEF[k]:S.k[k];b.setAttribute('aria-pressed',String(v===b.dataset.v))})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;S.k[b.dataset.seg]=b.dataset.v;renderSegs();save();preview()});
 function load(){
- fillCat();renderSigSeg();renderStSeg();
+ setTimeout(gebCheck,0);fillCat();renderSigSeg();renderStSeg();
  HEAD.forEach(id=>$(id).value=S.h[id]??(id==='anrede'?'Herr':''));
  document.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;i.value=typeof KDEF[k]==='number'&&S.k[k]===undefined?String(KDEF[k]).replace('.',','):(S.k[k]??KDEF[k])});
  renderNormChk();
@@ -508,7 +509,7 @@ function calc(){
 document.addEventListener('input',e=>{
  const t=e.target;S.sample=false;
  if(HEAD.includes(t.id))S.h[t.id]=t.value;
- else if(t.dataset.k)S.k[t.dataset.k]=t.value;
+ else if(t.dataset.k){S.k[t.dataset.k]=t.value;gebCheck()}
  else if(t.dataset.f){const i=+t.closest('tr').dataset.i;S.p[i][t.dataset.f]=t.value;if(t.dataset.f==='a')t.closest('tr').querySelector('[data-f=t]').setAttribute('list',listFor(t.value));
   if(t.dataset.f==='t'){const c=CAT.find(c=>c[0]===t.value);if(c){S.p[i]={...S.p[i],t:c[1],u:c[2],e:c[3]?String(c[3].toFixed(2)).replace('.',','):'',a:c[4]||'',g:catGrp(c),dop:0};const dc=t.closest('tr').querySelector('[data-dop]');if(dc){dc.checked=false;dc.closest('label').hidden=!dopFor(S.p[i])}const tr=t.closest('tr');tr.querySelector('[data-f=t]').value=c[1];tr.querySelector('[data-f=a]').value=c[4]||'';t.setAttribute('list',listFor(c[4]));tr.querySelector('[data-f=u]').value=c[2];tr.querySelector('[data-f=e]').value=S.p[i].e;tr.querySelector('[data-f=q]').focus()}}}
  calc();save();
@@ -744,7 +745,7 @@ let DL=null;
 if(window.claude&&window.claude.use)(async()=>{try{DL=await window.claude.use('downloads')}catch(e){DL=null}})();
 $('go').addEventListener('click',async()=>{
  const m=$('msg');m.className='msg';if(document.body.classList.contains('nodata')||!TPL)return;m.textContent='Wird erstellt …';
- const miss=[];if(!S.h.firma)miss.push('Firma');if(!S.h.nr)miss.push('Angebotsnummer');if(!S.p.some(p=>p.t))miss.push('mindestens eine Leistung');
+ const miss=[];if(!gebCheck())miss.push('Gebiet der An-/Abfahrtspauschale (unter Konditionen)');if(!S.h.firma)miss.push('Firma');if(!S.h.nr)miss.push('Angebotsnummer');if(!S.p.some(p=>p.t))miss.push('mindestens eine Leistung');
  if(miss.length){m.className='msg err';m.textContent='Bitte noch ausfüllen: '+miss.join(', ')+'.';return}
  let r;try{r=await build()}catch(e){m.className='msg err';m.textContent='Fehler beim Erstellen: '+e.message;return}
  const name=(S.h.nr+'_'+S.h.firma).replace(/[\\/:*?"<>|.,]/g,'-').replace(/\s+/g,'_').slice(0,120)+'.docx';
@@ -771,11 +772,12 @@ function mzRender(){document.querySelectorAll('[data-mz]').forEach(i=>{if(docume
  $('mzt').innerHTML='<tr><td>Umsatz Einsatzzeit: '+eur(c.h)+' × '+fz(c.n)+' Prüfer × '+fz(c.az)+' h</td><td class="r">'+eur(c.ums)+'</td></tr>'
   +'<tr><td>'+(c.P?'abzüglich An- und Abfahrtspauschale (aus den Konditionen)':'abzüglich Fahrtkosten: '+fz(c.km)+' km × '+eur(c.kms))+'</td><td class="r">− '+eur(c.fk)+'</td></tr>'
   +'<tr class="tot'+(c.mu<0?' neg':'')+'"><td>Errechneter Mindestumsatz</td><td class="r">'+eur(c.mu)+'</td></tr>';
- $('mzgo').disabled=!(c.mu>0);['mz_km','mz_kms'].forEach(id=>$(id).disabled=c.P);$('mzph').hidden=!c.P}
+ $('mzgo').disabled=!(c.mu>0);$('mzgo').textContent=!c.P&&c.fk>0?'Mindestumsatz und An-/Abfahrtspauschale ('+eur(c.fk)+') ins Angebot übernehmen':'Als Mindestumsatz ins Angebot übernehmen';['mz_km','mz_kms'].forEach(id=>$(id).disabled=c.P);$('mzph').hidden=!c.P}
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||t.dataset.mz===undefined)return;S.mz=Object.assign({},S.mz,{[t.dataset.mz]:t.value});save();mzRender();$('mzmsg').textContent=''});
 $('mzgo').addEventListener('click',()=>{const c=mzCalc();if(!(c.mu>0))return;const v=c.mu.toFixed(2).replace('.',',');S.k.mu=v;const i=$('k_mu');if(i)i.value=v;
+ const pa=!c.P&&c.fk>0;if(pa){const pv=c.fk.toFixed(2).replace('.',',');S.k.pausch=pv;const ip=$('k_pausch');if(ip)ip.value=pv}
  if(c.az===8||c.az===10){S.k.muh=String(c.az);renderSegs()}
- save();calc();preview();const m=$('mzmsg');m.className='msg';m.textContent='Übernommen: Mindestumsatz '+eur(c.mu)+(c.az===8||c.az===10?' bei '+fz(c.az)+' Stunden':'')+'.'});
+ save();calc();preview();const m=$('mzmsg');m.className='msg';m.textContent='Übernommen: Mindestumsatz '+eur(c.mu)+(c.az===8||c.az===10?' bei '+fz(c.az)+' Stunden':'')+(pa?' und An-/Abfahrtspauschale '+eur(c.fk)+(gebCheck()?'':'. Bitte im Angebot unter „Konditionen“ noch das Gebiet der An-/Abfahrtspauschale eintragen'):'')+'.';gebCheck();mzRender()});
 
 
 /* ---------- Positionen-Datenbank */
