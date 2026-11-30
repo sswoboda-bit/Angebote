@@ -516,7 +516,7 @@ document.addEventListener('input',e=>{
 });
 const DOPSUF=', einschl. Dopplungsprüfung';
 function dopFor(p){const t=String(p.t||'').replace(DOPSUF,''),m=/DN\s*(\d+)/.exec(t),key=m?'DN '+m[1]:/Längsn/i.test(t)?'Längsnähte':/Stutzen/i.test(t)?'Stutzennähte':'';if(!key)return null;
- if((p.g||curPG())!=='ONTRAS'||!(/^Durchstrahlung/.test(p.a||'')||(p.a||'')==='Garantienähte'))return null;
+ if((p.g||curPG())!=='ONTRAS'||!(/^Durchstrahlung/.test(p.a||'')||['Garantienähte','Ultraschallprüfung'].includes(p.a||'')))return null;
  return CAT.find(c=>(c[4]||'')==='Dopplungsprüfung'&&catGrp(c)==='ONTRAS'&&String(c[1]).replace(/\s*\(.*$/,'').trim()===key)||null}
 const dopNorm=()=>{const r=NROWS.find(x=>x.gruppe==='ONTRAS'&&/^Dopplung/i.test(x.titel||''));if(r&&!S.n.includes(r.id)){S.n.push(r.id);renderNormChk()}};
 function toggleDop(i,on,box){const p=S.p[i],tr=box.closest('tr'),msg=tr.querySelector('.dopmsg');msg.textContent='';
