@@ -826,7 +826,7 @@ $('go').addEventListener('click',async()=>{
 });
 if(location.protocol==='file:')window.__build=async()=>{const r=await build();const b=new Uint8Array(await r.blob.arrayBuffer());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return {d:btoa(s),left:r.left}};
 /* ---------- Ansichten */
-function showView(v){if(v==='ontras'||v==='angebot')setMode(v==='ontras'?'ont':'std');const va=v;if(v==='ontras')v='angebot';const p=v==='positionen';$('vang').hidden=v!=='angebot';$('vpos').hidden=!p;$('vkun').hidden=v!=='kunden';$('vnorm').hidden=v!=='normen';$('vmu').hidden=v!=='mindest';$('vsync').hidden=v!=='abgleich';if(v==='mindest')mzRender();
+function showView(v){if(v==='ontras'||v==='angebot')setMode(v==='ontras'?'ont':'std');const va=v;if(v==='ontras')v='angebot';const p=v==='positionen';$('vang').hidden=v!=='angebot';$('vpos').hidden=!p;$('vkun').hidden=v!=='kunden';$('vnorm').hidden=v!=='normen';$('vmu').hidden=v!=='mindest';$('vsync').hidden=v!=='abgleich';if(v==='mindest'){mzRender();$('mzgo').textContent='Als Mindestumsatz ins '+(MODE==='ont'?'ONTRAS-Angebot':'Angebot')+' übernehmen';$('mzmsg').textContent=''}
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',b.dataset.view===va?'page':'false'));
  try{sessionStorage.setItem('ansicht',va)}catch(e){}
  if(p)renderPL();if(v==='kunden')renderKL();if(v==='normen')renderNL();window.scrollTo(0,0)}
@@ -847,7 +847,7 @@ function mzRender(){document.querySelectorAll('[data-mz]').forEach(i=>{if(docume
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||t.dataset.mz===undefined)return;S.mz=Object.assign({},S.mz,{[t.dataset.mz]:t.value});save();mzRender();$('mzmsg').textContent=''});
 $('mzgo').addEventListener('click',()=>{const c=mzCalc();if(!(c.mu>0))return;const v=c.mu.toFixed(2).replace('.',',');S.k.mu=v;const i=$('k_mu');if(i)i.value=v;
  if(c.az===8||c.az===10){S.k.muh=String(c.az);renderSegs()}
- save();calc();preview();const m=$('mzmsg');m.className='msg';m.textContent='Übernommen: Mindestumsatz '+eur(c.mu)+(c.az===8||c.az===10?' bei '+fz(c.az)+' Stunden':'')+'.'});
+ save();calc();preview();const m=$('mzmsg');m.className='msg';m.textContent='Ins '+(MODE==='ont'?'ONTRAS-Angebot':'Angebot')+' übernommen: Mindestumsatz '+eur(c.mu)+(c.az===8||c.az===10?' bei '+fz(c.az)+' Stunden':'')+'.'});
 
 
 /* ---------- Positionen-Datenbank */
