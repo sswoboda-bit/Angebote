@@ -86,6 +86,7 @@ aside{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;paddi
 [hidden]{display:none!important}
 .tabs{max-width:none;margin:0;padding:16px max(2vw,14px) 0;display:flex;gap:8px}
 .tabs button{border-radius:999px;background:none}
+body.ont .nont{display:none!important}
 .tabs button[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .wrap1{max-width:none;margin:0;padding:clamp(20px,2.5vw,36px) max(2vw,14px) 80px}
 .wrap1 header{margin-bottom:20px}
@@ -122,12 +123,12 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 </style>
 </head>
 <body class="nodata">
-<nav class="tabs" aria-label="Bereiche"><button type="button" data-view="angebot" aria-current="page">Angebot</button><button type="button" data-view="mindest" aria-current="false">Mindestumsatz</button><button type="button" data-view="positionen" aria-current="false">Positionen</button><button type="button" data-view="kunden" aria-current="false">Kunden</button><button type="button" data-view="normen" aria-current="false">Prüfgrundlagen</button><button type="button" data-view="abgleich" aria-current="false">Datenabgleich</button></nav>
+<nav class="tabs" aria-label="Bereiche"><button type="button" data-view="angebot" aria-current="page">Angebot</button><button type="button" data-view="ontras" aria-current="false">ONTRAS-Angebot</button><button type="button" data-view="mindest" aria-current="false">Mindestumsatz</button><button type="button" data-view="positionen" aria-current="false">Positionen</button><button type="button" data-view="kunden" aria-current="false">Kunden</button><button type="button" data-view="normen" aria-current="false">Prüfgrundlagen</button><button type="button" data-view="abgleich" aria-current="false">Datenabgleich</button></nav>
 <div class="wrap" id="vang">
 <main>
 <p class="dbst" id="xbanner" hidden style="margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel)"></p>
 <header style="margin-bottom:20px">
-<h1>Angebot erstellen</h1>
+<h1 id="h1ang">Angebot erstellen</h1>
 <p>Felder ausfüllen, Positionen eintragen, fertig. Das Word-Angebot kommt direkt in der neuen TÜV-AUSTRIA-Vorlage.</p>
 </header>
 
@@ -153,8 +154,8 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <div><label for="nr">Angebotsnummer</label><input id="nr" placeholder="M-___/11/26"></div>
 <div><label for="datum">Datum</label><input id="datum" type="date"></div>
 <div><label for="gueltig">Preise gültig bis</label><input id="gueltig" type="date"></div>
-<div class="w2"><span class="seglab">Anlass des Angebots</span><div class="seg" id="anlseg"><button type="button" data-seg="anlass" data-v="anfrage">Anfrage</button><button type="button" data-seg="anlass" data-v="rvv">Rahmenvertrag verlängern</button><button type="button" data-seg="anlass" data-v="rvn">Rahmenvertrag neu anbieten</button></div></div>
-<div class="w2" id="pew" hidden><span class="seglab">Preise bei der Verlängerung</span><div class="seg"><button type="button" data-seg="pe" data-v="gleich">Preise unverändert</button><button type="button" data-seg="pe" data-v="hoch">mit Preisanpassung</button></div></div>
+<div class="w2 nont"><span class="seglab">Anlass des Angebots</span><div class="seg" id="anlseg"><button type="button" data-seg="anlass" data-v="anfrage">Anfrage</button><button type="button" data-seg="anlass" data-v="rvv">Rahmenvertrag verlängern</button><button type="button" data-seg="anlass" data-v="rvn">Rahmenvertrag neu anbieten</button></div></div>
+<div class="w2 nont" id="pew" hidden><span class="seglab">Preise bei der Verlängerung</span><div class="seg"><button type="button" data-seg="pe" data-v="gleich">Preise unverändert</button><button type="button" data-seg="pe" data-v="hoch">mit Preisanpassung</button></div></div>
 <div class="w2" id="bezugw"><label for="bezug">Bezug</label><input id="bezug" placeholder="Ihre Anfrage vom … zum LV …"></div>
 <div class="w2"><label for="bv" id="bvlab">Bauvorhaben</label><textarea id="bv" placeholder="z. B. Neubau Gasleitung, Musterstraße 1, 39104 Magdeburg"></textarea></div>
 <div><label for="zeit" id="zeitlab">Ausführungszeitraum</label><input id="zeit" placeholder="z. B. 01.01.2027 bis 31.12.2027"></div>
@@ -165,7 +166,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 
 <section class="sec">
 <h2>Leistungen <small>Text aus der Liste wählen oder frei schreiben</small></h2>
-<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><label for="pgsel" style="margin:0">Positionen anzeigen für</label><select id="pgsel" style="width:auto;min-width:200px"><option value="">Alle Gruppen</option></select><span class="hint" style="margin:0">Prüfbericht, Tages- und Stundensätze stehen in der Gruppe „Allgemein“.</span></div>
+<div class="nont" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><label for="pgsel" style="margin:0">Positionen anzeigen für</label><select id="pgsel" style="width:auto;min-width:200px"><option value="">Alle Gruppen</option></select><span class="hint" style="margin:0">Prüfbericht, Tages- und Stundensätze stehen in der Gruppe „Allgemein“.</span></div>
 <p class="hint">Menge leer lassen = Bedarfsposition (steht im Angebot, zählt nicht zur Summe).</p>
 <table class="pos"><thead><tr><th>Pos.</th><th>Leistung</th><th>Einheit</th><th class="num">Menge</th><th class="num">Preis €</th><th class="num">Gesamt</th><th></th></tr></thead><tbody id="pos"></tbody></table>
 <button id="addpos" type="button" style="margin-top:10px">+ Position hinzufügen</button> <button id="addall" type="button" class="ghost" hidden style="margin-top:10px"></button> <span class="msg" id="addallmsg" role="status"></span>
@@ -175,19 +176,19 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <section class="sec">
 <h2>Konditionen</h2>
 <p class="hint">Vorgaben sind eingetragen – nur ändern, was beim Kunden abweicht. Leere Felder entfallen im Angebot.</p>
-<div class="row" id="profw" hidden style="margin:0 0 12px"><button type="button" class="pri" id="profbtn"></button><span class="msg" id="profmsg" role="status"></span></div>
+<div class="row nont" id="profw" hidden style="margin:0 0 12px"><button type="button" class="pri" id="profbtn"></button><span class="msg" id="profmsg" role="status"></span></div>
 <div class="grid" id="kmain"></div>
 <div class="segs" id="ksegs">
-<div><span class="seglab">Mindestumsatz</span><div class="seg"><button type="button" data-seg="mus" data-v="ein">einheitlich</button><button type="button" data-seg="mus" data-v="staf">gestaffelt nach Entfernung</button></div></div>
-<div><span class="seglab">Umkreisregelung (Nahtpreise nur bis X km, darüber Stundensätze)</span><div class="seg"><button type="button" data-seg="umk" data-v="0">aus</button><button type="button" data-seg="umk" data-v="1">an</button></div></div>
-<div><span class="seglab">Hinweis Verbrauchsmaterial und Filme</span><div class="seg"><button type="button" data-seg="vm" data-v="0">aus</button><button type="button" data-seg="vm" data-v="1">an</button></div></div>
+<div class="nont"><span class="seglab">Mindestumsatz</span><div class="seg"><button type="button" data-seg="mus" data-v="ein">einheitlich</button><button type="button" data-seg="mus" data-v="staf">gestaffelt nach Entfernung</button></div></div>
+<div class="nont"><span class="seglab">Umkreisregelung (Nahtpreise nur bis X km, darüber Stundensätze)</span><div class="seg"><button type="button" data-seg="umk" data-v="0">aus</button><button type="button" data-seg="umk" data-v="1">an</button></div></div>
+<div class="nont"><span class="seglab">Hinweis Verbrauchsmaterial und Filme</span><div class="seg"><button type="button" data-seg="vm" data-v="0">aus</button><button type="button" data-seg="vm" data-v="1">an</button></div></div>
 <div><span class="seglab">Einsatzzeit (Mindestumsatz / Tagessatz)</span><div class="seg"><button type="button" data-seg="muh" data-v="8">8 Stunden</button><button type="button" data-seg="muh" data-v="10">10 Stunden</button></div></div>
 <div><span class="seglab">Technische und organisatorische Ausführung</span><div class="seg" id="stseg"></div></div>
 <div><span class="seglab">Kaufmännische Ausführung / Unterzeichner</span><div class="seg" id="sigseg"></div></div>
 <div><span class="seglab">Unterschrift einfügen</span><div class="seg"><button type="button" data-seg="sigImg" data-v="1">mit Unterschrift</button><button type="button" data-seg="sigImg" data-v="0">ohne</button></div></div>
 </div>
-<div id="stafw" hidden style="margin-top:12px"><p class="grp" style="margin:0 0 6px">Mindestumsatz-Staffel je Prüfeinsatz und Arbeitstag (leere Zeilen entfallen)</p><div class="grid g3"><div><label for="k_msK1">Umkreis bis (km)</label><input id="k_msK1" data-k="msK1" inputmode="decimal"></div><div><label for="k_msT1">Prüfteam (€)</label><input id="k_msT1" data-k="msT1" inputmode="decimal"></div><div><label for="k_msP1">1 Prüfer (€)</label><input id="k_msP1" data-k="msP1" inputmode="decimal"></div><div><label for="k_msK2">Umkreis bis (km)</label><input id="k_msK2" data-k="msK2" inputmode="decimal"></div><div><label for="k_msT2">Prüfteam (€)</label><input id="k_msT2" data-k="msT2" inputmode="decimal"></div><div><label for="k_msP2">1 Prüfer (€)</label><input id="k_msP2" data-k="msP2" inputmode="decimal"></div><div><label for="k_msK3">Umkreis bis (km)</label><input id="k_msK3" data-k="msK3" inputmode="decimal"></div><div><label for="k_msT3">Prüfteam (€)</label><input id="k_msT3" data-k="msT3" inputmode="decimal"></div><div><label for="k_msP3">1 Prüfer (€)</label><input id="k_msP3" data-k="msP3" inputmode="decimal"></div><div><label for="k_msK4">Umkreis bis (km)</label><input id="k_msK4" data-k="msK4" inputmode="decimal"></div><div><label for="k_msT4">Prüfteam (€)</label><input id="k_msT4" data-k="msT4" inputmode="decimal"></div><div><label for="k_msP4">1 Prüfer (€)</label><input id="k_msP4" data-k="msP4" inputmode="decimal"></div></div></div>
-<div class="grid" id="umkw" hidden style="margin-top:12px"><div><label for="k_umkKm">Umkreis (km)</label><input id="k_umkKm" data-k="umkKm" inputmode="decimal"></div><div><label for="k_umkOrt">um (Ort)</label><input id="k_umkOrt" data-k="umkOrt"></div><div><label for="k_umkP1">Stundensatz 1 Prüfer außerhalb (€/h)</label><input id="k_umkP1" data-k="umkP1" inputmode="decimal" placeholder="individuell eintragen"></div><div><label for="k_umkPT">Stundensatz Prüfteam außerhalb (€/h)</label><input id="k_umkPT" data-k="umkPT" inputmode="decimal" placeholder="individuell eintragen"></div></div>
+<div class="nont" id="stafw" hidden style="margin-top:12px"><p class="grp" style="margin:0 0 6px">Mindestumsatz-Staffel je Prüfeinsatz und Arbeitstag (leere Zeilen entfallen)</p><div class="grid g3"><div><label for="k_msK1">Umkreis bis (km)</label><input id="k_msK1" data-k="msK1" inputmode="decimal"></div><div><label for="k_msT1">Prüfteam (€)</label><input id="k_msT1" data-k="msT1" inputmode="decimal"></div><div><label for="k_msP1">1 Prüfer (€)</label><input id="k_msP1" data-k="msP1" inputmode="decimal"></div><div><label for="k_msK2">Umkreis bis (km)</label><input id="k_msK2" data-k="msK2" inputmode="decimal"></div><div><label for="k_msT2">Prüfteam (€)</label><input id="k_msT2" data-k="msT2" inputmode="decimal"></div><div><label for="k_msP2">1 Prüfer (€)</label><input id="k_msP2" data-k="msP2" inputmode="decimal"></div><div><label for="k_msK3">Umkreis bis (km)</label><input id="k_msK3" data-k="msK3" inputmode="decimal"></div><div><label for="k_msT3">Prüfteam (€)</label><input id="k_msT3" data-k="msT3" inputmode="decimal"></div><div><label for="k_msP3">1 Prüfer (€)</label><input id="k_msP3" data-k="msP3" inputmode="decimal"></div><div><label for="k_msK4">Umkreis bis (km)</label><input id="k_msK4" data-k="msK4" inputmode="decimal"></div><div><label for="k_msT4">Prüfteam (€)</label><input id="k_msT4" data-k="msT4" inputmode="decimal"></div><div><label for="k_msP4">1 Prüfer (€)</label><input id="k_msP4" data-k="msP4" inputmode="decimal"></div></div></div>
+<div class="grid nont" id="umkw" hidden style="margin-top:12px"><div><label for="k_umkKm">Umkreis (km)</label><input id="k_umkKm" data-k="umkKm" inputmode="decimal"></div><div><label for="k_umkOrt">um (Ort)</label><input id="k_umkOrt" data-k="umkOrt"></div><div><label for="k_umkP1">Stundensatz 1 Prüfer außerhalb (€/h)</label><input id="k_umkP1" data-k="umkP1" inputmode="decimal" placeholder="individuell eintragen"></div><div><label for="k_umkPT">Stundensatz Prüfteam außerhalb (€/h)</label><input id="k_umkPT" data-k="umkPT" inputmode="decimal" placeholder="individuell eintragen"></div></div>
 <details><summary>Weitere Konditionen (Zuschläge, Auslöse, Absagen …)</summary><div class="grid" id="kmore" style="margin-top:12px"></div></details>
 <div class="row" id="kdefw" hidden style="margin-top:14px"><button type="button" id="kdefsave">Aktuelle Werte als Standard-Vorgabe speichern</button><span class="msg" id="kdefmsg" role="status"></span></div>
 <p class="grp" style="margin-top:18px">Diese Zusatzpositionen kommen ins Angebot</p>
@@ -463,7 +464,7 @@ function renderNormChk(){if(S){const ok=new Set(NROWS.filter(r=>!nOff(r)).map(r=
 
 /* ---------- Konditionen */
 // Vorgabewerte der Konditionen (Preise) kommen aus der Datenbank (einstellungen/konditionen) bzw. der Datendatei
-const KDEF={zBasAbz:10,msK1:'',msT1:'',msP1:'',msK2:'',msT2:'',msP2:'',msK3:'',msT3:'',msP3:'',msK4:'',msT4:'',msP4:'',zPkB:'',umkKm:80,umkOrt:'Magdeburg',umkP1:'',umkPT:'',absender:'',bueroName:'',bueroOrt:'',bueroTel:'',bueroMail:'',mu:'',stdTrupp:'',stdPruef:'',wz1:'',wz2:'',bel:'',zHoehe:'',zz:'14 Tage netto',pausch:'',pauschGeb:'',kmPF:'',kmLF:'',bse:'',fahrtMn:'',zNacht:'',z9:'',zSa:'',zSo:'',zFt:'',rzVon:'06:00',rzBis:'18:00',z24:'',z12:'',ausl1:'',ausl2:'',stProz:'',stMin:'',mwst:19,mzh:''};
+const KDEF={zBasAbz:10,msK1:'',msT1:'',msP1:'',msK2:'',msT2:'',msP2:'',msK3:'',msT3:'',msP3:'',msK4:'',msT4:'',msP4:'',zPkB:'',umkKm:80,umkOrt:'Magdeburg',umkP1:'',umkPT:'',absender:'',bueroName:'',bueroOrt:'',bueroTel:'',bueroMail:'',mu:'',stdTrupp:'',stdPruef:'',wz1:'',wz2:'',bel:'',zHoehe:'',zz:'14 Tage netto',pausch:'',pauschGeb:'',kmPF:'',kmLF:'',bse:'',fahrtMn:'',zNacht:'',z9:'',zSa:'',zSo:'',zFt:'',zHf:'',rzVon:'06:00',rzBis:'18:00',z24:'',z12:'',ausl1:'',ausl2:'',stProz:'',stMin:'',mwst:19,mzh:''};
 function gebCheck(){const i=$('k_pauschGeb');if(!i)return true;const need=has(K('pausch'))&&!String(K('pauschGeb')||'').trim();i.classList.toggle('bad',need);i.required=has(K('pausch'));return !need}
 const KTXT=['umkOrt','zz','pauschGeb','rzVon','rzBis','absender','bueroName','bueroOrt','bueroTel','bueroMail'];let KDEFOK=false;
 function gate(){const ok=KDEFOK&&PERSOK&&STOK&&CAT.length>0&&!!TPL,was=!document.body.classList.contains('nodata');document.body.classList.toggle('nodata',!ok);if(!ok)$('paper').innerHTML='';else if(!was){try{preview()}catch(e){}}}
@@ -471,7 +472,7 @@ function gate(){const ok=KDEFOK&&PERSOK&&STOK&&CAT.length>0&&!!TPL,was=!document
 let PROFILES={};
 const profGroup=()=>{const pg=curPG();if(pg)return PROFILES[pg]?pg:'';const p=(S&&S.p||[]).find(x=>x.g&&PROFILES[x.g]);return p?p.g:''};
 function profUI(){const g=profGroup();$('profw').hidden=!g;if(g)$('profbtn').textContent='Konditionen für '+g+' übernehmen'}
-function profApply(list){const P={};(Array.isArray(list)?list:[]).forEach(r=>{if(r&&typeof r.gruppe==='string'&&r.werte&&typeof r.werte==='object')P[r.gruppe]=Object.assign({id:r.id},r)});PROFILES=P;try{profUI()}catch(e){}}
+function profApply(list){const P={};(Array.isArray(list)?list:[]).forEach(r=>{if(r&&typeof r.gruppe==='string'&&r.werte&&typeof r.werte==='object')P[r.gruppe]=Object.assign({id:r.id},r)});PROFILES=P;try{profUI()}catch(e){}try{ontAuto()}catch(e){}}
 function kdefApply(o){if(!o||typeof o!=='object')return;Object.keys(KDEF).forEach(k=>{if(o[k]!==undefined&&o[k]!==null)KDEF[k]=o[k]});KDEFOK=true;gate();
  document.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(S.k[k]===undefined&&document.activeElement!==i)i.value=K(k)});
  try{calc();if(!$('vmu').hidden)mzRender()}catch(e){}}
@@ -480,25 +481,30 @@ const KF=[
 ['wz1','Wartezeit 1 Prüfer (€/h)',1],['wz2','Wartezeit Prüfteam (€/h)',1],['bel','Belehrung je Prüfer (€/h)',1],
 ['pausch','An-/Abfahrt Pauschale (€, optional)',1],['pauschGeb','Gebiet der An-/Abfahrtspauschale (Pflicht bei Pauschale)',1],['bse','Baustellenentwicklung je 15 Nähte (€)',1],['zHoehe','Höhen-/Rohrgrabenzuschlag (%)',1],['zPkB','Zuschlag Prüfklasse B / ASME (%, optional)',1],['zz','Zahlungsziel',1],
 ['kmPF','km-Satz Prüffahrzeug (€/km)',0],['kmLF','km-Satz Laborfahrzeug (€/km)',0],['fahrtMn','Fahrten zwischen Maßnahmen (€/h, optional)',0],
-['rzVon','Regelarbeitszeit ab',0],['rzBis','Regelarbeitszeit bis / Nachtschicht ab',0],['zNacht','Zuschlag Nacht (%)',0],['z9','Zuschlag ab 9. Stunde (%)',0],['zBasAbz','Zuschlagsbasis: Abschlag Geräte/Technik vom Stundensatz (%)',0],['zSa','Zuschlag Samstag (%)',0],['zSo','Zuschlag Sonntag (%)',0],['zFt','Zuschlag Feiertag (%)',0],
+['rzVon','Regelarbeitszeit ab',0],['rzBis','Regelarbeitszeit bis / Nachtschicht ab',0],['zNacht','Zuschlag Nacht (%)',0],['z9','Zuschlag ab 9. Stunde (%)',0],['zBasAbz','Zuschlagsbasis: Abschlag Geräte/Technik vom Stundensatz (%)',0],['zSa','Zuschlag Samstag (%)',0],['zSo','Zuschlag Sonntag (%)',0],['zFt','Zuschlag Feiertag (%)',0],['zHf','Zuschlag hohe Feiertage – 1. Januar, 1. Ostertag, 1. Mai, 1. Pfingsttag, 1. Weihnachtsfeiertag (%, leer = entfällt)',0],
 ['z24','Zuschlag Anmeldung < 24 h (%)',0],['z12','Zuschlag Anmeldung < 12 h (%)',0],['ausl1','Auslöse 10–24 h (€/Tag/Prüfer)',0],['ausl2','Auslöse ab 24 h (€/Tag/Prüfer)',0],['stProz','Absage 12–24 h (%)',0],['stMin','Absage 12–24 h mindestens (€)',0],['mwst','Mehrwertsteuer (%)',0]];
-const fld=k=>'<div><label for="k_'+k[0]+'">'+esc(k[1])+'</label><input id="k_'+k[0]+'" data-k="'+k[0]+'"'+(k[0]==='pauschGeb'?' placeholder="z. B. Stadtgebiet Magdeburg"':'')+(KTXT.includes(k[0])?'':' inputmode="decimal"')+'></div>';
+const ONTHIDE=['zPkB','wz2','bel','pausch','pauschGeb','stdTrupp','stdPruef','zBasAbz','z9','zHoehe'];
+const fld=k=>'<div'+(ONTHIDE.includes(k[0])?' class="nont"':'')+'><label for="k_'+k[0]+'">'+esc(k[1])+'</label><input id="k_'+k[0]+'" data-k="'+k[0]+'"'+(k[0]==='pauschGeb'?' placeholder="z. B. Stadtgebiet Magdeburg"':'')+(KTXT.includes(k[0])?'':' inputmode="decimal"')+'></div>';
 $('kmain').innerHTML=KF.filter(k=>k[2]).map(fld).join('');
 $('kmore').innerHTML=KF.filter(k=>!k[2]).map(fld).join('');
 
 /* ---------- Zustand */
 const HEAD=['firma','anrede','vorname','nachname','str','ort','land','tel','mail','nr','datum','gueltig','bezug','bv','zeit','titel','zusatz'];
-const blankS=()=>({h:{anrede:'Herr',bezug:'Ihre Anfrage',titel:'Zerstörungsfreie Werkstoffprüfung',datum:new Date().toISOString().slice(0,10)},p:[],k:{},n:[],sample:false});
+// Zwei getrennte Entwürfe: normales Angebot und vereinfachtes ONTRAS-Angebot
+let MODE=(()=>{try{return sessionStorage.getItem('modus')==='ont'?'ont':'std'}catch(e){return 'std'}})();
+const KEYS={std:'angebot-entwurf-v1',ont:'angebot-ontras-v1'};
+const blankS=()=>MODE==='ont'?{h:{anrede:'Herr',bezug:'Ihre Anfrage',titel:'Zerstörungsfreie Prüfung an Rohrleitungen',datum:new Date().toISOString().slice(0,10)},p:[],k:{anlass:'anfrage'},n:[],pg:'ONTRAS',sample:false}:{h:{anrede:'Herr',bezug:'Ihre Anfrage',titel:'Zerstörungsfreie Werkstoffprüfung',datum:new Date().toISOString().slice(0,10)},p:[],k:{},n:[],sample:false};
+const ontFix=()=>{if(MODE!=='ont')return;S.pg='ONTRAS';Object.assign(S.k,{anlass:'anfrage',umk:'0',vm:'0',mus:'ein'})};
 let S;
-const KEY='angebot-entwurf-v1';
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+try{S=JSON.parse(localStorage.getItem(KEYS[MODE]))}catch(e){}
 if(!S||!S.h||S.sample)S=blankS(); // alte Beispieldaten nicht übernehmen
+ontFix();document.body.classList.toggle('ont',MODE==='ont');if(MODE==='ont')$('h1ang').textContent='ONTRAS-Angebot erstellen';
 // einmalig: Reste des früheren Beispielangebots entfernen (erkennbar an Angebotsnummer/Positionen)
 if(S.h&&S.h.nr==='M-361/10/26'&&S.h.datum==='2026-10-07')S=blankS();
 S.p=(S.p||[]).filter(x=>!((x.t==='Rundnaht DN 80, Wanddicke max. 10 mm'&&x.q==='20')||(x.t==='Erstellung Prüfbericht'&&!x.q&&!x.a)));
 S.n=(S.n||[]).map(x=>typeof x==='number'?'n'+String(x+1).padStart(2,'0'):String(x));
 const K=k=>{const v=S.k[k];return v===undefined?String(KDEF[k]).replace('.',','):v};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEYS[MODE],JSON.stringify(S))}catch(e){}};
 
 $('pgsel').addEventListener('change',e=>{S.pg=e.target.value;save();fillCat();renderNormChk();profUI();addAllUI();$('addallmsg').textContent='';preview()});
 const SEGDEF={muh:'8',sigImg:'1',anlass:'anfrage',pe:'gleich',umk:'0',vm:'0',mus:'ein'};
@@ -538,7 +544,8 @@ document.addEventListener('input',e=>{
 const DOPSUF=', einschl. Dopplungsprüfung';
 function dopFor(p){const t=String(p.t||'').replace(DOPSUF,''),m=/DN\s*(\d+)/.exec(t),key=m?'DN '+m[1]:/Längsn/i.test(t)?'Längsnähte':/Stutzen/i.test(t)?'Stutzennähte':'';if(!key)return null;
  if((p.g||curPG())!=='ONTRAS'||!(/^Durchstrahlung/.test(p.a||'')||['Garantienähte','Ultraschallprüfung'].includes(p.a||'')))return null;
- return CAT.find(c=>(c[4]||'')==='Dopplungsprüfung'&&catGrp(c)==='ONTRAS'&&String(c[1]).replace(/\s*\(.*$/,'').trim()===key)||null}
+ const kk=key.replace('Längsnähte','Längsnaht').replace('Stutzennähte','Stutzennaht');
+ return CAT.find(c=>(c[4]||'')==='Dopplungsprüfung'&&catGrp(c)==='ONTRAS'&&(String(c[1]).replace(/\s*\(.*$/,'').trim()===key||String(c[0]).replace(/^UT-Dopplung\s+/,'').replace(/\s*\(.*$/,'').trim()===kk))||null}
 const dopNorm=()=>{const r=NROWS.find(x=>x.gruppe==='ONTRAS'&&/^Dopplung/i.test(x.titel||''));if(r&&!S.n.includes(r.id)){S.n.push(r.id);renderNormChk()}};
 function toggleDop(i,on,box){const p=S.p[i],tr=box.closest('tr'),msg=tr.querySelector('.dopmsg');msg.textContent='';
  if(on){const d=dopFor(p);if(!d){box.checked=false;msg.textContent='Keine passende Dopplungsposition gefunden (Nennweite im Text?).';return}
@@ -558,7 +565,7 @@ $('addall').addEventListener('click',()=>{const pg=curPG();if(!pg)return;const o
 $('addpos').addEventListener('click',()=>{S.p.push({t:'',u:'Stück',q:'',e:''});renderPos();calc();save();const ins=document.querySelectorAll('#pos [data-f=t]');ins[ins.length-1].focus()});
 $('reset').addEventListener('click',()=>$('modal').classList.add('on'));
 $('mno').addEventListener('click',()=>$('modal').classList.remove('on'));
-$('myes').addEventListener('click',()=>{S=blankS();renderNormChk();save();load();$('modal').classList.remove('on');$('firma').focus()});
+$('myes').addEventListener('click',()=>{S=blankS();ontFix();setTimeout(ontAuto);renderNormChk();save();load();$('modal').classList.remove('on');$('firma').focus()});
 
 /* ---------- Texte */
 const pct=k=>(has(K(k))?num(K(k)).toLocaleString('de-DE'):'0')+' %';
@@ -581,20 +588,20 @@ function stApply(list){if(!Array.isArray(list))return;const P={};list.forEach(r=
 function sigDrawing(pp){const W=Math.round(pp.cm*360000),H=Math.round(W*pp.h/pp.w);
  return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+W+'" cy="'+H+'"/><wp:docPr id="901" name="Unterschrift"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="Unterschrift.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdSig"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+W+'" cy="'+H+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>'}
 function zusatz(){
- const out=[],P=has(K('pausch')),geb=String(K('pauschGeb')||'').trim();
- const add=(k,t,u)=>{if(has(K(k)))out.push(['',t,u,ek(k)])};
+ const ONT=MODE==='ont',out=[],P=!ONT&&has(K('pausch')),geb=String(K('pauschGeb')||'').trim();
+ const add=(k,t,u)=>{if(has(K(k))&&!(ONT&&['pausch','fahrtMn','wz2','bel'].includes(k)))out.push(['',t,u,ek(k)])};
  add('pausch','An- und Abfahrtspauschale'+(geb?' '+geb:'')+' (nur Fahrzeugkosten – Fahrzeit ist Einsatzzeit), je Einsatz und Tag','Pausch.');
  if(!P)add('kmPF','An- und Abfahrt je Einsatz und Tag Prüffahrzeug','km');
- if(!P)add('kmLF','An- und Abfahrt je Einsatz und Tag Laborfahrzeug','km');
- add('bse','Baustellenentwicklung (außer Heiß-/Warmeinbindungen) je 15 entwickelte Nähte','Pausch.');
+ if(!P)add('kmLF','An- und Abfahrt je Einsatz und Tag '+(ONT?'Laborwagen':'Laborfahrzeug'),'km');
+ if(ONT)add('bse','Baustellenentwicklung (außer Einbindung) je 15 Nähte','Stück');else add('bse','Baustellenentwicklung (außer Heiß-/Warmeinbindungen) je 15 entwickelte Nähte','Pausch.');
  add('fahrtMn','Fahrten zwischen einzelnen Maßnahmen innerhalb eines Prüftages (zzgl. km)','h');
- add('wz1','Unverschuldete Wartezeit, 1 Prüfer','h');
+ add('wz1',ONT?'Wartezeiten/Belehrungszeiten etc. pro Prüfer':'Unverschuldete Wartezeit, 1 Prüfer','h');
  add('wz2','Unverschuldete Wartezeit, Prüfteam','h');
  add('bel','Belehrungen vor Ort, je Prüfer','h');
  out.forEach((z,i)=>z[0]=String(i+1).padStart(2,'0'));return out;
 }
 function texts(sum){
- const h=S.h,T={};
+ const h=S.h,T={},ONT=MODE==='ont';
  T.FIRMA=h.firma||'';T.NAME=(h.vorname||h.nachname)?[h.anrede,h.vorname,h.nachname].filter(Boolean).join(' '):'';T.STRASSE=h.str||'';T.ORT=(h.ort||'')+(h.land&&h.land.trim()?'\n'+h.land.trim().toUpperCase():'');
  T.TEL=h.tel?'Tel.: '+h.tel:'';T.MAIL=h.mail&&h.mail.trim()?'Mail: '+h.mail.trim():'';T.DATUM=dstr(h.datum);T.BETREFF='Angebot Nr. '+(h.nr||'');
  T.ANREDE=h.nachname&&h.anrede?(h.anrede==='Frau'?'Sehr geehrte Frau ':'Sehr geehrter Herr ')+h.nachname+',':'Sehr geehrte Damen und Herren,';
@@ -606,11 +613,17 @@ function texts(sum){
   L.push('Die Nahtpreise gelten für Einsätze im Umkreis von bis zu '+km+' km'+(ort?' um '+ort:'')+'. Für alle Aufträge, die weiter als '+km+' km entfernt sind, wird nach '+(SPOS?'den angebotenen Stundensätzen':'Stundensätzen')+' abgerechnet (Fahrzeit ist Einsatzzeit)'+(z.length?':\n'+z.join('\n'):'.'))}
  if((S.k.vm||'0')==='1')L.push('In den Nahtpreisen sind Verbrauchsmaterialien wie Filme und Prüfmittel enthalten und werden nicht gesondert abgerechnet. Bei Abrechnung nach Stundensätzen werden Verbrauchsmaterialien und Filme zusätzlich berechnet.');
  T.SUMMENZEILE=L.join('\n\n')}
- T.REGELZEIT='Die Preise basieren auf einer Leistungserbringung innerhalb der Regelarbeitszeit. Diese liegt von Montag bis Freitag zwischen '+K('rzVon')+' und '+K('rzBis')+' Uhr bei einem '+(S.k.muh||'8')+'-Stunden-Tag. Bei einer Leistungserbringung außerhalb der Regelarbeitszeit berechnen wir folgende Zuschläge:';
- T.ZL1='Nachtarbeit ('+K('rzBis')+' bis '+K('rzVon')+' Uhr)\t'+pct('zNacht');T.ZL2='ab der '+(Number(S.k.muh||8)+1)+'. Stunde Einsatzzeit (Fahrzeit ist Einsatzzeit)\t'+pct('z9');T.ZL3='Samstag\t\t'+pct('zSa');T.ZL4='Sonntag\t\t'+pct('zSo');T.ZL5='gesetzliche Feiertage\t\t'+pct('zFt');
+ T.REGELZEIT='Die Preise basieren auf einer Leistungserbringung innerhalb der Regelarbeitszeit. Diese liegt von Montag bis Freitag zwischen '+K('rzVon')+' und '+K('rzBis')+' Uhr'+(ONT?'. Bei einer Leistungserbringung außerhalb der Regelarbeitszeit werden folgende Erhöhungen auf die oben genannten Positionen berechnet:':' bei einem '+(S.k.muh||'8')+'-Stunden-Tag. Bei einer Leistungserbringung außerhalb der Regelarbeitszeit berechnen wir folgende Zuschläge:');
+ {const Z=[],soft=num(K('zSo'))===num(K('zFt'));
+  Z.push(ONT?'Montag bis Freitag von 00:00 bis '+K('rzVon')+' und '+K('rzBis')+' bis 24:00 Uhr\t'+pct('zNacht'):'Nachtarbeit ('+K('rzBis')+' bis '+K('rzVon')+' Uhr)\t'+pct('zNacht'));
+  if(!ONT&&has(K('z9')))Z.push('ab der '+(Number(S.k.muh||8)+1)+'. Stunde Einsatzzeit (Fahrzeit ist Einsatzzeit)\t'+pct('z9'));
+  Z.push((ONT?'Samstags':'Samstag')+'\t\t'+pct('zSa'));
+  if(ONT&&soft)Z.push('An Sonn- und Feiertagen\t'+pct('zSo'));else{Z.push('Sonntag\t\t'+pct('zSo'));Z.push('gesetzliche Feiertage\t\t'+pct('zFt'))}
+  if(has(K('zHf')))Z.push('1. Januar, 1. Ostertag, 1. Mai, 1. Pfingsttag, 1. Weihnachtsfeiertag\t'+pct('zHf'));
+  for(let i=1;i<=5;i++)T['ZL'+i]=i<5?(Z[i-1]||''):Z.slice(4).join('\n')}
  const zb=k=>{const a=has(K('zBasAbz'))?num(K('zBasAbz')):0;return eur(Math.round(num(K(k))*(100-a))/100)},zbA=has(K('zBasAbz'))&&num(K('zBasAbz'))>0;
- T.STUNDENSATZ='Grundlage für die Berechnung dieser Zuschläge '+(zbA?'sind die Personalkosten der gesamten Einsatzzeit mit einem Stundensatz von ':'ist die gesamte Einsatzzeit mit einem Stundensatz von ')+(has(K('stdTrupp'))?zb('stdTrupp')+' je Prüfteam bzw. ':'')+zb('stdPruef')+' je Prüfer'+(zbA?' (Stundensatz ohne Geräte- und Technikanteil)':'')+'. Fahrzeit ist Einsatzzeit: Die Einsatzzeit beginnt mit dem Arbeitsbeginn unserer Mitarbeiter an unserem Standort und endet nach Abschluss aller Arbeiten einschließlich An- und Abfahrt, Prüfung, Auswertung und Dokumentation.'+(has(K('pausch'))?' Die An- und Abfahrtspauschale deckt ausschließlich die Fahrzeugkosten ab, nicht die Fahrzeit.':'');
- T.ERSCHWERNIS=(has(K('zHoehe'))?'Bei Prüfungen in über 2,0 m Höhe und in Rohrgräben mit erschwerter Zugänglichkeit (z. B. durch vermehrten Rohrgrabenverbau oder zusätzliche Verstrebungen) berechnen wir einen Zuschlag von '+pct('zHoehe')+' auf die Nahtpreise. Dieser Zuschlag wird ebenfalls berechnet, wenn sich aufgrund strahlenschutzrechtlicher Vorgaben durch die örtlichen Gegebenheiten ein erhöhter Zeit- und Arbeitsaufwand ergibt.':'')+(has(K('zPkB'))&&num(K('zPkB'))>0?(has(K('zHoehe'))?' ':'')+'Die angebotenen Nahtpreise für die Durchstrahlungs- und Ultraschallprüfung gelten für Prüfklasse A. Für Arbeiten nach Prüfklasse B und nach ASME berechnen wir einen Zuschlag von '+pct('zPkB')+' auf diese Nahtpreise.':'');
+ T.STUNDENSATZ=ONT?(has(K('fahrtMn'))?'Werden Fahrten zwischen einzelnen Prüfstandorten innerhalb eines Prüftages bzw. eines Prüfeinsatzes bestellt, berechnen wir für diese Fahrten den erforderlichen Zeitaufwand von '+ek('fahrtMn')+' pro Stunde zzgl. der gefahrenen Kilometer.':''):'Grundlage für die Berechnung dieser Zuschläge '+(zbA?'sind die Personalkosten der gesamten Einsatzzeit mit einem Stundensatz von ':'ist die gesamte Einsatzzeit mit einem Stundensatz von ')+(has(K('stdTrupp'))?zb('stdTrupp')+' je Prüfteam bzw. ':'')+zb('stdPruef')+' je Prüfer'+(zbA?' (Stundensatz ohne Geräte- und Technikanteil)':'')+'. Fahrzeit ist Einsatzzeit: Die Einsatzzeit beginnt mit dem Arbeitsbeginn unserer Mitarbeiter an unserem Standort und endet nach Abschluss aller Arbeiten einschließlich An- und Abfahrt, Prüfung, Auswertung und Dokumentation.'+(has(K('pausch'))?' Die An- und Abfahrtspauschale deckt ausschließlich die Fahrzeugkosten ab, nicht die Fahrzeit.':'');
+ T.ERSCHWERNIS=(!ONT&&has(K('zHoehe'))?'Bei Prüfungen in über 2,0 m Höhe und in Rohrgräben mit erschwerter Zugänglichkeit (z. B. durch vermehrten Rohrgrabenverbau oder zusätzliche Verstrebungen) berechnen wir einen Zuschlag von '+pct('zHoehe')+' auf die Nahtpreise. Dieser Zuschlag wird ebenfalls berechnet, wenn sich aufgrund strahlenschutzrechtlicher Vorgaben durch die örtlichen Gegebenheiten ein erhöhter Zeit- und Arbeitsaufwand ergibt.':'')+(!ONT&&has(K('zPkB'))&&num(K('zPkB'))>0?(has(K('zHoehe'))?' ':'')+'Die angebotenen Nahtpreise für die Durchstrahlungs- und Ultraschallprüfung gelten für Prüfklasse A. Für Arbeiten nach Prüfklasse B und nach ASME berechnen wir einen Zuschlag von '+pct('zPkB')+' auf diese Nahtpreise.':'');
  T.KURZFRISTIG='Bei der Anmeldung eines Prüfeinsatzes unter 24 Stunden vor Prüfbeginn berechnen wir einen Zuschlag von '+pct('z24')+', unter 12 Stunden von '+pct('z12')+' auf alle anfallenden Leistungen.';
  {const hh=S.k.muh||'8';const fk=has(K('pausch'))?'An- und Abfahrtspauschale':'Kilometergeld';
  const TS=S.p.some(x=>(x.a||'')==='Tagessätze'&&/Tagessatz/i.test(x.t||'')),MH=S.p.some(x=>(x.a||'')==='Tagessätze'&&/weitere angefangene Stunde/i.test(x.t||''));
@@ -654,7 +667,7 @@ function drawPreview(){
  {const s=lvSums();if(s.sum>0)x+=tbl([['Zusammenstellung bei den angefragten LV-Mengen'],['Betrag (€)','r']],[['Summe LV netto',s.sum],['zzgl. '+K('mwst')+' % Mehrwertsteuer',s.vat],['Summe LV brutto',s.gross]].map(r=>'<tr><td>'+hx(r[0])+'</td><td class="r">'+plain(r[1])+'</td></tr>'))}
  if(T.SUMMENZEILE)x+='<p>'+hx(T.SUMMENZEILE)+'</p>';
  x+='<h5>Zusätzliche Angebotspositionen</h5>'+tbl([['Pos.'],['Leistung'],['Einheit','r'],['Preis [€]','r']],z.map(r=>'<tr><td class="c">'+r[0]+'</td><td>'+hx(r[1])+'</td><td class="r">'+hx(r[2])+'</td><td class="r">'+hx(String(r[3]).replace(/\s*€\s*$/,''))+'</td></tr>'));
- x+='<h4>Zuschläge</h4><p>'+hx(T.REGELZEIT)+'</p><ul>'+[T.ZL1,T.ZL2,T.ZL3,T.ZL4,T.ZL5].map(l=>{const a=l.split(/\t+/);return '<li><span>'+hx(a[0])+'</span><span>'+hx(a[1]||'')+'</span></li>'}).join('')+'</ul>';
+ x+='<h4>Zuschläge</h4><p>'+hx(T.REGELZEIT)+'</p><ul>'+[T.ZL1,T.ZL2,T.ZL3,T.ZL4,...String(T.ZL5).split('\n')].filter(Boolean).map(l=>{const a=l.split(/\t+/);return '<li><span>'+hx(a[0])+'</span><span>'+hx(a[1]||'')+'</span></li>'}).join('')+'</ul>';
  ['STUNDENSATZ','ERSCHWERNIS','KURZFRISTIG','MINDESTUMSATZ'].forEach(k=>{if(T[k])x+='<p>'+hx(T[k])+'</p>'});
  x+='<h4>Nebenkosten</h4><p>'+hx(T.VERSAND)+'</p><p style="margin:0">'+hx(T.AUSLOESE)+'</p><p style="margin:0">'+hx(T.AUSL1)+'</p><p>'+hx(T.AUSL2)+'</p><p>'+hx(T.DOKU)+'</p>';
  x+='<h4>Leistungen und Pflichten des Auftraggebers</h4>'+['Die Prüfflächen müssen frei sein von Fett, Öl, Rost und Zunder.','Sämtliche zur Durchführung der Prüfung und Protokollierung erforderlichen Angaben, z. B. Kennzeichnung, Rohrabmessung, Wanddicke, Schweißernummer, Iso-Nummer und Leitungsnummer, sind vom Auftraggeber eindeutig am Prüfobjekt zu kennzeichnen und zusammen mit einer Prüfliste zu übergeben. Das Zeichnen und Erstellen von isometrierten Leitungen ist nicht Teil dieses Angebotes.','Die Absicherung des Prüfortes gemäß berufsgenossenschaftlichem Regelwerk sowie Stellplatz, Wasser und Strom werden vom Auftraggeber kostenlos zur Verfügung gestellt.','Für eine ausreichende Beleuchtung der Prüfobjekte, auch bei Arbeiten in der Nacht, sowie für einen sicheren Zugang zu den Prüfobjekten nach Unfallverhütungsvorschrift sorgt der Auftraggeber.','Die Sicherung von Sensoren und Halbleitern (EDV oder Steuerelektronik), die auf ionisierende Strahlung reagieren, liegt in der Verantwortung des Auftraggebers und gehört nicht zu den Pflichten, die der TÜV AUSTRIA Deutschland GmbH aus dem Strahlenschutzgesetz (StrlSchG) und der Strahlenschutzverordnung (StrlSchV) erwachsen.'].map(t=>'<p>'+t+'</p>').join('');
@@ -805,9 +818,9 @@ $('go').addEventListener('click',async()=>{
 });
 if(location.protocol==='file:')window.__build=async()=>{const r=await build();const b=new Uint8Array(await r.blob.arrayBuffer());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return {d:btoa(s),left:r.left}};
 /* ---------- Ansichten */
-function showView(v){const p=v==='positionen';$('vang').hidden=v!=='angebot';$('vpos').hidden=!p;$('vkun').hidden=v!=='kunden';$('vnorm').hidden=v!=='normen';$('vmu').hidden=v!=='mindest';$('vsync').hidden=v!=='abgleich';if(v==='mindest')mzRender();
- document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',b.dataset.view===v?'page':'false'));
- try{sessionStorage.setItem('ansicht',v)}catch(e){}
+function showView(v){if(v==='ontras'||v==='angebot')setMode(v==='ontras'?'ont':'std');const va=v;if(v==='ontras')v='angebot';const p=v==='positionen';$('vang').hidden=v!=='angebot';$('vpos').hidden=!p;$('vkun').hidden=v!=='kunden';$('vnorm').hidden=v!=='normen';$('vmu').hidden=v!=='mindest';$('vsync').hidden=v!=='abgleich';if(v==='mindest')mzRender();
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',b.dataset.view===va?'page':'false'));
+ try{sessionStorage.setItem('ansicht',va)}catch(e){}
  if(p)renderPL();if(v==='kunden')renderKL();if(v==='normen')renderNL();window.scrollTo(0,0)}
 $('xslot').replaceWith($('xsec'));
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
@@ -838,9 +851,16 @@ const DEFROWS=DEFCAT.map((c,i)=>({id:'d'+i,kurz:c[0],text:c[1],einheit:c[2],prei
 let PCOL=null,PLIVE=false,PCONN=false,PCAN=false,PROWS=[],pDirty=false;
 let ECOL=null,KDEFARM=0;
 function ksaveUI(){$('kdefw').hidden=!(ECOL&&PCAN&&!XLOCAL&&KDEFOK)}
-$('profbtn').addEventListener('click',()=>{const g=profGroup(),pr=PROFILES[g];if(!pr)return;const n=[];
+function profUse(g,quiet){const pr=PROFILES[g];if(!pr)return;const n=[];
  Object.entries(pr.werte).forEach(([k,v])=>{if(k in SEGDEF){S.k[k]=String(v);return}if(!(k in KDEF))return;const s=typeof v==='number'?(Number.isInteger(v)?String(v):v.toFixed(2).replace('.',',')):String(v);S.k[k]=s;const i=document.querySelector('[data-k="'+k+'"]');if(i)i.value=s;n.push(k)});
- renderSegs();gebCheck();save();calc();preview();const m=$('profmsg');m.className='msg';m.textContent='Konditionen für '+g+' übernommen ('+n.length+' Werte'+(pr.werte.umk==='1'?', Umkreisregelung an':'')+(pr.werte.vm==='1'?', Hinweis Verbrauchsmaterial an':'')+').'});
+ ontFix();renderSegs();gebCheck();save();calc();preview();if(quiet)return;const m=$('profmsg');m.className='msg';m.textContent='Konditionen für '+g+' übernommen ('+n.length+' Werte'+(pr.werte.umk==='1'?', Umkreisregelung an':'')+(pr.werte.vm==='1'?', Hinweis Verbrauchsmaterial an':'')+').'}
+$('profbtn').addEventListener('click',()=>profUse(profGroup()));
+// ONTRAS-Angebot: Konditionen aus dem Profil „ONTRAS“ einmal je neuem Entwurf automatisch übernehmen
+function ontAuto(){if(MODE!=='ont'||S.ontProf||!PROFILES.ONTRAS)return;S.ontProf=1;profUse('ONTRAS',1)}
+function setMode(m){if(m===MODE)return;save();MODE=m;try{sessionStorage.setItem('modus',m)}catch(e){}
+ let n=null;try{n=JSON.parse(localStorage.getItem(KEYS[m]))}catch(e){}S=n&&n.h?n:blankS();ontFix();
+ document.body.classList.toggle('ont',m==='ont');$('h1ang').textContent=m==='ont'?'ONTRAS-Angebot erstellen':'Angebot erstellen';
+ load();renderSegs();try{addAllUI();profUI()}catch(e){}ontAuto();preview()}
 $('kdefsave').addEventListener('click',async()=>{const m=$('kdefmsg'),b=$('kdefsave');m.className='msg';
  if(Date.now()-KDEFARM>6000){KDEFARM=Date.now();b.textContent='Wirklich als Vorgabe für alle neuen Angebote speichern? Nochmal klicken';return}
  KDEFARM=0;b.textContent='Aktuelle Werte als Standard-Vorgabe speichern';
@@ -902,7 +922,7 @@ $('pnew').addEventListener('submit',async e=>{
 });
 (async()=>{
  let v='angebot';try{v=sessionStorage.getItem('ansicht')||v}catch(e){}
- if(v!=='angebot')setTimeout(()=>showView(v));
+ if(v==='angebot'&&MODE==='ont')v='ontras';if(v!=='angebot')setTimeout(()=>showView(v));
  dbStatus(OFFLINE);
  if(!(window.claude&&window.claude.use))return;
  let db=null;try{db=await window.claude.use('db')}catch(e){}

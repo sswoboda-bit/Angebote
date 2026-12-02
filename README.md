@@ -81,3 +81,13 @@ Ist die Gruppe gewählt, erscheint unter „Konditionen“ der Knopf „Konditio
 hinterlegten Werte (Stundensätze, Wartezeiten, Umkreisregelung, Mindestumsatz-Staffel usw.) in das Angebot ein.
 Der Mindestumsatz kann einheitlich oder gestaffelt nach Entfernung (bis zu 4 frei wählbare Stufen,
 Prüfteam / 1 Prüfer) angegeben werden. Die km-Sätze sind bewusst nicht Teil der Profile.
+
+## ONTRAS-Angebot
+
+Der Reiter „ONTRAS-Angebot“ ist eine vereinfachte Fassung des Angebots mit eigenem Entwurf
+(getrennt vom normalen Angebot gespeichert). Fest eingestellt: Anlass „Anfrage“, Gruppe ONTRAS,
+keine Umkreisregelung, keine Staffel, kein Verbrauchsmaterial-Hinweis. Die Konditionen kommen
+automatisch aus dem Profil `ONTRAS` (Collection `profile`): Zuschläge auf die Positionen
+(Nacht, Samstag, Sonn-/Feiertage, hohe Feiertage), Wartezeiten/Belehrungszeiten je Prüfer,
+Fahrten zwischen Prüfstandorten, Auslöse, km-Sätze und Baustellenentwicklung.
+Der Mindestumsatz wird über den Reiter „Mindestumsatz“ berechnet (8 oder 10 Stunden wählbar).
