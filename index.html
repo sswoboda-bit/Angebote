@@ -406,7 +406,7 @@ const dstr=v=>{if(!v)return '';const [y,m,d]=v.split('-');return d+'.'+m+'.'+y};
 /* ---------- Katalog */
 const DEFCAT=[]; // Positionen und Preise kommen ausschließlich aus der Datenbank bzw. der Datendatei
 let CAT=DEFCAT;
-const ABDEF=['Durchstrahlungsprüfung mit Selen 75 oder Iridium 192','Ultraschallprüfung','Dopplungsprüfung','Oberflächenrissprüfung Magnetpulverprüfung/Farbeindringprüfung','Sichtprüfung','Vakuumprüfung','Garantienähte','Tagessätze','Stundensätze'];
+const ABDEF=['Durchstrahlungsprüfung mit Selen 75 oder Iridium 192','Ultraschallprüfung','Dopplungsprüfung','Oberflächenrissprüfung Magnetpulverprüfung/Farbeindringprüfung','Sichtprüfung','Vakuumprüfung','Garantienähte','Tagessätze','Stundensätze','Verbrauchsmaterial','Filmkosten','Zusatzleistungen'];
 let ABMAP=new Map();const listFor=a=>ABMAP.get(String(a||'').trim())||'cat';
 const catGrp=c=>c[5]!==undefined?c[5]:((/\(([^)]+)\)\s*$/.exec(c[0])||[])[1]||'');
 const curPG=()=>{try{return (S&&S.pg)||''}catch(e){return ''}};
