@@ -175,6 +175,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <section class="sec">
 <h2>Konditionen</h2>
 <p class="hint">Vorgaben sind eingetragen – nur ändern, was beim Kunden abweicht. Leere Felder entfallen im Angebot.</p>
+<div class="row" id="profw" hidden style="margin:0 0 12px"><button type="button" class="pri" id="profbtn"></button><span class="msg" id="profmsg" role="status"></span></div>
 <div class="grid" id="kmain"></div>
 <div class="segs" id="ksegs">
 <div><span class="seglab">Umkreisregelung (Nahtpreise nur bis X km, darüber Stundensätze)</span><div class="seg"><button type="button" data-seg="umk" data-v="0">aus</button><button type="button" data-seg="umk" data-v="1">an</button></div></div>
@@ -463,6 +464,11 @@ const KDEF={zPkB:'',umkKm:80,umkOrt:'Magdeburg',umkP1:'',umkPT:'',absender:'',bu
 function gebCheck(){const i=$('k_pauschGeb');if(!i)return true;const need=has(K('pausch'))&&!String(K('pauschGeb')||'').trim();i.classList.toggle('bad',need);i.required=has(K('pausch'));return !need}
 const KTXT=['umkOrt','zz','pauschGeb','rzVon','rzBis','absender','bueroName','bueroOrt','bueroTel','bueroMail'];let KDEFOK=false;
 function gate(){const ok=KDEFOK&&PERSOK&&STOK&&CAT.length>0&&!!TPL,was=!document.body.classList.contains('nodata');document.body.classList.toggle('nodata',!ok);if(!ok)$('paper').innerHTML='';else if(!was){try{preview()}catch(e){}}}
+// Konditionen-Profile je Kundengruppe (z. B. Spie VT) – aus Datenbank bzw. Datendatei
+let PROFILES={};
+const profGroup=()=>{const pg=curPG();if(pg)return PROFILES[pg]?pg:'';const p=(S&&S.p||[]).find(x=>x.g&&PROFILES[x.g]);return p?p.g:''};
+function profUI(){const g=profGroup();$('profw').hidden=!g;if(g)$('profbtn').textContent='Konditionen für '+g+' übernehmen'}
+function profApply(list){const P={};(Array.isArray(list)?list:[]).forEach(r=>{if(r&&typeof r.gruppe==='string'&&r.werte&&typeof r.werte==='object')P[r.gruppe]=Object.assign({id:r.id},r)});PROFILES=P;try{profUI()}catch(e){}}
 function kdefApply(o){if(!o||typeof o!=='object')return;Object.keys(KDEF).forEach(k=>{if(o[k]!==undefined&&o[k]!==null)KDEF[k]=o[k]});KDEFOK=true;gate();
  document.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(S.k[k]===undefined&&document.activeElement!==i)i.value=K(k)});
  try{calc();if(!$('vmu').hidden)mzRender()}catch(e){}}
@@ -491,14 +497,14 @@ S.n=(S.n||[]).map(x=>typeof x==='number'?'n'+String(x+1).padStart(2,'0'):String(
 const K=k=>{const v=S.k[k];return v===undefined?String(KDEF[k]).replace('.',','):v};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
-$('pgsel').addEventListener('change',e=>{S.pg=e.target.value;save();fillCat();renderNormChk();preview()});
+$('pgsel').addEventListener('change',e=>{S.pg=e.target.value;save();fillCat();renderNormChk();profUI();preview()});
 const SEGDEF={muh:'8',sigImg:'1',anlass:'anfrage',pe:'gleich',umk:'0',vm:'0'};
 const anlass=()=>{const a=S&&S.k&&S.k.anlass;return a==='rvv'||a==='rvn'?a:'anfrage'};
 function anlUI(){$('umkw').hidden=(S.k.umk||'0')!=='1';const rv=anlass()!=='anfrage',pe=(S.k.pe||'gleich');$('pew').hidden=anlass()!=='rvv';$('bezugw').hidden=rv;$('bvlab').textContent=rv?'Geltungsbereich (optional, z. B. Netzgebiet oder Standorte)':'Bauvorhaben';$('zeitlab').textContent=rv?'Vertragslaufzeit':'Ausführungszeitraum';$('bv').placeholder=rv?'z. B. Netzgebiet Ost':'z. B. Neubau Gasleitung, Musterstraße 1, 39104 Magdeburg'}
 function renderSegs(){try{anlUI()}catch(e){}document.querySelectorAll('[data-seg]').forEach(b=>{const k=b.dataset.seg,v=k==='sig'?sigKey():k==='stelle'?stKey():S.k[k]===undefined?SEGDEF[k]:S.k[k];b.setAttribute('aria-pressed',String(v===b.dataset.v))})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;S.k[b.dataset.seg]=b.dataset.v;renderSegs();save();preview()});
 function load(){
- setTimeout(gebCheck,0);fillCat();renderSigSeg();renderStSeg();
+ setTimeout(()=>{gebCheck();profUI()},0);fillCat();renderSigSeg();renderStSeg();
  HEAD.forEach(id=>$(id).value=S.h[id]??(id==='anrede'?'Herr':''));
  document.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;i.value=typeof KDEF[k]==='number'&&S.k[k]===undefined?String(KDEF[k]).replace('.',','):(S.k[k]??KDEF[k])});
  renderNormChk();
@@ -523,7 +529,7 @@ document.addEventListener('input',e=>{
  if(HEAD.includes(t.id))S.h[t.id]=t.value;
  else if(t.dataset.k){S.k[t.dataset.k]=t.value;gebCheck()}
  else if(t.dataset.f){const i=+t.closest('tr').dataset.i;S.p[i][t.dataset.f]=t.value;if(t.dataset.f==='a')t.closest('tr').querySelector('[data-f=t]').setAttribute('list',listFor(t.value));
-  if(t.dataset.f==='t'){const c=CAT.find(c=>c[0]===t.value);if(c){S.p[i]={...S.p[i],t:c[1],u:c[2],e:c[3]?String(c[3].toFixed(2)).replace('.',','):'',a:c[4]||'',g:catGrp(c),dop:0};const dc=t.closest('tr').querySelector('[data-dop]');if(dc){dc.checked=false;dc.closest('label').hidden=!dopFor(S.p[i])}const tr=t.closest('tr');tr.querySelector('[data-f=t]').value=c[1];tr.querySelector('[data-f=a]').value=c[4]||'';t.setAttribute('list',listFor(c[4]));tr.querySelector('[data-f=u]').value=c[2];tr.querySelector('[data-f=e]').value=S.p[i].e;tr.querySelector('[data-f=q]').focus();renderNormChk()}}}
+  if(t.dataset.f==='t'){const c=CAT.find(c=>c[0]===t.value);if(c){S.p[i]={...S.p[i],t:c[1],u:c[2],e:c[3]?String(c[3].toFixed(2)).replace('.',','):'',a:c[4]||'',g:catGrp(c),dop:0};const dc=t.closest('tr').querySelector('[data-dop]');if(dc){dc.checked=false;dc.closest('label').hidden=!dopFor(S.p[i])}const tr=t.closest('tr');tr.querySelector('[data-f=t]').value=c[1];tr.querySelector('[data-f=a]').value=c[4]||'';t.setAttribute('list',listFor(c[4]));tr.querySelector('[data-f=u]').value=c[2];tr.querySelector('[data-f=e]').value=S.p[i].e;tr.querySelector('[data-f=q]').focus();renderNormChk();profUI()}}}
  calc();save();
 });
 const DOPSUF=', einschl. Dopplungsprüfung';
@@ -820,6 +826,9 @@ const DEFROWS=DEFCAT.map((c,i)=>({id:'d'+i,kurz:c[0],text:c[1],einheit:c[2],prei
 let PCOL=null,PLIVE=false,PCONN=false,PCAN=false,PROWS=[],pDirty=false;
 let ECOL=null,KDEFARM=0;
 function ksaveUI(){$('kdefw').hidden=!(ECOL&&PCAN&&!XLOCAL&&KDEFOK)}
+$('profbtn').addEventListener('click',()=>{const g=profGroup(),pr=PROFILES[g];if(!pr)return;const n=[];
+ Object.entries(pr.werte).forEach(([k,v])=>{if(k in SEGDEF){S.k[k]=String(v);return}if(!(k in KDEF))return;const s=typeof v==='number'?(Number.isInteger(v)?String(v):v.toFixed(2).replace('.',',')):String(v);S.k[k]=s;const i=document.querySelector('[data-k="'+k+'"]');if(i)i.value=s;n.push(k)});
+ renderSegs();gebCheck();save();calc();preview();const m=$('profmsg');m.className='msg';m.textContent='Konditionen für '+g+' übernommen ('+n.length+' Werte'+(pr.werte.umk==='1'?', Umkreisregelung an':'')+(pr.werte.vm==='1'?', Hinweis Verbrauchsmaterial an':'')+').'});
 $('kdefsave').addEventListener('click',async()=>{const m=$('kdefmsg'),b=$('kdefsave');m.className='msg';
  if(Date.now()-KDEFARM>6000){KDEFARM=Date.now();b.textContent='Wirklich als Vorgabe für alle neuen Angebote speichern? Nochmal klicken';return}
  KDEFARM=0;b.textContent='Aktuelle Werte als Standard-Vorgabe speichern';
@@ -891,6 +900,7 @@ $('pnew').addEventListener('submit',async e=>{
  PCAN=cw!==false;
  PCOL=db.collection('positionen');
  try{db.collection('vorlage').onSnapshot(s=>{const ps=s.docs.map(d=>d.data()).filter(x=>x&&typeof x.s==='string').sort((a,b)=>a.i-b.i);if(ps.length&&ps.length===Number(ps[0].n)){try{tplApply(JSON.parse(ps.map(x=>x.s).join('')))}catch(e){}}},()=>{})}catch(e){}
+ try{db.collection('profile').onSnapshot(s=>profApply(s.docs.map(d=>Object.assign({},d.data(),{id:d.id}))),()=>{})}catch(e){}
  try{db.collection('stellen').onSnapshot(s=>stApply(s.docs.map(d=>Object.assign({},d.data(),{id:d.id}))),()=>{})}catch(e){}
  try{db.collection('unterzeichner').onSnapshot(s=>persApply(s.docs.map(d=>Object.assign({},d.data(),{id:d.id}))),()=>{})}catch(e){}
  try{ECOL=db.collection('einstellungen');ECOL.onSnapshot(s=>{const d=s.docs.find(x=>x.id==='konditionen');if(d)kdefApply(d.data());ksaveUI()},()=>{})}catch(e){}
@@ -1084,8 +1094,8 @@ function xLoad(d){
  if(!d||d.format==='angebot-aenderungen')throw new Error('das ist eine Änderungsdatei – sie wird online übernommen, nicht hier geladen');
  if(!Array.isArray(d.kunden))throw new Error('keine Kundenliste in der Datei');
  const mk=(arr,kind,need)=>(Array.isArray(arr)?arr:[]).filter(r=>r&&typeof r[need]==='string').map((r,i)=>Object.assign(xfld(r,FLD[kind]),{id:typeof r.id==='string'&&r.id?r.id:'alt-'+i}));
- XDATA={version:Number(d.version)||0,konditionen:d.konditionen&&typeof d.konditionen==='object'?d.konditionen:null,unterzeichner:Array.isArray(d.unterzeichner)?d.unterzeichner:null,vorlage:d.vorlage&&typeof d.vorlage==='object'?d.vorlage:null,stellen:Array.isArray(d.stellen)?d.stellen:null,stand:d.stand||'',kunden:mk(d.kunden,'kunden','firma'),positionen:mk(d.positionen,'positionen','kurz'),normen:d.normen&&d.normen.length?mk(d.normen,'normen','titel'):DEFNROWS.map(r=>Object.assign({},r))};
- XSTALE=!(Number(d.version)>=7)||!XDATA.positionen.some(r=>r.abschnitt)||!d.konditionen||!XDATA.unterzeichner||!XDATA.vorlage||!XDATA.stellen;if(XDATA.stellen)stApply(XDATA.stellen);if(XDATA.vorlage)tplApply(XDATA.vorlage);if(d.konditionen)kdefApply(d.konditionen);if(XDATA.unterzeichner)persApply(XDATA.unterzeichner);XLOCAL=true;KCOL=localCol('kunden');PCOL=localCol('positionen');NCOL=localCol('normen');PCAN=true;
+ XDATA={version:Number(d.version)||0,konditionen:d.konditionen&&typeof d.konditionen==='object'?d.konditionen:null,unterzeichner:Array.isArray(d.unterzeichner)?d.unterzeichner:null,vorlage:d.vorlage&&typeof d.vorlage==='object'?d.vorlage:null,stellen:Array.isArray(d.stellen)?d.stellen:null,profile:Array.isArray(d.profile)?d.profile:[],stand:d.stand||'',kunden:mk(d.kunden,'kunden','firma'),positionen:mk(d.positionen,'positionen','kurz'),normen:d.normen&&d.normen.length?mk(d.normen,'normen','titel'):DEFNROWS.map(r=>Object.assign({},r))};
+ XSTALE=!(Number(d.version)>=7)||!XDATA.positionen.some(r=>r.abschnitt)||!d.konditionen||!XDATA.unterzeichner||!XDATA.vorlage||!XDATA.stellen;if(XDATA.stellen)stApply(XDATA.stellen);profApply(XDATA.profile);if(XDATA.vorlage)tplApply(XDATA.vorlage);if(d.konditionen)kdefApply(d.konditionen);if(XDATA.unterzeichner)persApply(XDATA.unterzeichner);XLOCAL=true;KCOL=localCol('kunden');PCOL=localCol('positionen');NCOL=localCol('normen');PCAN=true;
  const st=XDATA.stand?new Date(XDATA.stand):null;
  $('xstand').textContent=st&&!isNaN(st)?'Stand der geladenen Datei: '+st.toLocaleDateString('de-DE')+' '+st.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'';
  xRefresh();
@@ -1101,7 +1111,7 @@ $('xexp').addEventListener('click',async()=>{
  const m=$('xmsg');m.className='msg';
  if(!KLIVE||XLOCAL){m.className='msg err';m.textContent='Die Kunden sind noch nicht geladen.';return}
  if(!KDEFOK||!PERSOK||!STOK||!TPL){m.className='msg err';m.textContent='Konditionen, Unterzeichner, Stellen bzw. Vorlage sind noch nicht geladen.';return}
- const d={format:'angebot-export',version:7,vorlage:TPL,stellen:stIds().map(id=>Object.assign({},STELLEN[id])),konditionen:Object.assign({},KDEF),unterzeichner:persIds().map(id=>Object.assign({},PERS[id])),stand:new Date().toISOString(),kunden:KROWS.map(k=>Object.assign({id:k.id},xfld(k,KFLD))),positionen:(PLIVE?PROWS:DEFROWS).map(r=>Object.assign(PLIVE?{id:r.id}:{},xfld(r,PFLD))),normen:NROWS.map(r=>Object.assign({id:r.id},xfld(r,NFLD)))};
+ const d={format:'angebot-export',version:7,profile:Object.values(PROFILES).map(p=>({id:p.id,gruppe:p.gruppe,werte:p.werte})),vorlage:TPL,stellen:stIds().map(id=>Object.assign({},STELLEN[id])),konditionen:Object.assign({},KDEF),unterzeichner:persIds().map(id=>Object.assign({},PERS[id])),stand:new Date().toISOString(),kunden:KROWS.map(k=>Object.assign({id:k.id},xfld(k,KFLD))),positionen:(PLIVE?PROWS:DEFROWS).map(r=>Object.assign(PLIVE?{id:r.id}:{},xfld(r,PFLD))),normen:NROWS.map(r=>Object.assign({id:r.id},xfld(r,NFLD)))};
  const name='Angebote-Daten_'+today()+'.json';
  try{await saveFile(name,new Blob([JSON.stringify(d)],{type:'application/json'}));m.textContent='Exportiert: '+name+' ('+d.kunden.length+' Kunden, '+d.positionen.length+' Positionen, '+d.normen.length+' Prüfgrundlagen)'}catch(e){xErr(m,e)}
 });
