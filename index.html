@@ -177,11 +177,14 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <p class="hint">Vorgaben sind eingetragen – nur ändern, was beim Kunden abweicht. Leere Felder entfallen im Angebot.</p>
 <div class="grid" id="kmain"></div>
 <div class="segs" id="ksegs">
+<div><span class="seglab">Umkreisregelung (Nahtpreise nur bis X km, darüber Stundensätze)</span><div class="seg"><button type="button" data-seg="umk" data-v="0">aus</button><button type="button" data-seg="umk" data-v="1">an</button></div></div>
+<div><span class="seglab">Hinweis Verbrauchsmaterial und Filme</span><div class="seg"><button type="button" data-seg="vm" data-v="0">aus</button><button type="button" data-seg="vm" data-v="1">an</button></div></div>
 <div><span class="seglab">Einsatzzeit (Mindestumsatz / Tagessatz)</span><div class="seg"><button type="button" data-seg="muh" data-v="8">8 Stunden</button><button type="button" data-seg="muh" data-v="10">10 Stunden</button></div></div>
 <div><span class="seglab">Technische und organisatorische Ausführung</span><div class="seg" id="stseg"></div></div>
 <div><span class="seglab">Kaufmännische Ausführung / Unterzeichner</span><div class="seg" id="sigseg"></div></div>
 <div><span class="seglab">Unterschrift einfügen</span><div class="seg"><button type="button" data-seg="sigImg" data-v="1">mit Unterschrift</button><button type="button" data-seg="sigImg" data-v="0">ohne</button></div></div>
 </div>
+<div class="grid" id="umkw" hidden style="margin-top:12px"><div><label for="k_umkKm">Umkreis (km)</label><input id="k_umkKm" data-k="umkKm" inputmode="decimal"></div><div><label for="k_umkOrt">um (Ort)</label><input id="k_umkOrt" data-k="umkOrt"></div><div><label for="k_umkP1">Stundensatz 1 Prüfer außerhalb (€/h)</label><input id="k_umkP1" data-k="umkP1" inputmode="decimal" placeholder="individuell eintragen"></div><div><label for="k_umkPT">Stundensatz Prüfteam außerhalb (€/h)</label><input id="k_umkPT" data-k="umkPT" inputmode="decimal" placeholder="individuell eintragen"></div></div>
 <details><summary>Weitere Konditionen (Zuschläge, Auslöse, Absagen …)</summary><div class="grid" id="kmore" style="margin-top:12px"></div></details>
 <div class="row" id="kdefw" hidden style="margin-top:14px"><button type="button" id="kdefsave">Aktuelle Werte als Standard-Vorgabe speichern</button><span class="msg" id="kdefmsg" role="status"></span></div>
 <p class="grp" style="margin-top:18px">Diese Zusatzpositionen kommen ins Angebot</p>
@@ -440,6 +443,7 @@ DEFNROWS.push({id:'n12',gruppe:'DIN EN',titel:'Ultraschallprüfung (UT):',text:'
  {id:'n14',gruppe:'ONTRAS',titel:'Farbeindringprüfung (PT):',text:'VN 121-002 (04/2026) und DIN EN ISO 3452-1: 2022-02, Farbeindringmittel rot/weiß. Bewertung nach VN 121-002 (04/2026) und DIN EN ISO 23277: 2015-06 / Zulässigkeitsgrenze 1.',sort:95},
  {id:'n13',gruppe:'DIN EN',titel:'Farbeindringprüfung (PT):',text:'DIN EN ISO 3452-1: 2022-02, Verfahren rot/weiß. Bewertung nach DIN EN ISO 23277: 2015-06 / Zulässigkeitsgrenze nach Vorgabe des Auftraggebers.',sort:4});
 DEFNROWS.push({id:'n18',gruppe:'DIN EN',titel:'Ultraschallprüfung Phased Array (UT-PA):',text:'DIN EN ISO 13588: 2019-07, Prüfklasse nach Vorgabe des Auftraggebers. Bewertung nach DIN EN ISO 19285: 2017-12 / Zulässigkeitsgrenze nach Vorgabe des Auftraggebers.',sort:2.1},{id:'n19',gruppe:'DIN EN',titel:'Ultraschallprüfung TOFD (UT-TOFD):',text:'DIN EN ISO 10863: 2020-09, Prüfklasse nach Vorgabe des Auftraggebers. Bewertung nach DIN EN ISO 15626: 2018-11 / Zulässigkeitsgrenze nach Vorgabe des Auftraggebers.',sort:2.2});
+DEFNROWS.push({id:'n20',gruppe:'DIN EN',titel:'Durchstrahlungsprüfung (RT):',text:'DIN EN ISO 17636-1: 2022-10, Prüfklasse A bzw. B nach Vorgabe des Auftraggebers, Filmsystemklasse mindestens C5 (Prüfklasse A) bzw. C4 (Prüfklasse B), Strahlenquelle Iridium 192 bzw. Selen 75. Bewertung nach DIN EN ISO 10675-1: 2022-03 / Zulässigkeitsgrenze 3 (Prüfklasse A) bzw. 1 (Prüfklasse B).',sort:1.35},{id:'n21',gruppe:'DIN EN',titel:'Prüfungen nach ASME:',text:'ASME Boiler and Pressure Vessel Code (BPVC), Section V (zerstörungsfreie Prüfung), in der jeweils gültigen Ausgabe. Bewertung nach dem vom Auftraggeber vorgegebenen ASME-Regelwerk (z. B. ASME B31.3 oder BPVC Section VIII).',sort:1.7});
 // n01 (RT, Zulässigkeitsgrenze nach Vorgabe des Auftraggebers) entfernt – ersetzt durch n15–n17
 {const k=DEFNROWS.findIndex(r=>r.id==='n01');if(k>=0)DEFNROWS.splice(k,1)}}
 let NROWS=DEFNROWS,NLIVE=false,NCOL=null,NCONN=false,nDirty=false;
@@ -455,9 +459,9 @@ function renderNormChk(){if(S){const ok=new Set(NROWS.filter(r=>!nOff(r)).map(r=
 
 /* ---------- Konditionen */
 // Vorgabewerte der Konditionen (Preise) kommen aus der Datenbank (einstellungen/konditionen) bzw. der Datendatei
-const KDEF={absender:'',bueroName:'',bueroOrt:'',bueroTel:'',bueroMail:'',mu:'',stdTrupp:'',stdPruef:'',wz1:'',wz2:'',bel:'',zHoehe:'',zz:'14 Tage netto',pausch:'',pauschGeb:'',kmPF:'',kmLF:'',bse:'',fahrtMn:'',zNacht:'',z9:'',zSa:'',zSo:'',zFt:'',rzVon:'06:00',rzBis:'18:00',z24:'',z12:'',ausl1:'',ausl2:'',stProz:'',stMin:'',mwst:19,mzh:''};
+const KDEF={zPkB:'',umkKm:80,umkOrt:'Magdeburg',umkP1:'',umkPT:'',absender:'',bueroName:'',bueroOrt:'',bueroTel:'',bueroMail:'',mu:'',stdTrupp:'',stdPruef:'',wz1:'',wz2:'',bel:'',zHoehe:'',zz:'14 Tage netto',pausch:'',pauschGeb:'',kmPF:'',kmLF:'',bse:'',fahrtMn:'',zNacht:'',z9:'',zSa:'',zSo:'',zFt:'',rzVon:'06:00',rzBis:'18:00',z24:'',z12:'',ausl1:'',ausl2:'',stProz:'',stMin:'',mwst:19,mzh:''};
 function gebCheck(){const i=$('k_pauschGeb');if(!i)return true;const need=has(K('pausch'))&&!String(K('pauschGeb')||'').trim();i.classList.toggle('bad',need);i.required=has(K('pausch'));return !need}
-const KTXT=['zz','pauschGeb','rzVon','rzBis','absender','bueroName','bueroOrt','bueroTel','bueroMail'];let KDEFOK=false;
+const KTXT=['umkOrt','zz','pauschGeb','rzVon','rzBis','absender','bueroName','bueroOrt','bueroTel','bueroMail'];let KDEFOK=false;
 function gate(){const ok=KDEFOK&&PERSOK&&STOK&&CAT.length>0&&!!TPL,was=!document.body.classList.contains('nodata');document.body.classList.toggle('nodata',!ok);if(!ok)$('paper').innerHTML='';else if(!was){try{preview()}catch(e){}}}
 function kdefApply(o){if(!o||typeof o!=='object')return;Object.keys(KDEF).forEach(k=>{if(o[k]!==undefined&&o[k]!==null)KDEF[k]=o[k]});KDEFOK=true;gate();
  document.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(S.k[k]===undefined&&document.activeElement!==i)i.value=K(k)});
@@ -465,7 +469,7 @@ function kdefApply(o){if(!o||typeof o!=='object')return;Object.keys(KDEF).forEac
 const KF=[
 ['mu','Mindestumsatz je Prüfeinsatz (€)',1],['stdTrupp','Stundensatz Prüfteam (€/h)',1],['stdPruef','Stundensatz je Prüfer (€/h)',1],
 ['wz1','Wartezeit 1 Prüfer (€/h)',1],['wz2','Wartezeit Prüfteam (€/h)',1],['bel','Belehrung je Prüfer (€/h)',1],
-['pausch','An-/Abfahrt Pauschale (€, optional)',1],['pauschGeb','Gebiet der An-/Abfahrtspauschale (Pflicht bei Pauschale)',1],['bse','Baustellenentwicklung je 15 Nähte (€)',1],['zHoehe','Höhen-/Rohrgrabenzuschlag (%)',1],['zz','Zahlungsziel',1],
+['pausch','An-/Abfahrt Pauschale (€, optional)',1],['pauschGeb','Gebiet der An-/Abfahrtspauschale (Pflicht bei Pauschale)',1],['bse','Baustellenentwicklung je 15 Nähte (€)',1],['zHoehe','Höhen-/Rohrgrabenzuschlag (%)',1],['zPkB','Zuschlag Prüfklasse B / ASME (%, optional)',1],['zz','Zahlungsziel',1],
 ['kmPF','km-Satz Prüffahrzeug (€/km)',0],['kmLF','km-Satz Laborfahrzeug (€/km)',0],['fahrtMn','Fahrten zwischen Maßnahmen (€/h, optional)',0],
 ['rzVon','Regelarbeitszeit ab',0],['rzBis','Regelarbeitszeit bis / Nachtschicht ab',0],['zNacht','Zuschlag Nacht (%)',0],['z9','Zuschlag ab 9. Stunde (%)',0],['zSa','Zuschlag Samstag (%)',0],['zSo','Zuschlag Sonntag (%)',0],['zFt','Zuschlag Feiertag (%)',0],
 ['z24','Zuschlag Anmeldung < 24 h (%)',0],['z12','Zuschlag Anmeldung < 12 h (%)',0],['ausl1','Auslöse 10–24 h (€/Tag/Prüfer)',0],['ausl2','Auslöse ab 24 h (€/Tag/Prüfer)',0],['stProz','Absage 12–24 h (%)',0],['stMin','Absage 12–24 h mindestens (€)',0],['mwst','Mehrwertsteuer (%)',0]];
@@ -488,9 +492,9 @@ const K=k=>{const v=S.k[k];return v===undefined?String(KDEF[k]).replace('.',',')
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 $('pgsel').addEventListener('change',e=>{S.pg=e.target.value;save();fillCat();renderNormChk();preview()});
-const SEGDEF={muh:'8',sigImg:'1',anlass:'anfrage',pe:'gleich'};
+const SEGDEF={muh:'8',sigImg:'1',anlass:'anfrage',pe:'gleich',umk:'0',vm:'0'};
 const anlass=()=>{const a=S&&S.k&&S.k.anlass;return a==='rvv'||a==='rvn'?a:'anfrage'};
-function anlUI(){const rv=anlass()!=='anfrage',pe=(S.k.pe||'gleich');$('pew').hidden=anlass()!=='rvv';$('bezugw').hidden=rv;$('bvlab').textContent=rv?'Geltungsbereich (optional, z. B. Netzgebiet oder Standorte)':'Bauvorhaben';$('zeitlab').textContent=rv?'Vertragslaufzeit':'Ausführungszeitraum';$('bv').placeholder=rv?'z. B. Netzgebiet Ost':'z. B. Neubau Gasleitung, Musterstraße 1, 39104 Magdeburg'}
+function anlUI(){$('umkw').hidden=(S.k.umk||'0')!=='1';const rv=anlass()!=='anfrage',pe=(S.k.pe||'gleich');$('pew').hidden=anlass()!=='rvv';$('bezugw').hidden=rv;$('bvlab').textContent=rv?'Geltungsbereich (optional, z. B. Netzgebiet oder Standorte)':'Bauvorhaben';$('zeitlab').textContent=rv?'Vertragslaufzeit':'Ausführungszeitraum';$('bv').placeholder=rv?'z. B. Netzgebiet Ost':'z. B. Neubau Gasleitung, Musterstraße 1, 39104 Magdeburg'}
 function renderSegs(){try{anlUI()}catch(e){}document.querySelectorAll('[data-seg]').forEach(b=>{const k=b.dataset.seg,v=k==='sig'?sigKey():k==='stelle'?stKey():S.k[k]===undefined?SEGDEF[k]:S.k[k];b.setAttribute('aria-pressed',String(v===b.dataset.v))})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;S.k[b.dataset.seg]=b.dataset.v;renderSegs();save();preview()});
 function load(){
@@ -582,11 +586,15 @@ function texts(sum){
  {const an=anlass(),gb=String(h.bv||'').trim();T.EINLEITUNG=an==='rvv'?'wir bedanken uns für die bisherige gute Zusammenarbeit im Rahmen des bestehenden Rahmenvertrags und unterbreiten Ihnen gern unser Angebot zu dessen Verlängerung'+(gb?' für '+gb:'')+(h.zeit?' (Vertragslaufzeit '+h.zeit+')':'')+'. '+((S.k.pe||'gleich')==='hoch'?'Aufgrund gestiegener Personal-, Material- und Energiekosten passen wir unsere Preise zur Vertragsverlängerung an'+'. Die neuen Preise entnehmen Sie bitte den nachfolgenden Leistungspositionen.':'Die Preise des bisherigen Rahmenvertrags bleiben für die Verlängerung unverändert. Die Leistungen und Preise entnehmen Sie bitte den nachfolgenden Positionen.'):an==='rvn'?'gern unterbreiten wir Ihnen unser Angebot für einen Rahmenvertrag über zerstörungsfreie Werkstoffprüfungen'+(gb?' für '+gb:'')+(h.zeit?' (Vertragslaufzeit '+h.zeit+')':'')+'. Wir bieten Ihnen nachfolgende Leistungen an.':'vielen Dank für '+(h.bezug||'Ihre Anfrage')+'. Für das Bauvorhaben '+(h.bv||'')+(h.zeit?' (Ausführungszeitraum '+h.zeit+')':'')+' bieten wir Ihnen nachfolgende Leistungen an.'}T.EINLEITUNG+=''+(h.gueltig?' Die Preise gelten bis '+dstr(h.gueltig)+'.':'')+(h.zusatz?' '+h.zusatz:'');
  T.TITEL=h.titel||'Zerstörungsfreie Werkstoffprüfung';{const st=stCur();T.STNAME=st.name+(st.adresse?'\nAnschrift:\t\t\t'+st.adresse:'');T.STTEL=st.tel;T.STMAIL=st.mail}
  {const pp=sigPerson()||NOP;T.SIGNAME=pp.name;T.SIGPOS=pp.pos;T.SIGTELLINE=[pp.tel?'Telefon: \t\t\t'+pp.tel:'',pp.mail?'E-Mail: \t\t\t\t'+pp.mail:''].filter(Boolean).join('\n')}
- T.SUMMENZEILE=sum>0?'Abgerechnet wird nach tatsächlich erbrachter Leistung, Bedarfspositionen zum Einheitspreis.':'';
+ {const L=[];if(sum>0)L.push('Abgerechnet wird nach tatsächlich erbrachter Leistung, Bedarfspositionen zum Einheitspreis.');
+ if((S.k.umk||'0')==='1'){const km=String(K('umkKm')||'80'),ort=String(K('umkOrt')||'').trim(),z=[];if(has(K('umkP1')))z.push('Einsatzzeit 1 Prüfer (MT/PT/UT/VT) inkl. aller Gerätschaften und Technik: '+ek('umkP1')+' / Std.');if(has(K('umkPT')))z.push('Einsatzzeit Prüfteam (RT/VK) inkl. aller Gerätschaften und Technik: '+ek('umkPT')+' / Std.');
+  L.push('Die Nahtpreise gelten für Einsätze im Umkreis von bis zu '+km+' km'+(ort?' um '+ort:'')+'. Für alle Aufträge, die weiter als '+km+' km entfernt sind, wird nach Stundensätzen abgerechnet (Fahrzeit ist Einsatzzeit)'+(z.length?':\n'+z.join('\n'):'.'))}
+ if((S.k.vm||'0')==='1')L.push('In den Nahtpreisen sind Verbrauchsmaterialien wie Filme und Prüfmittel enthalten und werden nicht gesondert abgerechnet. Bei Abrechnung nach Stundensätzen werden Verbrauchsmaterialien und Filme zusätzlich berechnet.');
+ T.SUMMENZEILE=L.join('\n\n')}
  T.REGELZEIT='Die Preise basieren auf einer Leistungserbringung innerhalb der Regelarbeitszeit. Diese liegt von Montag bis Freitag zwischen '+K('rzVon')+' und '+K('rzBis')+' Uhr bei einem '+(S.k.muh||'8')+'-Stunden-Tag. Bei einer Leistungserbringung außerhalb der Regelarbeitszeit berechnen wir folgende Zuschläge:';
  T.ZL1='Nachtarbeit ('+K('rzBis')+' bis '+K('rzVon')+' Uhr)\t'+pct('zNacht');T.ZL2='ab der '+(Number(S.k.muh||8)+1)+'. Stunde Einsatzzeit (Fahrzeit ist Einsatzzeit)\t'+pct('z9');T.ZL3='Samstag\t\t'+pct('zSa');T.ZL4='Sonntag\t\t'+pct('zSo');T.ZL5='gesetzliche Feiertage\t\t'+pct('zFt');
  T.STUNDENSATZ='Grundlage für die Berechnung dieser Zuschläge ist die gesamte Einsatzzeit mit einem Stundensatz von '+(has(K('stdTrupp'))?ek('stdTrupp')+' je Prüfteam bzw. ':'')+ek('stdPruef')+' je Prüfer. Fahrzeit ist Einsatzzeit: Die Einsatzzeit beginnt mit dem Arbeitsbeginn unserer Mitarbeiter an unserem Standort und endet nach Abschluss aller Arbeiten einschließlich An- und Abfahrt, Prüfung, Auswertung und Dokumentation.'+(has(K('pausch'))?' Die An- und Abfahrtspauschale deckt ausschließlich die Fahrzeugkosten ab, nicht die Fahrzeit.':'');
- T.ERSCHWERNIS=has(K('zHoehe'))?'Bei Prüfungen in über 2,0 m Höhe und in Rohrgräben mit erschwerter Zugänglichkeit (z. B. durch vermehrten Rohrgrabenverbau oder zusätzliche Verstrebungen) berechnen wir einen Zuschlag von '+pct('zHoehe')+' auf die Nahtpreise. Dieser Zuschlag wird ebenfalls berechnet, wenn sich aufgrund strahlenschutzrechtlicher Vorgaben durch die örtlichen Gegebenheiten ein erhöhter Zeit- und Arbeitsaufwand ergibt.':'';
+ T.ERSCHWERNIS=(has(K('zHoehe'))?'Bei Prüfungen in über 2,0 m Höhe und in Rohrgräben mit erschwerter Zugänglichkeit (z. B. durch vermehrten Rohrgrabenverbau oder zusätzliche Verstrebungen) berechnen wir einen Zuschlag von '+pct('zHoehe')+' auf die Nahtpreise. Dieser Zuschlag wird ebenfalls berechnet, wenn sich aufgrund strahlenschutzrechtlicher Vorgaben durch die örtlichen Gegebenheiten ein erhöhter Zeit- und Arbeitsaufwand ergibt.':'')+(has(K('zPkB'))&&num(K('zPkB'))>0?(has(K('zHoehe'))?' ':'')+'Für Arbeiten nach Prüfklasse B und nach ASME berechnen wir einen Zuschlag von '+pct('zPkB')+' auf die Nahtpreise.':'');
  T.KURZFRISTIG='Bei der Anmeldung eines Prüfeinsatzes unter 24 Stunden vor Prüfbeginn berechnen wir einen Zuschlag von '+pct('z24')+', unter 12 Stunden von '+pct('z12')+' auf alle anfallenden Leistungen.';
  {const hh=S.k.muh||'8';const fk=has(K('pausch'))?'An- und Abfahrtspauschale':'Kilometergeld';
  const TS=S.p.some(x=>(x.a||'')==='Tagessätze'&&/Tagessatz/i.test(x.t||'')),MH=S.p.some(x=>(x.a||'')==='Tagessätze'&&/weitere angefangene Stunde/i.test(x.t||''));
@@ -749,6 +757,11 @@ async function build(){
  fillTable(doc,['N_LABEL','N_TEXT'],nb,true);
  fillPosSections(doc);
  fillTable(doc,['Z_POS','Z_TEXT','Z_EINH','Z_PREIS'],zusatz().map(z=>[z[0],z[1],z[2],String(z[3]).replace(/\s*€\s*$/,'')]),false);
+ // Mehrteilige Texte (durch Leerzeile getrennt) als eigene Absätze; Absätze mit Zeilenumbruch linksbündig statt Blocksatz
+ ['SUMMENZEILE'].forEach(key=>{const v=String(T[key]||'');if(!v.includes('\n'))return;const t=[...doc.getElementsByTagNameNS(W,'t')].find(x=>x.textContent.includes('{{'+key+'}}'));if(!t)return;const p0=up(t,'p');
+  const left=pp=>{let pr=[...pp.childNodes].find(n=>n.localName==='pPr');if(!pr){pr=doc.createElementNS(W,'w:pPr');pp.insertBefore(pr,pp.firstChild)}let jc=pr.getElementsByTagNameNS(W,'jc')[0];if(!jc){jc=doc.createElementNS(W,'w:jc');const rp=[...pr.childNodes].find(n=>n.localName==='rPr');pr.insertBefore(jc,rp||null)}jc.setAttributeNS(W,'w:val','left')};
+  const parts=v.split('\n\n');let last=p0;parts.slice(1).forEach(pt=>{const c=p0.cloneNode(true);for(const x of c.getElementsByTagName('*')){x.removeAttribute('w14:paraId');x.removeAttribute('w14:textId')}setPH(c,key,pt);if(pt.includes('\n'))left(c);const sp=doc.createElementNS(W,'w:p');last.parentNode.insertBefore(sp,last.nextSibling);sp.parentNode.insertBefore(c,sp.nextSibling);last=c});
+  if(parts[0].includes('\n'))left(p0);T[key]=parts[0]});
  Object.keys(T).forEach(k=>setPH(doc,k,T[k]));
  let xml=new XMLSerializer().serializeToString(doc);{const pp=sigPerson();SIGON=S.k.sigImg!=='0'&&!!pp&&!!sigImgB64(pp);xml=xml.replace(/<w:r>(?:(?!<\/w:r>).)*?\{\{SIGIMG\}\}(?:(?!<\/w:r>).)*?<\/w:r>/,SIGON?sigDrawing(pp):'')}if(!xml.startsWith('<?xml'))xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'+xml;
  const left=(xml.match(/\{\{[A-Z_0-9]+\}\}/g)||[]);
