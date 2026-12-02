@@ -507,7 +507,7 @@ S.n=(S.n||[]).map(x=>typeof x==='number'?'n'+String(x+1).padStart(2,'0'):String(
 const K=k=>{const v=S.k[k];return v===undefined?String(KDEF[k]).replace('.',','):v};
 const save=()=>{try{localStorage.setItem(KEYS[MODE],JSON.stringify(S))}catch(e){}};
 
-$('pgsel').addEventListener('change',e=>{S.pg=e.target.value;save();fillCat();renderNormChk();profUI();addAllUI();$('addallmsg').textContent='';preview()});
+$('pgsel').addEventListener('change',e=>{ADDUNDO=null;S.pg=e.target.value;save();fillCat();renderNormChk();profUI();addAllUI();$('addallmsg').textContent='';preview()});
 const SEGDEF={muh:'8',sigImg:'1',anlass:'anfrage',pe:'gleich',umk:'0',vm:'0',mus:'ein'};
 const anlass=()=>{const a=S&&S.k&&S.k.anlass;return a==='rvv'||a==='rvn'?a:'anfrage'};
 function anlUI(){$('umkw').hidden=(S.k.umk||'0')!=='1';{const st=(S.k.mus||'ein')==='staf';$('stafw').hidden=!st;const mi=$('k_mu');if(mi)mi.closest('div').hidden=st}const rv=anlass()!=='anfrage',pe=(S.k.pe||'gleich');$('pew').hidden=anlass()!=='rvv';$('bezugw').hidden=rv;$('bvlab').textContent=rv?'Geltungsbereich (optional, z. B. Netzgebiet oder Standorte)':'Bauvorhaben';$('zeitlab').textContent=rv?'Vertragslaufzeit':'Ausführungszeitraum';$('bv').placeholder=rv?'z. B. Netzgebiet Ost':'z. B. Neubau Gasleitung, Musterstraße 1, 39104 Magdeburg'}
@@ -556,17 +556,23 @@ function toggleDop(i,on,box){const p=S.p[i],tr=box.closest('tr'),msg=tr.querySel
 document.addEventListener('change',e=>{const c=e.target;if(c.dataset&&c.dataset.dop!==undefined&&c.closest('#pos')){toggleDop(+c.closest('tr').dataset.i,c.checked,c);return}if(c.dataset.nb!==undefined){const i=c.dataset.nb,r=NROWS.find(x=>x.id===i);S.n=S.n.filter(x=>x!==i);if(c.checked){const k=r&&nKind(r);if(k)S.n=S.n.filter(x=>{const o=NROWS.find(y=>y.id===x);return !(o&&nKind(o)&&nKind(o)!==k)});S.n.push(i)}
  if(r&&isRT(r)){const partner=NROWS.filter(x=>x.gruppe===r.gruppe&&nKind(x));if(c.checked)partner.forEach(x=>{if(!S.n.includes(x.id))S.n.push(x.id)});else if(!NROWS.some(x=>x.gruppe===r.gruppe&&isRT(x)&&S.n.includes(x.id)))S.n=S.n.filter(x=>!partner.some(y=>y.id===x))}
  save();renderNormChk();preview()}});
-$('pos').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;S.p.splice(+b.dataset.del,1);renderPos();calc();save()});
-function addAllUI(){const b=$('addall');if(!b)return;const pg=curPG(),n=pg?CAT.filter(c=>catGrp(c)===pg).length:0;b.hidden=!n;if(n)b.textContent='Alle Positionen „'+pg+'“ einfügen ('+n+')'}
-$('addall').addEventListener('click',()=>{const pg=curPG();if(!pg)return;const ord=a=>{const i=ABDEF.indexOf(a||'');return i<0?999:i};
+$('pos').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;addUndoClear();S.p.splice(+b.dataset.del,1);renderPos();calc();save()});
+// Rückgängig: direkt nach „Alle Positionen einfügen“ stellt ein zweiter Klick den vorherigen Stand wieder her
+let ADDUNDO=null;
+function addUndoClear(){if(!ADDUNDO)return;ADDUNDO=null;addAllUI();$('addallmsg').textContent=''}
+function addAllUI(){const b=$('addall');if(!b)return;const pg=curPG(),n=pg?CAT.filter(c=>catGrp(c)===pg).length:0;b.hidden=!n&&!ADDUNDO;if(ADDUNDO){b.textContent='↶ Einfügen rückgängig machen';return}if(n)b.textContent='Alle Positionen „'+pg+'“ einfügen ('+n+')'}
+$('pos').addEventListener('input',addUndoClear);$('pos').addEventListener('change',addUndoClear);
+$('addall').addEventListener('click',()=>{const m0=$('addallmsg');m0.className='msg';
+ if(ADDUNDO){S.p=JSON.parse(ADDUNDO);ADDUNDO=null;renderPos();calc();save();renderNormChk();addAllUI();try{profUI()}catch(e){}preview();m0.textContent='Vorheriger Stand der Positionen wiederhergestellt.';return}
+ const pg=curPG();if(!pg)return;const snap=JSON.stringify(S.p);const ord=a=>{const i=ABDEF.indexOf(a||'');return i<0?999:i};
  const list=CAT.filter(c=>catGrp(c)===pg).map((c,i)=>({c,i})).sort((x,y)=>ord(x.c[4])-ord(y.c[4])||x.i-y.i).map(x=>x.c);
  S.p=S.p.filter(p=>p.t);let n=0,sk=0;
  list.forEach(c=>{if(S.p.some(p=>p.t===c[1]&&(p.a||'')===(c[4]||'')&&p.g===pg)){sk++;return}S.p.push({t:c[1],u:c[2],q:'',e:c[3]?String(c[3].toFixed(2)).replace('.',','):'',a:c[4]||'',g:pg,dop:0});n++});
- renderPos();calc();save();renderNormChk();try{profUI()}catch(e){}preview();const m=$('addallmsg');m.className='msg';m.textContent=n+' Positionen eingefügt'+(sk?', '+sk+' waren schon im Angebot':'')+'.'});
-$('addpos').addEventListener('click',()=>{S.p.push({t:'',u:'Stück',q:'',e:''});renderPos();calc();save();const ins=document.querySelectorAll('#pos [data-f=t]');ins[ins.length-1].focus()});
+ renderPos();calc();save();renderNormChk();try{profUI()}catch(e){}preview();const m=$('addallmsg');m.className='msg';if(n){ADDUNDO=snap;addAllUI()}m.textContent=n+' Positionen eingefügt'+(sk?', '+sk+' waren schon im Angebot':'')+'.'+(n?' Nochmal auf den Knopf klicken macht das Einfügen rückgängig.':'')});
+$('addpos').addEventListener('click',()=>{addUndoClear();S.p.push({t:'',u:'Stück',q:'',e:''});renderPos();calc();save();const ins=document.querySelectorAll('#pos [data-f=t]');ins[ins.length-1].focus()});
 $('reset').addEventListener('click',()=>$('modal').classList.add('on'));
 $('mno').addEventListener('click',()=>$('modal').classList.remove('on'));
-$('myes').addEventListener('click',()=>{S=blankS();ontFix();setTimeout(ontAuto);renderNormChk();save();load();$('modal').classList.remove('on');$('firma').focus()});
+$('myes').addEventListener('click',()=>{ADDUNDO=null;S=blankS();ontFix();setTimeout(ontAuto);renderNormChk();save();load();$('modal').classList.remove('on');$('firma').focus()});
 
 /* ---------- Texte */
 const pct=k=>(has(K(k))?num(K(k)).toLocaleString('de-DE'):'0')+' %';
@@ -858,7 +864,7 @@ function profUse(g,quiet){const pr=PROFILES[g];if(!pr)return;const n=[];
 $('profbtn').addEventListener('click',()=>profUse(profGroup()));
 // ONTRAS-Angebot: Konditionen aus dem Profil „ONTRAS“ einmal je neuem Entwurf automatisch übernehmen
 function ontAuto(){if(MODE!=='ont'||S.ontProf||!PROFILES.ONTRAS)return;S.ontProf=1;profUse('ONTRAS',1)}
-function setMode(m){if(m===MODE)return;save();MODE=m;try{sessionStorage.setItem('modus',m)}catch(e){}
+function setMode(m){if(m===MODE)return;ADDUNDO=null;save();MODE=m;try{sessionStorage.setItem('modus',m)}catch(e){}
  let n=null;try{n=JSON.parse(localStorage.getItem(KEYS[m]))}catch(e){}S=n&&n.h?n:blankS();ontFix();
  document.body.classList.toggle('ont',m==='ont');$('h1ang').textContent=m==='ont'?'ONTRAS-Angebot erstellen':'Angebot erstellen';
  load();renderSegs();try{addAllUI();profUI()}catch(e){}ontAuto();preview()}
