@@ -168,7 +168,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><label for="pgsel" style="margin:0">Positionen anzeigen für</label><select id="pgsel" style="width:auto;min-width:200px"><option value="">Alle Gruppen</option></select><span class="hint" style="margin:0">Prüfbericht, Tages- und Stundensätze stehen in der Gruppe „Allgemein“.</span></div>
 <p class="hint">Menge leer lassen = Bedarfsposition (steht im Angebot, zählt nicht zur Summe).</p>
 <table class="pos"><thead><tr><th>Pos.</th><th>Leistung</th><th>Einheit</th><th class="num">Menge</th><th class="num">Preis €</th><th class="num">Gesamt</th><th></th></tr></thead><tbody id="pos"></tbody></table>
-<button id="addpos" type="button" style="margin-top:10px">+ Position hinzufügen</button>
+<button id="addpos" type="button" style="margin-top:10px">+ Position hinzufügen</button> <button id="addall" type="button" class="ghost" hidden style="margin-top:10px"></button> <span class="msg" id="addallmsg" role="status"></span>
 <datalist id="cat"></datalist><div id="catlists" hidden></div><datalist id="abl"></datalist>
 </section>
 
@@ -419,7 +419,7 @@ const curPG=()=>{try{return (S&&S.pg)||''}catch(e){return ''}};
 const fillCat=()=>{const pg=curPG(),gs=[...new Set(CAT.map(catGrp).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
  $('pgsel').innerHTML='<option value="">Alle Gruppen</option>'+gs.map(g=>'<option value="'+esc(g)+'"'+(g===pg?' selected':'')+'>'+esc(g)+'</option>').join('');
  const CATF=pg&&gs.includes(pg)?CAT.filter(c=>catGrp(c)===pg):CAT;
- const opt=c=>'<option value="'+esc(c[0])+'">'+esc(c[1])+' – '+(c[3]?eur(c[3]):'Preis im Angebot eintragen')+'</option>';ABMAP=new Map();[...new Set(CATF.map(c=>c[4]||'').filter(Boolean))].forEach((a,i)=>ABMAP.set(a,'catA'+i));$('catlists').innerHTML=[...ABMAP].map(([a,id])=>'<datalist id="'+id+'">'+CATF.filter(c=>(c[4]||'')===a).map(opt).join('')+'</datalist>').join('');document.querySelectorAll('#pos tr').forEach(tr=>{const t=tr.querySelector('[data-f=t]'),ab=tr.querySelector('[data-f=a]');if(t&&ab)t.setAttribute('list',listFor(ab.value))});$('cat').innerHTML=CATF.map(c=>'<option value="'+esc(c[0])+'">'+esc((c[4]?c[4]+': ':'')+c[1])+' – '+(c[3]?eur(c[3]):'Preis im Angebot eintragen')+'</option>').join('');$('abl').innerHTML=[...new Set(ABDEF.concat(CAT.map(c=>c[4]||'').filter(Boolean)))].map(a=>'<option value="'+esc(a)+'">').join('')};
+ const opt=c=>'<option value="'+esc(c[0])+'">'+esc(c[1])+' – '+(c[3]?eur(c[3]):'Preis im Angebot eintragen')+'</option>';ABMAP=new Map();[...new Set(CATF.map(c=>c[4]||'').filter(Boolean))].forEach((a,i)=>ABMAP.set(a,'catA'+i));$('catlists').innerHTML=[...ABMAP].map(([a,id])=>'<datalist id="'+id+'">'+CATF.filter(c=>(c[4]||'')===a).map(opt).join('')+'</datalist>').join('');document.querySelectorAll('#pos tr').forEach(tr=>{const t=tr.querySelector('[data-f=t]'),ab=tr.querySelector('[data-f=a]');if(t&&ab)t.setAttribute('list',listFor(ab.value))});$('cat').innerHTML=CATF.map(c=>'<option value="'+esc(c[0])+'">'+esc((c[4]?c[4]+': ':'')+c[1])+' – '+(c[3]?eur(c[3]):'Preis im Angebot eintragen')+'</option>').join('');$('abl').innerHTML=[...new Set(ABDEF.concat(CAT.map(c=>c[4]||'').filter(Boolean)))].map(a=>'<option value="'+esc(a)+'">').join('');try{addAllUI()}catch(e){}};
 fillCat();
 
 /* ---------- Normbausteine */
@@ -499,7 +499,7 @@ S.n=(S.n||[]).map(x=>typeof x==='number'?'n'+String(x+1).padStart(2,'0'):String(
 const K=k=>{const v=S.k[k];return v===undefined?String(KDEF[k]).replace('.',','):v};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
-$('pgsel').addEventListener('change',e=>{S.pg=e.target.value;save();fillCat();renderNormChk();profUI();preview()});
+$('pgsel').addEventListener('change',e=>{S.pg=e.target.value;save();fillCat();renderNormChk();profUI();addAllUI();$('addallmsg').textContent='';preview()});
 const SEGDEF={muh:'8',sigImg:'1',anlass:'anfrage',pe:'gleich',umk:'0',vm:'0',mus:'ein'};
 const anlass=()=>{const a=S&&S.k&&S.k.anlass;return a==='rvv'||a==='rvn'?a:'anfrage'};
 function anlUI(){$('umkw').hidden=(S.k.umk||'0')!=='1';{const st=(S.k.mus||'ein')==='staf';$('stafw').hidden=!st;const mi=$('k_mu');if(mi)mi.closest('div').hidden=st}const rv=anlass()!=='anfrage',pe=(S.k.pe||'gleich');$('pew').hidden=anlass()!=='rvv';$('bezugw').hidden=rv;$('bvlab').textContent=rv?'Geltungsbereich (optional, z. B. Netzgebiet oder Standorte)':'Bauvorhaben';$('zeitlab').textContent=rv?'Vertragslaufzeit':'Ausführungszeitraum';$('bv').placeholder=rv?'z. B. Netzgebiet Ost':'z. B. Neubau Gasleitung, Musterstraße 1, 39104 Magdeburg'}
@@ -548,6 +548,12 @@ document.addEventListener('change',e=>{const c=e.target;if(c.dataset&&c.dataset.
  if(r&&isRT(r)){const partner=NROWS.filter(x=>x.gruppe===r.gruppe&&nKind(x));if(c.checked)partner.forEach(x=>{if(!S.n.includes(x.id))S.n.push(x.id)});else if(!NROWS.some(x=>x.gruppe===r.gruppe&&isRT(x)&&S.n.includes(x.id)))S.n=S.n.filter(x=>!partner.some(y=>y.id===x))}
  save();renderNormChk();preview()}});
 $('pos').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;S.p.splice(+b.dataset.del,1);renderPos();calc();save()});
+function addAllUI(){const b=$('addall');if(!b)return;const pg=curPG(),n=pg?CAT.filter(c=>catGrp(c)===pg).length:0;b.hidden=!n;if(n)b.textContent='Alle Positionen „'+pg+'“ einfügen ('+n+')'}
+$('addall').addEventListener('click',()=>{const pg=curPG();if(!pg)return;const ord=a=>{const i=ABDEF.indexOf(a||'');return i<0?999:i};
+ const list=CAT.filter(c=>catGrp(c)===pg).map((c,i)=>({c,i})).sort((x,y)=>ord(x.c[4])-ord(y.c[4])||x.i-y.i).map(x=>x.c);
+ S.p=S.p.filter(p=>p.t);let n=0,sk=0;
+ list.forEach(c=>{if(S.p.some(p=>p.t===c[1]&&(p.a||'')===(c[4]||'')&&p.g===pg)){sk++;return}S.p.push({t:c[1],u:c[2],q:'',e:c[3]?String(c[3].toFixed(2)).replace('.',','):'',a:c[4]||'',g:pg,dop:0});n++});
+ renderPos();calc();save();renderNormChk();try{profUI()}catch(e){}preview();const m=$('addallmsg');m.className='msg';m.textContent=n+' Positionen eingefügt'+(sk?', '+sk+' waren schon im Angebot':'')+'.'});
 $('addpos').addEventListener('click',()=>{S.p.push({t:'',u:'Stück',q:'',e:''});renderPos();calc();save();const ins=document.querySelectorAll('#pos [data-f=t]');ins[ins.length-1].focus()});
 $('reset').addEventListener('click',()=>$('modal').classList.add('on'));
 $('mno').addEventListener('click',()=>$('modal').classList.remove('on'));
@@ -702,7 +708,8 @@ const up=(n,name)=>{while(n&&n.localName!==name)n=n.parentNode;return n};
 const fmtQ=v=>num(v).toLocaleString('de-DE',{maximumFractionDigits:3});
 const lvLine=p=>!has(p.q)?'Bedarfsposition':num(p.q)<=0.01?'Bedarfsposition (LV-Menge '+fmtQ(p.q)+')':'LV-Menge: '+fmtQ(p.q)+' '+((p.u||'Stück')==='Tag'&&num(p.q)!==1?'Tage':(p.u||'Stück'));
 const isBedarf=p=>!has(p.q)||num(p.q)<=0.01;
-const posText=p=>p.t+(isBedarf(p)?'\nBedarfsposition':'');
+// Bei Rahmenverträgen (alle Positionen ohne Menge) entfällt der Vermerk „Bedarfsposition“
+const posText=p=>p.t+(isBedarf(p)&&anlass()==='anfrage'?'\nBedarfsposition':'');
 const uAbbr=u=>(u||'Stück')==='Stück'?'Stck':u;
 const posMenge=p=>has(p.q)?fmtQ(p.q):'';
 const posGP=p=>has(p.q)&&has(p.e)?plain(Math.round(num(p.q)*num(p.e)*100)/100):'';
