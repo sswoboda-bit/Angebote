@@ -418,9 +418,9 @@ let ABMAP=new Map();const listFor=a=>ABMAP.get(String(a||'').trim())||'cat';
 const catGrp=c=>c[5]!==undefined?c[5]:((/\(([^)]+)\)\s*$/.exec(c[0])||[])[1]||'');
 const curPG=()=>{try{return (S&&S.pg)||''}catch(e){return ''}};
 const curMode=()=>{try{return MODE}catch(e){return 'std'}};
-const fillCat=()=>{const pg=curPG(),gs=[...new Set(CAT.map(catGrp).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
+const fillCat=()=>{const ONTM=curMode()==='ont',CATB=ONTM?CAT:CAT.filter(c=>catGrp(c)!=='ONTRAS');if(!ONTM&&curPG()==='ONTRAS')S.pg='';const pg=curPG(),gs=[...new Set(CATB.map(catGrp).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
  $('pgsel').innerHTML='<option value="">Alle Gruppen</option>'+gs.map(g=>'<option value="'+esc(g)+'"'+(g===pg?' selected':'')+'>'+esc(g)+'</option>').join('');
- const CATF=pg&&gs.includes(pg)?CAT.filter(c=>catGrp(c)===pg):CAT;
+ const CATF=pg&&gs.includes(pg)?CAT.filter(c=>catGrp(c)===pg):CATB; // ONTRAS-Positionen nur im ONTRAS-Reiter
  const opt=c=>'<option value="'+esc(c[0])+'">'+esc(c[1])+' – '+(c[3]?eur(c[3]):'Preis im Angebot eintragen')+'</option>';ABMAP=new Map();[...new Set(CATF.map(c=>c[4]||'').filter(Boolean))].forEach((a,i)=>ABMAP.set(a,'catA'+i));$('catlists').innerHTML=[...ABMAP].map(([a,id])=>'<datalist id="'+id+'">'+CATF.filter(c=>(c[4]||'')===a).map(opt).join('')+'</datalist>').join('');document.querySelectorAll('#pos tr').forEach(tr=>{const t=tr.querySelector('[data-f=t]'),ab=tr.querySelector('[data-f=a]');if(t&&ab)t.setAttribute('list',listFor(ab.value))});$('cat').innerHTML=CATF.map(c=>'<option value="'+esc(c[0])+'">'+esc((c[4]?c[4]+': ':'')+c[1])+' – '+(c[3]?eur(c[3]):'Preis im Angebot eintragen')+'</option>').join('');$('abl').innerHTML=(curMode()==='ont'?(()=>{const u=[...new Set(CATF.map(c=>c[4]||'').filter(Boolean))],o=a=>{const i=ABDEF.indexOf(a);return i<0?99:i};return u.sort((a,b)=>o(a)-o(b))})():[...new Set(ABDEF.concat(CAT.map(c=>c[4]||'').filter(Boolean)))]).map(a=>'<option value="'+esc(a)+'">').join('');try{addAllUI()}catch(e){}};
 fillCat();
 
