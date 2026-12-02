@@ -153,9 +153,10 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <div><label for="nr">Angebotsnummer</label><input id="nr" placeholder="M-___/11/26"></div>
 <div><label for="datum">Datum</label><input id="datum" type="date"></div>
 <div><label for="gueltig">Preise gültig bis</label><input id="gueltig" type="date"></div>
-<div class="w2"><label for="bezug">Bezug</label><input id="bezug" placeholder="Ihre Anfrage vom … zum LV …"></div>
-<div class="w2"><label for="bv">Bauvorhaben</label><textarea id="bv" placeholder="z. B. Neubau Gasleitung, Musterstraße 1, 39104 Magdeburg"></textarea></div>
-<div><label for="zeit">Ausführungszeitraum</label><input id="zeit" placeholder="z. B. 01.01.2027 bis 31.12.2027"></div>
+<div class="w2"><span class="seglab">Anlass des Angebots</span><div class="seg" id="anlseg"><button type="button" data-seg="anlass" data-v="anfrage">Anfrage</button><button type="button" data-seg="anlass" data-v="rvv">Rahmenvertrag verlängern</button><button type="button" data-seg="anlass" data-v="rvn">Rahmenvertrag neu anbieten</button></div></div>
+<div class="w2" id="bezugw"><label for="bezug">Bezug</label><input id="bezug" placeholder="Ihre Anfrage vom … zum LV …"></div>
+<div class="w2"><label for="bv" id="bvlab">Bauvorhaben</label><textarea id="bv" placeholder="z. B. Neubau Gasleitung, Musterstraße 1, 39104 Magdeburg"></textarea></div>
+<div><label for="zeit" id="zeitlab">Ausführungszeitraum</label><input id="zeit" placeholder="z. B. 01.01.2027 bis 31.12.2027"></div>
 <div><label for="titel">Überschrift der Leistung</label><input id="titel" placeholder="Zerstörungsfreie Werkstoffprüfung"></div>
 <div class="w2"><label for="zusatz">Zusatz zur Preisgültigkeit (optional)</label><input id="zusatz" placeholder="z. B. Für Leistungen ab 01.01.2027 erhöhen sich die Preise um 8 %."></div>
 </div>
@@ -163,7 +164,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 
 <section class="sec">
 <h2>Leistungen <small>Text aus der Liste wählen oder frei schreiben</small></h2>
-<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><label for="pgsel" style="margin:0">Positionen anzeigen für</label><select id="pgsel" style="width:auto;min-width:200px"><option value="">Alle Gruppen</option></select><span class="hint" style="margin:0">Positionen ohne Gruppe (z. B. Prüfbericht) sind immer dabei.</span></div>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><label for="pgsel" style="margin:0">Positionen anzeigen für</label><select id="pgsel" style="width:auto;min-width:200px"><option value="">Alle Gruppen</option></select><span class="hint" style="margin:0">Prüfbericht, Tages- und Stundensätze stehen in der Gruppe „Allgemein“.</span></div>
 <p class="hint">Menge leer lassen = Bedarfsposition (steht im Angebot, zählt nicht zur Summe).</p>
 <table class="pos"><thead><tr><th>Pos.</th><th>Leistung</th><th>Einheit</th><th class="num">Menge</th><th class="num">Preis €</th><th class="num">Gesamt</th><th></th></tr></thead><tbody id="pos"></tbody></table>
 <button id="addpos" type="button" style="margin-top:10px">+ Position hinzufügen</button>
@@ -486,8 +487,10 @@ const K=k=>{const v=S.k[k];return v===undefined?String(KDEF[k]).replace('.',',')
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 $('pgsel').addEventListener('change',e=>{S.pg=e.target.value;save();fillCat();renderNormChk();preview()});
-const SEGDEF={muh:'8',sigImg:'1'};
-function renderSegs(){document.querySelectorAll('[data-seg]').forEach(b=>{const k=b.dataset.seg,v=k==='sig'?sigKey():k==='stelle'?stKey():S.k[k]===undefined?SEGDEF[k]:S.k[k];b.setAttribute('aria-pressed',String(v===b.dataset.v))})}
+const SEGDEF={muh:'8',sigImg:'1',anlass:'anfrage'};
+const anlass=()=>{const a=S&&S.k&&S.k.anlass;return a==='rvv'||a==='rvn'?a:'anfrage'};
+function anlUI(){const rv=anlass()!=='anfrage';$('bezugw').hidden=rv;$('bvlab').textContent=rv?'Geltungsbereich (optional, z. B. Netzgebiet oder Standorte)':'Bauvorhaben';$('zeitlab').textContent=rv?'Vertragslaufzeit':'Ausführungszeitraum';$('bv').placeholder=rv?'z. B. Netzgebiet Ost':'z. B. Neubau Gasleitung, Musterstraße 1, 39104 Magdeburg'}
+function renderSegs(){try{anlUI()}catch(e){}document.querySelectorAll('[data-seg]').forEach(b=>{const k=b.dataset.seg,v=k==='sig'?sigKey():k==='stelle'?stKey():S.k[k]===undefined?SEGDEF[k]:S.k[k];b.setAttribute('aria-pressed',String(v===b.dataset.v))})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;S.k[b.dataset.seg]=b.dataset.v;renderSegs();save();preview()});
 function load(){
  setTimeout(gebCheck,0);fillCat();renderSigSeg();renderStSeg();
@@ -575,7 +578,7 @@ function texts(sum){
  T.FIRMA=h.firma||'';T.NAME=(h.vorname||h.nachname)?[h.anrede,h.vorname,h.nachname].filter(Boolean).join(' '):'';T.STRASSE=h.str||'';T.ORT=(h.ort||'')+(h.land&&h.land.trim()?'\n'+h.land.trim().toUpperCase():'');
  T.TEL=h.tel?'Tel.: '+h.tel:'';T.MAIL=h.mail&&h.mail.trim()?'Mail: '+h.mail.trim():'';T.DATUM=dstr(h.datum);T.BETREFF='Angebot Nr. '+(h.nr||'');
  T.ANREDE=h.nachname&&h.anrede?(h.anrede==='Frau'?'Sehr geehrte Frau ':'Sehr geehrter Herr ')+h.nachname+',':'Sehr geehrte Damen und Herren,';
- T.EINLEITUNG='vielen Dank für '+(h.bezug||'Ihre Anfrage')+'. Für das Bauvorhaben '+(h.bv||'')+(h.zeit?' (Ausführungszeitraum '+h.zeit+')':'')+' bieten wir Ihnen nachfolgende Leistungen an.'+(h.gueltig?' Die Preise gelten bis '+dstr(h.gueltig)+'.':'')+(h.zusatz?' '+h.zusatz:'');
+ {const an=anlass(),gb=String(h.bv||'').trim();T.EINLEITUNG=an==='rvv'?'wir bedanken uns für die bisherige gute Zusammenarbeit im Rahmen des bestehenden Rahmenvertrags und unterbreiten Ihnen gern unser Angebot zu dessen Verlängerung'+(gb?' für '+gb:'')+(h.zeit?' (Vertragslaufzeit '+h.zeit+')':'')+'. Für die zerstörungsfreie Werkstoffprüfung bieten wir Ihnen nachfolgende Leistungen an.':an==='rvn'?'gern unterbreiten wir Ihnen unser Angebot für einen Rahmenvertrag über zerstörungsfreie Werkstoffprüfungen'+(gb?' für '+gb:'')+(h.zeit?' (Vertragslaufzeit '+h.zeit+')':'')+'. Wir bieten Ihnen nachfolgende Leistungen an.':'vielen Dank für '+(h.bezug||'Ihre Anfrage')+'. Für das Bauvorhaben '+(h.bv||'')+(h.zeit?' (Ausführungszeitraum '+h.zeit+')':'')+' bieten wir Ihnen nachfolgende Leistungen an.'}T.EINLEITUNG+=''+(h.gueltig?' Die Preise gelten bis '+dstr(h.gueltig)+'.':'')+(h.zusatz?' '+h.zusatz:'');
  T.TITEL=h.titel||'Zerstörungsfreie Werkstoffprüfung';{const st=stCur();T.STNAME=st.name+(st.adresse?'\nAnschrift:\t\t\t'+st.adresse:'');T.STTEL=st.tel;T.STMAIL=st.mail}
  {const pp=sigPerson()||NOP;T.SIGNAME=pp.name;T.SIGPOS=pp.pos;T.SIGTELLINE=[pp.tel?'Telefon: \t\t\t'+pp.tel:'',pp.mail?'E-Mail: \t\t\t\t'+pp.mail:''].filter(Boolean).join('\n')}
  T.SUMMENZEILE=sum>0?'Abgerechnet wird nach tatsächlich erbrachter Leistung, Bedarfspositionen zum Einheitspreis.':'';
