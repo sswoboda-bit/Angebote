@@ -73,3 +73,11 @@ Export, Import und Änderungen laufen über die eigene Seite **Datenabgleich** (
   Die Word-Vorlage ist als komprimierte Daten im `<script id="tpl">`-Block
   eingebettet (daher die Dateigröße von knapp 1 MB).
 - Ursprünglich als Claude-Artifact „Angebot erstellen“ entstanden.
+
+## Konditionen-Profile und Mindestumsatz-Staffel
+
+Je Kundengruppe kann ein Konditionen-Profil in der Datenbank liegen (Collection `profile`, z. B. `SpieVT`).
+Ist die Gruppe gewählt, erscheint unter „Konditionen“ der Knopf „Konditionen für … übernehmen“; er trägt die
+hinterlegten Werte (Stundensätze, Wartezeiten, Umkreisregelung, Mindestumsatz-Staffel usw.) in das Angebot ein.
+Der Mindestumsatz kann einheitlich oder gestaffelt nach Entfernung (bis zu 4 frei wählbare Stufen,
+Prüfteam / 1 Prüfer) angegeben werden. Die km-Sätze sind bewusst nicht Teil der Profile.
