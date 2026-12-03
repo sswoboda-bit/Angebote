@@ -478,7 +478,7 @@ const profGroup=()=>{const pg=curPG();if(pg)return PROFILES[pg]?pg:'';const p=(S
 function profUI(){const g=profGroup();$('profw').hidden=!g;if(g)$('profbtn').textContent='Konditionen für '+g+' übernehmen'}
 function profApply(list){const P={};(Array.isArray(list)?list:[]).forEach(r=>{if(r&&typeof r.gruppe==='string'&&r.werte&&typeof r.werte==='object')P[r.gruppe]=Object.assign({id:r.id},r)});PROFILES=P;try{profUI()}catch(e){}try{ontAuto()}catch(e){}}
 function kdefApply(o){if(!o||typeof o!=='object')return;Object.keys(KDEF).forEach(k=>{if(o[k]!==undefined&&o[k]!==null)KDEF[k]=o[k]});{const a=Number(String(KDEF.zBasAbz).replace(',','.'))||0,d=v=>(Math.round(Number(String(v).replace(',','.'))*(100-a))/100).toFixed(2).replace('.',',');if(String(KDEF.stdPruef)!==''){KDEF.wz1=d(KDEF.stdPruef);KDEF.bel=d(KDEF.stdPruef)}if(String(KDEF.stdTrupp)!=='')KDEF.wz2=d(KDEF.stdTrupp)}KDEFOK=true;gate();
- document.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(S.k[k]===undefined&&document.activeElement!==i)i.value=K(k)});
+ document.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(S.k[k]===undefined&&document.activeElement!==i)i.value=K(k)});try{kmSel()}catch(e){}
  try{calc();if(!$('vmu').hidden)mzRender()}catch(e){}}
 const KF=[
 ['mu','Mindestumsatz je Prüfeinsatz (€)',1],['stdTrupp','Stundensatz Prüfteam (€/h)',1],['stdPruef','Stundensatz je Prüfer (€/h)',1],
@@ -488,7 +488,10 @@ const KF=[
 ['rzVon','Regelarbeitszeit ab',0],['rzBis','Regelarbeitszeit bis / Nachtschicht ab',0],['zNacht','Zuschlag Nacht (%)',0],['z9','Zuschlag ab 9. Stunde (%)',0],['zBasAbz','Zuschlagsbasis: Abschlag Geräte/Technik vom Stundensatz (%)',0],['zSa','Zuschlag Samstag (%)',0],['zSo','Zuschlag Sonntag (%)',0],['zFt','Zuschlag Feiertag (%)',0],['zHf','Zuschlag hohe Feiertage – 1. Januar, 1. Ostertag, 1. Mai, 1. Pfingsttag, 1. Weihnachtsfeiertag (%, leer = entfällt)',0],
 ['z24','Zuschlag Anmeldung < 24 h (%)',0],['z12','Zuschlag Anmeldung < 12 h (%)',0],['ausl1','Auslöse 10–24 h (€/Tag/Prüfer)',0],['ausl2','Auslöse ab 24 h (€/Tag/Prüfer)',0],['stProz','Absage 12–24 h (%)',0],['stMin','Absage 12–24 h mindestens (€)',0],['mwst','Mehrwertsteuer (%)',0]];
 const ONTHIDE=['zPkB','wz2','bel','pausch','pauschGeb','stdTrupp','stdPruef','zBasAbz','z9','zHoehe'];
-const fld=k=>'<div'+(ONTHIDE.includes(k[0])?' class="nont"':'')+'><label for="k_'+k[0]+'">'+esc(k[1])+'</label><input id="k_'+k[0]+'" data-k="'+k[0]+'"'+(k[0]==='pauschGeb'?' placeholder="z. B. Stadtgebiet Magdeburg"':'')+(KTXT.includes(k[0])?'':' inputmode="decimal"')+'></div>';
+// km-Sätze als Auswahl: fester Satz oder „nichts“ (Position entfällt)
+const KMSEL={kmPF:'1,90',kmLF:'2,20'};
+function kmSel(){Object.keys(KMSEL).forEach(k=>{const i=$('k_'+k);if(!i)return;const v=S.k[k]!==undefined?S.k[k]:K(k);let o=[...i.options].find(x=>x.value===''?!has(v):has(v)&&num(x.value)===num(v));if(!o){o=document.createElement('option');o.value=String(v);o.textContent=String(v);i.insertBefore(o,i.lastChild)}i.value=o.value})}
+const fld=k=>KMSEL[k[0]]?'<div><label for="k_'+k[0]+'">'+esc(k[1])+'</label><select id="k_'+k[0]+'" data-k="'+k[0]+'"><option value="'+KMSEL[k[0]]+'">'+KMSEL[k[0]]+'</option><option value="">nichts</option></select></div>':'<div'+(ONTHIDE.includes(k[0])?' class="nont"':'')+'><label for="k_'+k[0]+'">'+esc(k[1])+'</label><input id="k_'+k[0]+'" data-k="'+k[0]+'"'+(k[0]==='pauschGeb'?' placeholder="z. B. Stadtgebiet Magdeburg"':'')+(KTXT.includes(k[0])?'':' inputmode="decimal"')+'></div>';
 $('kmain').innerHTML=KF.filter(k=>k[2]).map(fld).join('');
 $('kmore').innerHTML=KF.filter(k=>!k[2]).map(fld).join('');
 
@@ -520,7 +523,7 @@ function load(){
  setTimeout(()=>{gebCheck();profUI()},0);fillCat();renderSigSeg();renderStSeg();
  HEAD.forEach(id=>$(id).value=S.h[id]??(id==='anrede'?'Herr':''));
  document.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;i.value=typeof KDEF[k]==='number'&&S.k[k]===undefined?String(KDEF[k]).replace('.',','):(S.k[k]??KDEF[k])});
- renderNormChk();
+ renderNormChk();kmSel();
  renderPos();calc();
 }
 function renderPos(){
@@ -869,7 +872,7 @@ function profUse(g,quiet){const pr=PROFILES[g];if(!pr)return;const n=[],W=Object
  {const sp=CAT.filter(c=>catGrp(c)===g&&(c[4]||'')==='Stundensätze'&&Number(c[3])>0),tm=sp.find(c=>/Prüfteam/i.test(c[1])),one=sp.find(c=>/Prüfer/i.test(c[1])&&!/Prüfteam/i.test(c[1]));
   if(tm)['stdTrupp','umkPT'].forEach(k=>{if(k in W)W[k]=Number(tm[3])});if(one)['stdPruef','umkP1'].forEach(k=>{if(k in W)W[k]=Number(one[3])})}
  Object.entries(W).forEach(([k,v])=>{if(k in SEGDEF){S.k[k]=String(v);return}if(!(k in KDEF))return;const s=typeof v==='number'?(Number.isInteger(v)?String(v):v.toFixed(2).replace('.',',')):String(v);S.k[k]=s;const i=document.querySelector('[data-k="'+k+'"]');if(i)i.value=s;n.push(k)});
- ontFix();wzSync();renderSegs();gebCheck();save();calc();preview();if(quiet)return;const m=$('profmsg');m.className='msg';m.textContent='Konditionen für '+g+' übernommen ('+n.length+' Werte'+(pr.werte.umk==='1'?', Umkreisregelung an':'')+(pr.werte.vm==='1'?', Hinweis Verbrauchsmaterial an':'')+').'}
+ ontFix();wzSync();kmSel();renderSegs();gebCheck();save();calc();preview();if(quiet)return;const m=$('profmsg');m.className='msg';m.textContent='Konditionen für '+g+' übernommen ('+n.length+' Werte'+(pr.werte.umk==='1'?', Umkreisregelung an':'')+(pr.werte.vm==='1'?', Hinweis Verbrauchsmaterial an':'')+').'}
 $('profbtn').addEventListener('click',()=>profUse(profGroup()));
 // ONTRAS-Angebot: Konditionen aus dem Profil „ONTRAS“ einmal je neuem Entwurf automatisch übernehmen
 function ontAuto(){if(MODE!=='ont'||S.ontProf||!PROFILES.ONTRAS)return;S.ontProf=1;profUse('ONTRAS',1)}
