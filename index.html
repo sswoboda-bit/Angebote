@@ -477,12 +477,12 @@ let PROFILES={};
 const profGroup=()=>{const pg=curPG();if(pg)return PROFILES[pg]?pg:'';const p=(S&&S.p||[]).find(x=>x.g&&PROFILES[x.g]);return p?p.g:''};
 function profUI(){const g=profGroup();$('profw').hidden=!g;if(g)$('profbtn').textContent='Konditionen für '+g+' übernehmen'}
 function profApply(list){const P={};(Array.isArray(list)?list:[]).forEach(r=>{if(r&&typeof r.gruppe==='string'&&r.werte&&typeof r.werte==='object')P[r.gruppe]=Object.assign({id:r.id},r)});PROFILES=P;try{profUI()}catch(e){}try{ontAuto()}catch(e){}}
-function kdefApply(o){if(!o||typeof o!=='object')return;Object.keys(KDEF).forEach(k=>{if(o[k]!==undefined&&o[k]!==null)KDEF[k]=o[k]});{const a=Number(String(KDEF.zBasAbz).replace(',','.'))||0,d=v=>(Math.round(Number(String(v).replace(',','.'))*(100-a))/100).toFixed(2).replace('.',',');if(String(KDEF.stdPruef)!=='')KDEF.wz1=d(KDEF.stdPruef);if(String(KDEF.stdTrupp)!=='')KDEF.wz2=d(KDEF.stdTrupp)}KDEFOK=true;gate();
+function kdefApply(o){if(!o||typeof o!=='object')return;Object.keys(KDEF).forEach(k=>{if(o[k]!==undefined&&o[k]!==null)KDEF[k]=o[k]});{const a=Number(String(KDEF.zBasAbz).replace(',','.'))||0,d=v=>(Math.round(Number(String(v).replace(',','.'))*(100-a))/100).toFixed(2).replace('.',',');if(String(KDEF.stdPruef)!==''){KDEF.wz1=d(KDEF.stdPruef);KDEF.bel=d(KDEF.stdPruef)}if(String(KDEF.stdTrupp)!=='')KDEF.wz2=d(KDEF.stdTrupp)}KDEFOK=true;gate();
  document.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(S.k[k]===undefined&&document.activeElement!==i)i.value=K(k)});
  try{calc();if(!$('vmu').hidden)mzRender()}catch(e){}}
 const KF=[
 ['mu','Mindestumsatz je Prüfeinsatz (€)',1],['stdTrupp','Stundensatz Prüfteam (€/h)',1],['stdPruef','Stundensatz je Prüfer (€/h)',1],
-['wz1','Wartezeit 1 Prüfer (€/h, autom. Stundensatz abzgl. Abschlag Geräte/Technik)',1],['wz2','Wartezeit Prüfteam (€/h, autom. Stundensatz abzgl. Abschlag Geräte/Technik)',1],['bel','Belehrung je Prüfer (€/h)',1],
+['wz1','Wartezeit 1 Prüfer (€/h, autom. Stundensatz abzgl. Abschlag Geräte/Technik)',1],['wz2','Wartezeit Prüfteam (€/h, autom. Stundensatz abzgl. Abschlag Geräte/Technik)',1],['bel','Belehrung je Prüfer (€/h, autom. Stundensatz abzgl. Abschlag Geräte/Technik)',1],
 ['pausch','An-/Abfahrt Pauschale (€, optional)',1],['pauschGeb','Gebiet der An-/Abfahrtspauschale (Pflicht bei Pauschale)',1],['bse','Baustellenentwicklung je 15 Nähte (€)',1],['zHoehe','Höhen-/Rohrgrabenzuschlag (%)',1],['zPkB','Zuschlag Prüfklasse B / ASME (%, optional)',1],['zz','Zahlungsziel',1],
 ['kmPF','km-Satz Prüffahrzeug (€/km)',0],['kmLF','km-Satz Laborfahrzeug (€/km)',0],['fahrtMn','Fahrten zwischen Maßnahmen (€/h, optional)',0],
 ['rzVon','Regelarbeitszeit ab',0],['rzBis','Regelarbeitszeit bis / Nachtschicht ab',0],['zNacht','Zuschlag Nacht (%)',0],['z9','Zuschlag ab 9. Stunde (%)',0],['zBasAbz','Zuschlagsbasis: Abschlag Geräte/Technik vom Stundensatz (%)',0],['zSa','Zuschlag Samstag (%)',0],['zSo','Zuschlag Sonntag (%)',0],['zFt','Zuschlag Feiertag (%)',0],['zHf','Zuschlag hohe Feiertage – 1. Januar, 1. Ostertag, 1. Mai, 1. Pfingsttag, 1. Weihnachtsfeiertag (%, leer = entfällt)',0],
@@ -537,9 +537,9 @@ function calc(){
  preview();
  return sum;
 }
-// Wartezeiten = nur Personalkosten: Stundensatz abzüglich Abschlag Geräte/Technik (zBasAbz, Vorgabe 10 %)
+// Wartezeiten und Belehrungen = nur Personalkosten: Stundensatz abzüglich Abschlag Geräte/Technik (zBasAbz, Vorgabe 10 %)
 function wzSync(){if(curMode()==='ont')return;const a=has(K('zBasAbz'))?num(K('zBasAbz')):0;
- [['wz1','stdPruef'],['wz2','stdTrupp']].forEach(([w,s])=>{if(!has(K(s)))return;const v=(Math.round(num(K(s))*(100-a))/100).toFixed(2).replace('.',',');S.k[w]=v;const i=document.querySelector('[data-k="'+w+'"]');if(i)i.value=v})}
+ [['wz1','stdPruef'],['wz2','stdTrupp'],['bel','stdPruef']].forEach(([w,s])=>{if(!has(K(s)))return;const v=(Math.round(num(K(s))*(100-a))/100).toFixed(2).replace('.',',');S.k[w]=v;const i=document.querySelector('[data-k="'+w+'"]');if(i)i.value=v})}
 document.addEventListener('input',e=>{
  const t=e.target;S.sample=false;
  if(HEAD.includes(t.id))S.h[t.id]=t.value;
