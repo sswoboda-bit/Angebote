@@ -861,8 +861,11 @@ const DEFROWS=DEFCAT.map((c,i)=>({id:'d'+i,kurz:c[0],text:c[1],einheit:c[2],prei
 let PCOL=null,PLIVE=false,PCONN=false,PCAN=false,PROWS=[],pDirty=false;
 let ECOL=null,KDEFARM=0;
 function ksaveUI(){$('kdefw').hidden=!(ECOL&&PCAN&&!XLOCAL&&KDEFOK)}
-function profUse(g,quiet){const pr=PROFILES[g];if(!pr)return;const n=[];
- Object.entries(pr.werte).forEach(([k,v])=>{if(k in SEGDEF){S.k[k]=String(v);return}if(!(k in KDEF))return;const s=typeof v==='number'?(Number.isInteger(v)?String(v):v.toFixed(2).replace('.',',')):String(v);S.k[k]=s;const i=document.querySelector('[data-k="'+k+'"]');if(i)i.value=s;n.push(k)});
+function profUse(g,quiet){const pr=PROFILES[g];if(!pr)return;const n=[],W=Object.assign({},pr.werte);
+ // Stundensätze immer aus den aktuellen Positionen der Gruppe (Abschnitt „Stundensätze“), nicht aus dem gespeicherten Profil
+ {const sp=CAT.filter(c=>catGrp(c)===g&&(c[4]||'')==='Stundensätze'&&Number(c[3])>0),tm=sp.find(c=>/Prüfteam/i.test(c[1])),one=sp.find(c=>/Prüfer/i.test(c[1])&&!/Prüfteam/i.test(c[1]));
+  if(tm)['stdTrupp','umkPT'].forEach(k=>{if(k in W)W[k]=Number(tm[3])});if(one)['stdPruef','umkP1'].forEach(k=>{if(k in W)W[k]=Number(one[3])})}
+ Object.entries(W).forEach(([k,v])=>{if(k in SEGDEF){S.k[k]=String(v);return}if(!(k in KDEF))return;const s=typeof v==='number'?(Number.isInteger(v)?String(v):v.toFixed(2).replace('.',',')):String(v);S.k[k]=s;const i=document.querySelector('[data-k="'+k+'"]');if(i)i.value=s;n.push(k)});
  ontFix();renderSegs();gebCheck();save();calc();preview();if(quiet)return;const m=$('profmsg');m.className='msg';m.textContent='Konditionen für '+g+' übernommen ('+n.length+' Werte'+(pr.werte.umk==='1'?', Umkreisregelung an':'')+(pr.werte.vm==='1'?', Hinweis Verbrauchsmaterial an':'')+').'}
 $('profbtn').addEventListener('click',()=>profUse(profGroup()));
 // ONTRAS-Angebot: Konditionen aus dem Profil „ONTRAS“ einmal je neuem Entwurf automatisch übernehmen
