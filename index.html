@@ -86,6 +86,7 @@ aside{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;paddi
 [hidden]{display:none!important}
 .tabs{max-width:none;margin:0;padding:16px max(2vw,14px) 0;display:flex;gap:8px}
 .tabs button{border-radius:999px;background:none}
+#pfw{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:0 0 14px}#pfw select{width:auto;min-width:240px}#pfnew{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#pfnew[hidden]{display:none}#pfnew input{width:280px}
 body.ont .nont{display:none!important}
 .tabs button[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .wrap1{max-width:none;margin:0;padding:clamp(20px,2.5vw,36px) max(2vw,14px) 80px}
@@ -178,6 +179,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <section class="sec">
 <h2>Konditionen</h2>
 <p class="hint">Vorgaben sind eingetragen – nur ändern, was beim Kunden abweicht. Leere Felder entfallen im Angebot.</p>
+<div class="nont" id="pfw"><div><label for="pfsel">Konditionen-Profil</label><select id="pfsel"><option value="">– kein festes Profil –</option></select></div><button type="button" id="pfsave" class="ghost" hidden>Als Profil speichern …</button><button type="button" id="pfdel" class="ghost" hidden>Profil löschen</button><span id="pfnew" hidden><input id="pfname" placeholder="Name, z. B. Stadtgebiet Magdeburg" aria-label="Name des Profils"><button type="button" id="pfok" class="pri">Speichern</button><button type="button" id="pfcancel" class="ghost">Abbrechen</button></span><span class="msg" id="pfmsg" role="status"></span></div>
 <div class="row nont" id="profw" hidden style="margin:0 0 12px"><button type="button" class="pri" id="profbtn"></button><span class="msg" id="profmsg" role="status"></span></div>
 <div class="grid" id="kmain"></div>
 <div class="segs" id="ksegs">
@@ -475,10 +477,10 @@ function gebCheck(){const i=$('k_pauschGeb');if(!i)return true;const need=has(K(
 const KTXT=['umkOrt','zz','pauschGeb','rzVon','rzBis','absender','bueroName','bueroOrt','bueroTel','bueroMail'];let KDEFOK=false;
 function gate(){const ok=KDEFOK&&PERSOK&&STOK&&CAT.length>0&&!!TPL,was=!document.body.classList.contains('nodata');document.body.classList.toggle('nodata',!ok);if(!ok)$('paper').innerHTML='';else if(!was){try{preview()}catch(e){}}}
 // Konditionen-Profile je Kundengruppe (z. B. Spie VT) – aus Datenbank bzw. Datendatei
-let PROFILES={};
+let PROFILES={},PFCOL=null;
 const profGroup=()=>{const pg=curPG();if(pg)return PROFILES[pg]?pg:'';const p=(S&&S.p||[]).find(x=>x.g&&PROFILES[x.g]);return p?p.g:''};
 function profUI(){const g=profGroup();$('profw').hidden=!g;if(g)$('profbtn').textContent='Konditionen für '+g+' übernehmen'}
-function profApply(list){const P={};(Array.isArray(list)?list:[]).forEach(r=>{if(r&&typeof r.gruppe==='string'&&r.werte&&typeof r.werte==='object')P[r.gruppe]=Object.assign({id:r.id},r)});PROFILES=P;try{profUI()}catch(e){}try{ontAuto()}catch(e){}}
+function profApply(list){const P={};(Array.isArray(list)?list:[]).forEach(r=>{if(r&&typeof r.gruppe==='string'&&r.werte&&typeof r.werte==='object')P[r.gruppe]=Object.assign({id:r.id},r)});PROFILES=P;try{profUI()}catch(e){}try{pfUI()}catch(e){}try{ontAuto()}catch(e){}}
 function kdefApply(o){if(!o||typeof o!=='object')return;Object.keys(KDEF).forEach(k=>{if(o[k]!==undefined&&o[k]!==null)KDEF[k]=o[k]});{const a=Number(String(KDEF.zBasAbz).replace(',','.'))||0,d=v=>(Math.round(Number(String(v).replace(',','.'))*(100-a))/100).toFixed(2).replace('.',',');if(String(KDEF.stdPruef)!==''){KDEF.wz1=d(KDEF.stdPruef);KDEF.bel=d(KDEF.stdPruef)}if(String(KDEF.stdTrupp)!=='')KDEF.wz2=d(KDEF.stdTrupp)}KDEFOK=true;gate();
  document.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(S.k[k]===undefined&&document.activeElement!==i)i.value=K(k)});try{kmSel()}catch(e){}
  try{calc();if(!$('vmu').hidden)mzRender()}catch(e){}}
@@ -528,7 +530,7 @@ function load(){
  setTimeout(()=>{gebCheck();profUI()},0);fillCat();renderSigSeg();renderStSeg();
  HEAD.forEach(id=>$(id).value=S.h[id]??(id==='anrede'?'Herr':''));
  document.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;i.value=typeof KDEF[k]==='number'&&S.k[k]===undefined?String(KDEF[k]).replace('.',','):(S.k[k]??KDEF[k])});
- renderNormChk();kmSel();
+ renderNormChk();kmSel();try{pfUI()}catch(e){}
  renderPos();calc();
 }
 function renderPos(){
@@ -875,13 +877,39 @@ const DEFROWS=DEFCAT.map((c,i)=>({id:'d'+i,kurz:c[0],text:c[1],einheit:c[2],prei
 let PCOL=null,PLIVE=false,PCONN=false,PCAN=false,PROWS=[],pDirty=false;
 let ECOL=null,KDEFARM=0;
 function ksaveUI(){$('kdefw').hidden=!(ECOL&&PCAN&&!XLOCAL&&KDEFOK)}
+let PFLAST=0;
 function profUse(g,quiet){const pr=PROFILES[g];if(!pr)return;const n=[],W=Object.assign({},pr.werte);
  // Stundensätze immer aus den aktuellen Positionen der Gruppe (Abschnitt „Stundensätze“), nicht aus dem gespeicherten Profil
  {const sp=CAT.filter(c=>catGrp(c)===g&&(c[4]||'')==='Stundensätze'&&Number(c[3])>0),tm=sp.find(c=>/Prüfteam/i.test(c[1])),one=sp.find(c=>/Prüfer/i.test(c[1])&&!/Prüfteam/i.test(c[1]));
   if(tm)['stdTrupp','umkPT'].forEach(k=>{if(k in W)W[k]=Number(tm[3])});if(one)['stdPruef','umkP1'].forEach(k=>{if(k in W)W[k]=Number(one[3])})}
  Object.entries(W).forEach(([k,v])=>{if(k in SEGDEF){S.k[k]=String(v);return}if(!(k in KDEF))return;const s=typeof v==='number'?(Number.isInteger(v)?String(v):v.toFixed(2).replace('.',',')):String(v);S.k[k]=s;const i=document.querySelector('[data-k="'+k+'"]');if(i)i.value=s;n.push(k)});
- ontFix();wzSync();kmSel();renderSegs();gebCheck();save();calc();preview();if(quiet)return;const m=$('profmsg');m.className='msg';m.textContent='Konditionen für '+g+' übernommen ('+n.length+' Werte'+(pr.werte.umk==='1'?', Umkreisregelung an':'')+(pr.werte.vm==='1'?', Hinweis Verbrauchsmaterial an':'')+').'}
+ let np=0;if(Array.isArray(pr.positionen)){pr.positionen.forEach(x=>{if(!x||!x.t)return;if(S.p.some(p=>p.t===x.t&&(p.a||'')===(x.a||'')))return;S.p.push({t:String(x.t),u:String(x.u||'Stück'),q:'',e:String(x.e||''),a:String(x.a||''),g:String(x.g||''),dop:0});np++});if(np){S.p=S.p.filter(p=>p.t);renderPos();renderNormChk()}}
+ ontFix();wzSync();kmSel();renderSegs();gebCheck();save();calc();preview();PFLAST=np;if(quiet)return;const m=$('profmsg');m.className='msg';m.textContent='Konditionen für '+g+' übernommen ('+n.length+' Werte'+(np?', '+nPos(np)+' eingefügt':'')+(pr.werte.umk==='1'?', Umkreisregelung an':'')+(pr.werte.vm==='1'?', Hinweis Verbrauchsmaterial an':'')+').'}
 $('profbtn').addEventListener('click',()=>profUse(profGroup()));
+/* Konditionen-Profile: frei wählbar, in der App speicherbar (Konditionen + Positionen ohne Mengen) */
+const PFSKIP=['absender','bueroName','bueroOrt','bueroTel','bueroMail','mwst'],PFSEG=['muh','umk','vm','mus'];
+const pfCan=()=>!!PFCOL&&PCAN&&!XLOCAL;
+function pfUI(){const sel=$('pfsel');if(!sel)return;const names=Object.keys(PROFILES).filter(g=>g!=='ONTRAS').sort((a,b)=>a.localeCompare(b,'de')),cur=S.prof&&PROFILES[S.prof]?S.prof:'';
+ sel.innerHTML='<option value="">– kein festes Profil –</option>'+names.map(g=>'<option value="'+esc(g)+'"'+(g===cur?' selected':'')+'>'+esc(g)+(Array.isArray(PROFILES[g].positionen)&&PROFILES[g].positionen.length?' (mit '+nPos(PROFILES[g].positionen.length)+')':'')+'</option>').join('');
+ $('pfsave').hidden=!pfCan();$('pfdel').hidden=!(pfCan()&&cur&&cur!=='Spie VT');if(!pfCan())$('pfnew').hidden=true}
+const nPos=n=>n+(n===1?' Position':' Positionen');
+const pfMsg=(t,err)=>{const m=$('pfmsg');m.className='msg'+(err?' err':'');m.textContent=t};
+$('pfsel').addEventListener('change',e=>{const g=e.target.value;S.prof=g;save();pfUI();if(!g){pfMsg('Kein festes Profil – die Konditionen bleiben, wie sie sind, und du trägst sie frei ein.');return}
+ profUse(g,1);pfMsg('Profil „'+g+'“ übernommen'+(PFLAST?', '+nPos(PFLAST)+' eingefügt':'')+'. Werte kannst du danach noch ändern.')});
+$('pfsave').addEventListener('click',()=>{$('pfnew').hidden=false;$('pfname').value=S.prof||'';$('pfname').focus();pfMsg('')});
+$('pfcancel').addEventListener('click',()=>{$('pfnew').hidden=true;pfMsg('')});
+let PFARM='';
+$('pfok').addEventListener('click',async()=>{const name=$('pfname').value.trim();if(!name){pfMsg('Bitte einen Namen eingeben.',1);return}
+ if(name==='ONTRAS'){pfMsg('Das ONTRAS-Profil wird im ONTRAS-Reiter gepflegt.',1);return}
+ const ex=PROFILES[name];if(ex&&PFARM!==name){PFARM=name;pfMsg('Profil „'+name+'“ gibt es schon – nochmal auf „Speichern“ klicken zum Überschreiben.');return}PFARM='';
+ const werte={};new Set([...document.querySelectorAll('[data-k]')].map(i=>i.dataset.k)).forEach(k=>{if(!PFSKIP.includes(k)&&k in KDEF)werte[k]=String(K(k))});
+ PFSEG.forEach(k=>werte[k]=String(S.k[k]===undefined?SEGDEF[k]:S.k[k]));
+ const positionen=S.p.filter(p=>p.t).map(p=>({t:p.t,u:p.u||'Stück',e:p.e||'',a:p.a||'',g:p.g||''}));
+ const id=ex&&ex.id?ex.id:(name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80)||'profil')+(ex?'':'-'+Date.now().toString(36));
+ try{$('pfok').disabled=true;await PFCOL.doc(id).set({gruppe:name,werte,positionen,quelle:'In der App gespeichert',stand:new Date().toISOString()});S.prof=name;save();$('pfnew').hidden=true;pfMsg('Profil „'+name+'“ gespeichert ('+Object.keys(werte).length+' Werte, '+nPos(positionen.length)+').')}
+ catch(err){pfMsg('Speichern nicht möglich ('+(err&&err.code||err)+').',1)}finally{$('pfok').disabled=false}});
+$('pfdel').addEventListener('click',async()=>{const g=S.prof,pr=PROFILES[g];if(!pr||!pr.id)return;if(PFARM!=='del:'+g){PFARM='del:'+g;pfMsg('Profil „'+g+'“ wirklich löschen? Nochmal auf „Profil löschen“ klicken.');return}PFARM='';
+ try{await PFCOL.doc(pr.id).delete();S.prof='';save();pfMsg('Profil „'+g+'“ gelöscht. Die Werte in diesem Angebot bleiben stehen.')}catch(err){pfMsg('Löschen nicht möglich ('+(err&&err.code||err)+').',1)}});
 // ONTRAS-Angebot: Konditionen aus dem Profil „ONTRAS“ einmal je neuem Entwurf automatisch übernehmen
 function ontAuto(){if(MODE!=='ont'||S.ontProf||!PROFILES.ONTRAS)return;S.ontProf=1;profUse('ONTRAS',1)}
 function setMode(m){if(m===MODE)return;ADDUNDO=null;save();MODE=m;try{sessionStorage.setItem('modus',m)}catch(e){}
@@ -959,7 +987,7 @@ $('pnew').addEventListener('submit',async e=>{
  PCAN=cw!==false;
  PCOL=db.collection('positionen');
  try{db.collection('vorlage').onSnapshot(s=>{const ps=s.docs.map(d=>d.data()).filter(x=>x&&typeof x.s==='string').sort((a,b)=>a.i-b.i);if(ps.length&&ps.length===Number(ps[0].n)){try{tplApply(JSON.parse(ps.map(x=>x.s).join('')))}catch(e){}}},()=>{})}catch(e){}
- try{db.collection('profile').onSnapshot(s=>profApply(s.docs.map(d=>Object.assign({},d.data(),{id:d.id}))),()=>{})}catch(e){}
+ try{PFCOL=db.collection('profile');db.collection('profile').onSnapshot(s=>profApply(s.docs.map(d=>Object.assign({},d.data(),{id:d.id}))),()=>{})}catch(e){}
  try{db.collection('stellen').onSnapshot(s=>stApply(s.docs.map(d=>Object.assign({},d.data(),{id:d.id}))),()=>{})}catch(e){}
  try{db.collection('unterzeichner').onSnapshot(s=>persApply(s.docs.map(d=>Object.assign({},d.data(),{id:d.id}))),()=>{})}catch(e){}
  try{ECOL=db.collection('einstellungen');ECOL.onSnapshot(s=>{const d=s.docs.find(x=>x.id==='konditionen');if(d)kdefApply(d.data());ksaveUI()},()=>{})}catch(e){}
@@ -1170,7 +1198,7 @@ $('xexp').addEventListener('click',async()=>{
  const m=$('xmsg');m.className='msg';
  if(!KLIVE||XLOCAL){m.className='msg err';m.textContent='Die Kunden sind noch nicht geladen.';return}
  if(!KDEFOK||!PERSOK||!STOK||!TPL){m.className='msg err';m.textContent='Konditionen, Unterzeichner, Stellen bzw. Vorlage sind noch nicht geladen.';return}
- const d={format:'angebot-export',version:7,profile:Object.values(PROFILES).map(p=>({id:p.id,gruppe:p.gruppe,werte:p.werte})),vorlage:TPL,stellen:stIds().map(id=>Object.assign({},STELLEN[id])),konditionen:Object.assign({},KDEF),unterzeichner:persIds().map(id=>Object.assign({},PERS[id])),stand:new Date().toISOString(),kunden:KROWS.map(k=>Object.assign({id:k.id},xfld(k,KFLD))),positionen:(PLIVE?PROWS:DEFROWS).map(r=>Object.assign(PLIVE?{id:r.id}:{},xfld(r,PFLD))),normen:NROWS.map(r=>Object.assign({id:r.id},xfld(r,NFLD)))};
+ const d={format:'angebot-export',version:7,profile:Object.values(PROFILES).map(p=>Object.assign({id:p.id,gruppe:p.gruppe,werte:p.werte},Array.isArray(p.positionen)?{positionen:p.positionen}:{})),vorlage:TPL,stellen:stIds().map(id=>Object.assign({},STELLEN[id])),konditionen:Object.assign({},KDEF),unterzeichner:persIds().map(id=>Object.assign({},PERS[id])),stand:new Date().toISOString(),kunden:KROWS.map(k=>Object.assign({id:k.id},xfld(k,KFLD))),positionen:(PLIVE?PROWS:DEFROWS).map(r=>Object.assign(PLIVE?{id:r.id}:{},xfld(r,PFLD))),normen:NROWS.map(r=>Object.assign({id:r.id},xfld(r,NFLD)))};
  const name='Angebote-Daten_'+today()+'.json';
  try{await saveFile(name,new Blob([JSON.stringify(d)],{type:'application/json'}));m.textContent='Exportiert: '+name+' ('+d.kunden.length+' Kunden, '+d.positionen.length+' Positionen, '+d.normen.length+' Prüfgrundlagen)'}catch(e){xErr(m,e)}
 });
