@@ -54,6 +54,11 @@ dem Ort.
 werden sie unter „Prüf- und Bewertungsgrundlagen“ angekreuzt. Offline gilt die
 eingebaute Standardliste (`DEFNB`) bzw. die geladene Exportdatei.
 
+Bausteine mit gleichem Titel (z. B. mehrere Varianten „Sichtprüfung (VT)“ oder
+„Durchstrahlungsprüfung (RT)“, auch gruppenübergreifend) schließen sich aus: Beim
+Anhaken einer Variante wird die bisher gewählte automatisch abgewählt. Wird dadurch
+keine RT-Variante einer Gruppe mehr gewählt, entfallen auch deren RT-Vereinbarungen.
+
 ## Offline-Nutzung
 
 Export, Import und Änderungen laufen über die eigene Seite **Datenabgleich** (mit ausführlicher Anleitung); sie umfassen immer alle drei Datenbanken.
