@@ -561,6 +561,8 @@ ontFix();document.body.classList.toggle('ont',MODE==='ont');if(MODE==='ont')$('h
 if(S.h&&S.h.nr==='M-361/10/26'&&S.h.datum==='2026-10-07')S=blankS();
 S.p=(S.p||[]).filter(x=>!((x.t==='Rundnaht DN 80, Wanddicke max. 10 mm'&&x.q==='20')||(x.t==='Erstellung Prüfbericht'&&!x.q&&!x.a)));
 S.n=(S.n||[]).map(x=>typeof x==='number'?'n'+String(x+1).padStart(2,'0'):String(x));
+// Abschlag Geräte/Technik gilt immer (Vorgabe 10 %); früher per Profil auf 0 gesetzte Werte entfernen
+if(S.k&&!S.k._zbMig){if(String(S.k.zBasAbz??'').trim()==='0')delete S.k.zBasAbz;S.k._zbMig=1}
 const K=k=>{const v=S.k[k];return v===undefined?String(KDEF[k]).replace('.',','):v};
 const save=()=>{try{localStorage.setItem(KEYS[MODE],JSON.stringify(S))}catch(e){}};
 
@@ -998,12 +1000,12 @@ function profUse(g,quiet){const pr=PROFILES[g];if(!pr)return;const n=[],W=Object
  // Stundensätze immer aus den aktuellen Positionen der Gruppe (Abschnitt „Stundensätze“), nicht aus dem gespeicherten Profil
  {const sp=CAT.filter(c=>catGrp(c)===g&&(c[4]||'')==='Stundensätze'&&Number(c[3])>0),tm=sp.find(c=>/Prüfteam/i.test(c[1])),one=sp.find(c=>/Prüfer/i.test(c[1])&&!/Prüfteam/i.test(c[1]));
   if(tm)['stdTrupp','umkPT'].forEach(k=>{if(k in W)W[k]=Number(tm[3])});if(one)['stdPruef','umkP1'].forEach(k=>{if(k in W)W[k]=Number(one[3])})}
- Object.entries(W).forEach(([k,v])=>{if(k in SEGDEF){S.k[k]=String(v);return}if(!(k in KDEF))return;const s=typeof v==='number'?(Number.isInteger(v)?String(v):v.toFixed(2).replace('.',',')):String(v);S.k[k]=s;const i=document.querySelector('[data-k="'+k+'"]');if(i)i.value=s;n.push(k)});
+ Object.entries(W).forEach(([k,v])=>{if(k in SEGDEF){S.k[k]=String(v);return}if(!(k in KDEF)||PFSKIP.includes(k))return;const s=typeof v==='number'?(Number.isInteger(v)?String(v):v.toFixed(2).replace('.',',')):String(v);S.k[k]=s;const i=document.querySelector('[data-k="'+k+'"]');if(i)i.value=s;n.push(k)});
  const np=0; // Profile übernehmen nur Konditionen – Positionen werden nicht eingefügt
  ontFix();wzSync();kmSel();renderSegs();gebCheck();save();calc();preview();PFLAST=np;if(quiet)return;const m=$('profmsg');m.className='msg';m.textContent='Konditionen für '+g+' übernommen ('+n.length+' Werte'+(np?', '+nPos(np)+' eingefügt':'')+(pr.werte.umk==='1'?', Umkreisregelung an':'')+(pr.werte.vm==='1'?', Hinweis Verbrauchsmaterial an':'')+').'}
 $('profbtn').addEventListener('click',()=>profUse(profGroup()));
 /* Konditionen-Profile: frei wählbar, in der App speicherbar (nur Konditionen, keine Positionen) */
-const PFSKIP=['absender','bueroName','bueroOrt','bueroTel','bueroMail','mwst'],PFSEG=['muh','umk','vm','mus'];
+const PFSKIP=['absender','bueroName','bueroOrt','bueroTel','bueroMail','mwst','zBasAbz'],PFSEG=['muh','umk','vm','mus'];
 const pfCan=()=>!!PFCOL&&PCAN&&!XLOCAL;
 function pfUI(){const sel=$('pfsel');if(!sel)return;const names=Object.keys(PROFILES).filter(g=>g!=='ONTRAS').sort((a,b)=>a.localeCompare(b,'de')),cur=S.prof&&PROFILES[S.prof]?S.prof:'';
  sel.innerHTML='<option value="">– kein festes Profil –</option>'+names.map(g=>'<option value="'+esc(g)+'"'+(g===cur?' selected':'')+'>'+esc(g)+'</option>').join('');
