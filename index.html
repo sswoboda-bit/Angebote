@@ -120,6 +120,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 .pos input.ab{margin-top:4px;font-size:13px;min-height:30px;padding:3px 8px;color:var(--mute)}
 .pos input.ab:focus{color:var(--ink)}
 .pos .dopl{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-top:4px;cursor:pointer}.dopl[hidden]{display:none}.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}body.nodata #pv,body.nodata #go,body.nodata #pvbtn{display:none!important}body:not(.nodata) #nodatahint{display:none}.syncgrid{display:grid;gap:16px;max-width:1100px}.steps{margin:0;padding-left:22px}.steps li{margin:0 0 10px;line-height:1.5}.steps li:last-child{margin-bottom:0}.mzt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.mzt td{padding:8px 4px;border-bottom:1px solid var(--line)}.mzt td.r{text-align:right;white-space:nowrap}.mzt tr.tot td{font-weight:700;font-size:20px;border-bottom:0;border-top:2px solid var(--ink)}.mzt tr.neg td{color:var(--err,#c33)}.pos .dopl input{width:16px;min-height:16px;height:16px;accent-color:var(--acc)}.pos .dopmsg{display:block;font-size:12px;color:var(--acc2)}
+.jump{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:4px 6px;background:var(--bg);padding:8px 0;margin:0 0 14px;border-bottom:1px solid var(--line)}.jump a{padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:13px;background:var(--panel)}.jump a:hover{border-color:var(--acc)}main .sec{scroll-margin-top:56px}.mini{padding:2px 8px!important;font-size:12px!important;margin-left:8px;vertical-align:middle}.kcard{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--in)}.kcard[hidden]{display:none}#kcardtxt{white-space:pre-line;line-height:1.4}.kcol [data-kf]{display:none!important}#optd>summary{cursor:pointer;font-size:13px;font-weight:500}
 .segs{display:flex;flex-wrap:wrap;gap:12px 24px;margin:14px 0 4px}.segs>.wide{flex-basis:100%}.seglab{display:block;font-size:13px;font-weight:500;margin-bottom:4px}.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:38px;font-size:14px;padding:0 12px;background:var(--in)}.seg button+button{border-left:1px solid var(--line)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
 .dd{position:fixed;z-index:60;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.25);overflow:auto;padding:4px 0}
 .dd div{padding:3px 10px;cursor:pointer;line-height:1.25;font-size:.92em}.dd div b{display:flex;gap:10px;font-weight:600}.dd div b i{margin-left:auto;font-style:normal;font-weight:400;white-space:nowrap;color:var(--mute)}.dd div span{display:block;font-size:.85em;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -136,23 +137,25 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <p>Felder ausfüllen, Positionen eintragen, fertig. Das Word-Angebot kommt direkt in der neuen TÜV-AUSTRIA-Vorlage.</p>
 </header>
 
-<section class="sec">
-<h2>Kunde</h2>
+<nav class="jump" id="jump" aria-label="Abschnitte"><a href="#s_kunde">Kunde</a><a href="#s_ang">Angebot</a><a href="#s_leist">Leistungen</a><a href="#s_norm">Prüfgrundlagen</a><a href="#s_kond">Konditionen</a></nav>
+<section class="sec" id="s_kunde">
+<h2>Kunde <button type="button" class="ghost mini" id="kcolbtn" hidden>Adresse einklappen</button></h2>
 <div class="grid">
 <div class="w2" id="kpickw" hidden><label for="kpick">Aus Kundendatenbank übernehmen</label><input id="kpick" list="kdl" placeholder="Firma oder Ort eintippen und auswählen …" autocomplete="off"><datalist id="kdl"></datalist></div>
-<div class="w2"><label for="firma">Firma</label><input id="firma" placeholder="z. B. Musterbau GmbH"></div>
-<div><label for="anrede">Anrede</label><select id="anrede"><option>Herr</option><option>Frau</option><option value="">keine</option></select></div>
-<div><label for="vorname">Vorname</label><input id="vorname" placeholder="z. B. Max"></div>
-<div><label for="nachname">Nachname</label><input id="nachname" placeholder="z. B. Mustermann"></div>
-<div><label for="str">Straße</label><input id="str" placeholder="z. B. Musterstraße 1"></div>
-<div><label for="ort">PLZ Ort</label><input id="ort" placeholder="z. B. 39104 Magdeburg"></div>
-<div><label for="land">Land (nur bei Ausland)</label><input id="land" placeholder="leer = Deutschland"></div>
-<div><label for="tel">Telefon</label><input id="tel" placeholder="z. B. +49 391 1234567"></div>
-<div class="w2"><label for="mail">E-Mail</label><input id="mail" type="email" placeholder="z. B. max.mustermann@musterbau.de"></div>
+<div class="w2 kcard" id="kcard" hidden><div id="kcardtxt"></div><button type="button" class="ghost mini" id="kedit">bearbeiten</button></div>
+<div data-kf class="w2"><label for="firma">Firma</label><input id="firma" placeholder="z. B. Musterbau GmbH"></div>
+<div data-kf><label for="anrede">Anrede</label><select id="anrede"><option>Herr</option><option>Frau</option><option value="">keine</option></select></div>
+<div data-kf><label for="vorname">Vorname</label><input id="vorname" placeholder="z. B. Max"></div>
+<div data-kf><label for="nachname">Nachname</label><input id="nachname" placeholder="z. B. Mustermann"></div>
+<div data-kf><label for="str">Straße</label><input id="str" placeholder="z. B. Musterstraße 1"></div>
+<div data-kf><label for="ort">PLZ Ort</label><input id="ort" placeholder="z. B. 39104 Magdeburg"></div>
+<div data-kf><label for="land">Land (nur bei Ausland)</label><input id="land" placeholder="leer = Deutschland"></div>
+<div data-kf><label for="tel">Telefon</label><input id="tel" placeholder="z. B. +49 391 1234567"></div>
+<div data-kf class="w2"><label for="mail">E-Mail</label><input id="mail" type="email" placeholder="z. B. max.mustermann@musterbau.de"></div>
 </div>
 </section>
 
-<section class="sec">
+<section class="sec" id="s_ang">
 <h2>Angebot &amp; Projekt</h2>
 <div class="grid">
 <div><label for="nr">Angebotsnummer</label><input id="nr" placeholder="M-___/11/26"></div>
@@ -164,13 +167,21 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <div class="w2"><label for="bv" id="bvlab">Bauvorhaben</label><textarea id="bv" placeholder="z. B. Neubau Gasleitung, Musterstraße 1, 39104 Magdeburg"></textarea></div>
 <div><label for="zeit" id="zeitlab">Ausführungszeitraum</label><input id="zeit" placeholder="z. B. 01.01.2027 bis 31.12.2027"></div>
 <div><label for="titel">Überschrift der Leistung</label><input id="titel" placeholder="Zerstörungsfreie Werkstoffprüfung"></div>
+<details class="w2" id="optd"><summary>Optionale Angaben (Zusatz zur Preisgültigkeit, zusätzlicher Text im Anschreiben)</summary><div class="grid" style="margin-top:12px">
 <div class="w2"><label for="zusatz">Zusatz zur Preisgültigkeit (optional)</label><input id="zusatz" placeholder="z. B. Für Leistungen ab 01.01.2027 erhöhen sich die Preise um 8 %."></div>
 <div class="w2"><span class="seglab">Zusätzlicher Text im Anschreiben (z. B. Austausch eines Angebots)</span><div class="seg"><button type="button" data-seg="hw" data-v="0">aus</button><button type="button" data-seg="hw" data-v="1">an</button></div></div>
 <div class="w2" id="hinweisw" hidden><label for="hinweis">Text (steht als eigener Absatz nach der Einleitung)</label><textarea id="hinweis" placeholder="z. B. Dieses Angebot ersetzt unser Angebot Nr. … vom …."></textarea></div>
+</div></details>
+</div>
+<p class="grp" style="margin-top:18px">Absender</p>
+<div class="segs">
+<div><span class="seglab">Technische und organisatorische Ausführung</span><div class="seg" id="stseg"></div></div>
+<div><span class="seglab">Kaufmännische Ausführung / Unterzeichner</span><div class="seg" id="sigseg"></div></div>
+<div><span class="seglab">Unterschrift einfügen</span><div class="seg"><button type="button" data-seg="sigImg" data-v="1">mit Unterschrift</button><button type="button" data-seg="sigImg" data-v="0">ohne</button></div></div>
 </div>
 </section>
 
-<section class="sec">
+<section class="sec" id="s_leist">
 <h2>Leistungen <small>Text aus der Liste wählen oder frei schreiben</small></h2>
 <div class="nont" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><label for="pgsel" style="margin:0">Positionen anzeigen für</label><select id="pgsel" style="width:auto;min-width:200px"><option value="">Alle Gruppen</option></select><span class="hint" style="margin:0">Prüfbericht, Tages- und Stundensätze stehen in der Gruppe „Allgemein“.</span></div>
 <p class="hint">Menge leer lassen = Bedarfsposition (steht im Angebot, zählt nicht zur Summe).</p>
@@ -179,7 +190,13 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <datalist id="cat"></datalist><div id="catlists" hidden></div><datalist id="abl"></datalist>
 </section>
 
-<section class="sec">
+<section class="sec" id="s_norm">
+<h2>Prüf- und Bewertungsgrundlagen</h2>
+<p class="hint">Haken setzen für jede Zeile, die in die Normentabelle soll. Die Liste pflegst du im Reiter „Prüfgrundlagen“.</p>
+<div id="norm"></div>
+</section>
+
+<section class="sec" id="s_kond">
 <h2>Konditionen</h2>
 <p class="hint">Vorgaben sind eingetragen – nur ändern, was beim Kunden abweicht. Leere Felder entfallen im Angebot.</p>
 <div id="pfw"><div class="nont"><label for="pfsel">Konditionen-Profil</label><select id="pfsel"><option value="">– kein festes Profil –</option></select></div><button type="button" id="pfsave" class="ghost nont" hidden>Als Profil speichern …</button><button type="button" id="pfdel" class="ghost nont" hidden>Profil löschen</button><button type="button" class="ghost" id="kclr">Eingaben bei Konditionen löschen</button><span id="pfnew" class="nont" hidden><input id="pfname" placeholder="Name, z. B. Stadtgebiet Magdeburg" aria-label="Name des Profils"><button type="button" id="pfok" class="pri">Speichern</button><button type="button" id="pfcancel" class="ghost">Abbrechen</button></span><span class="msg nont" id="pfmsg" role="status"></span><span class="msg" id="kclrmsg" role="status"></span></div>
@@ -194,9 +211,6 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 </div>
 <div class="nont" id="vmseg"><span class="seglab">Hinweis Verbrauchsmaterial und Filme</span><div class="seg"><button type="button" data-seg="vm" data-v="0">aus</button><button type="button" data-seg="vm" data-v="1">an</button></div></div>
 <div><span class="seglab">Einsatzzeit (Mindestumsatz / Tagessatz)</span><div class="seg"><button type="button" data-seg="muh" data-v="6">6 Stunden</button><button type="button" data-seg="muh" data-v="8">8 Stunden</button><button type="button" data-seg="muh" data-v="10">10 Stunden</button></div></div>
-<div><span class="seglab">Technische und organisatorische Ausführung</span><div class="seg" id="stseg"></div></div>
-<div><span class="seglab">Kaufmännische Ausführung / Unterzeichner</span><div class="seg" id="sigseg"></div></div>
-<div><span class="seglab">Unterschrift einfügen</span><div class="seg"><button type="button" data-seg="sigImg" data-v="1">mit Unterschrift</button><button type="button" data-seg="sigImg" data-v="0">ohne</button></div></div>
 </div>
 <details><summary>Weitere Konditionen (Zuschläge, Auslöse, Absagen …)</summary><div class="grid" id="kmore" style="margin-top:12px"></div></details>
 <div class="row" id="kdefw" hidden style="margin-top:14px"><button type="button" id="kdefsave">Aktuelle Werte als Standard-Vorgabe speichern</button><span class="msg" id="kdefmsg" role="status"></span></div>
@@ -204,11 +218,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <ul class="zp" id="zp"></ul>
 </section>
 
-<section class="sec">
-<h2>Prüf- und Bewertungsgrundlagen</h2>
-<p class="hint">Haken setzen für jede Zeile, die in die Normentabelle soll. Die Liste pflegst du im Reiter „Prüfgrundlagen“.</p>
-<div id="norm"></div>
-</section>
+
 </main>
 
 <aside>
@@ -537,6 +547,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(
 function load(){
  setTimeout(()=>{gebCheck();profUI()},0);fillCat();renderSigSeg();renderStSeg();
  HEAD.forEach(id=>$(id).value=S.h[id]??(id==='anrede'?'Herr':''));
+ $('optd').open=!!String(S.h.zusatz||'').trim()||(S.k.hw||'0')==='1';
  document.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;i.value=typeof KDEF[k]==='number'&&S.k[k]===undefined?String(KDEF[k]).replace('.',','):(S.k[k]??KDEF[k])});
  renderNormChk();kmSel();try{pfUI()}catch(e){}
  renderPos();calc();
@@ -556,7 +567,7 @@ function posStd(){const ont=curMode()==='ont',sp=ont?[]:S.p.filter(p=>p.t&&(p.a|
   else if(S.k[f]){S.k[k]='';delete S.k[f];if(i)i.value='';ch=true}});
  if(ch){wzSync();save()}}
 function calc(){
- posStd();let sum=0,n=0;
+ posStd();try{kcolUI()}catch(e){}let sum=0,n=0;
  document.querySelectorAll('#pos tr').forEach((tr,i)=>{const p=S.p[i];if(!p)return;const g=has(p.q)&&has(p.e)?Math.round(num(p.q)*num(p.e)*100)/100:null;if(g!=null)sum+=g;if(p.t)n++;tr.querySelector('.sum').textContent=g==null?(p.t?'Bedarf':''):eur(g)});
  const vat=Math.round(sum*num(K('mwst')))/100;
  const b=$('sum');b.textContent=eur(sum);b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),300);
@@ -1092,8 +1103,13 @@ function renderKL(){
 $('kq').addEventListener('input',()=>{KSHOW=100;renderKL()});
 $('kl').addEventListener('change',()=>{KSHOW=100;renderKL()});
 $('kmorebtn').addEventListener('click',()=>{KSHOW+=200;renderKL()});
+// Kunde: nach Übernahme aus der Datenbank als kompakte Adresskarte anzeigen
+function kcolUI(){const h=S.h||{},has1=!!String(h.firma||'').trim(),col=!!S.kcol&&has1;$('s_kunde').classList.toggle('kcol',col);$('kcard').hidden=!col;$('kcolbtn').hidden=col||!has1;
+ if(col)$('kcardtxt').textContent=[h.firma,[h.anrede,h.vorname,h.nachname].filter(Boolean).join(' '),h.str,h.ort,h.land,[h.tel,h.mail].filter(Boolean).join(' · ')].filter(x=>x&&String(x).trim()).join('\n')}
+$('kedit').addEventListener('click',()=>{S.kcol=0;save();kcolUI();$('firma').focus()});
+$('kcolbtn').addEventListener('click',()=>{S.kcol=1;save();kcolUI()});
 function useKunde(k){
- const v={firma:k.firma||'',str:k.strasse||'',ort:[k.plz,k.ort].filter(Boolean).join(' '),land:k.land||'',vorname:k.vorname||'',nachname:k.nachname||'',tel:k.tel||'',mail:k.mail||''};
+ S.kcol=1; const v={firma:k.firma||'',str:k.strasse||'',ort:[k.plz,k.ort].filter(Boolean).join(' '),land:k.land||'',vorname:k.vorname||'',nachname:k.nachname||'',tel:k.tel||'',mail:k.mail||''};
  v.anrede=k.anrede||'';
  Object.entries(v).forEach(([f,x])=>{S.h[f]=x;$(f).value=x});
  S.sample=false;
