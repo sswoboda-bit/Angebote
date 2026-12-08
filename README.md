@@ -117,3 +117,7 @@ Summenbox ausgeblendet.
 Bei reinen Stundensätzen (ohne Tagessatz) bleibt der Mindestumsatz bestehen. In der App werden bei reinen
 Stunden- bzw. Tagessätzen auch die nicht mehr relevanten Felder ausgeblendet (Wartezeiten, Belehrung, Fahrten,
 Baustellenentwicklung, Erschwernis- und Prüfklasse-B-Zuschlag, Umkreisregelung, Verbrauchsmaterial-Hinweis).
+
+Stehen Stundensatz-Positionen (Abschnitt „Stundensätze“) mit Preis im Angebot, übernimmt die App deren Preise
+automatisch in die Konditionen „Stundensatz Prüfteam“ bzw. „Stundensatz je Prüfer“ (Felder dann gesperrt);
+Wartezeit und Belehrung werden daraus wie gewohnt abgeleitet.
