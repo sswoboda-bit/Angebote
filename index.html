@@ -544,9 +544,12 @@ function renderPos(){
 // Stundensätze in den Konditionen = Preise der Stundensatz-Positionen im Angebot (Prüfteam bzw. einzelner Prüfer)
 function posStd(){const ont=curMode()==='ont',sp=ont?[]:S.p.filter(p=>p.t&&(p.a||'')==='Stundensätze'&&has(p.e)),T=/Prüfteam|Prüftrupp/i,
   tm=sp.find(p=>T.test(p.t)),one=sp.find(p=>/Prüfer/i.test(p.t)&&!T.test(p.t));let ch=false;
- // Feld ist nur Anzeige: Wert nur, wenn eine Stundensatz-Position mit Preis im Angebot steht, sonst leer
- if(ont)return;[['stdTrupp',tm],['stdPruef',one]].forEach(([k,p])=>{const i=$('k_'+k);if(i){i.readOnly=true;i.classList.add('frompos');i.placeholder='aus Positionen';i.title='Grundlage für die Berechnung der Zuschläge. Wird aus der Stundensatz-Position unter „Leistungen“ übernommen – Preis dort eintragen'}
-  if(p?num(K(k))!==num(p.e)||!has(K(k)):has(K(k))){S.k[k]=p?String(p.e):'';if(i)i.value=S.k[k];ch=true}});
+ // Mit Stundensatz-Position (mit Preis): Wert daraus, Feld gesperrt. Ohne: frei eintragbar, Vorgabe leer (leer = nicht im Angebot)
+ if(ont)return;[['stdTrupp',tm],['stdPruef',one]].forEach(([k,p])=>{const i=$('k_'+k),f='_pos_'+k;
+  if(S.k[k]===undefined){S.k[k]='';if(i)i.value='';ch=true}
+  if(i){i.readOnly=!!p;i.classList.toggle('frompos',!!p);i.placeholder='leer = nicht im Angebot';i.title=p?'Aus der Stundensatz-Position unter „Leistungen“ übernommen – Preis dort ändern':'Grundlage für die Berechnung der Zuschläge – frei eintragbar, leer = wird im Angebot nicht genannt'}
+  if(p){if(!S.k[f]||!has(K(k))||num(K(k))!==num(p.e)){S.k[k]=String(p.e);S.k[f]=1;if(i)i.value=S.k[k];ch=true}}
+  else if(S.k[f]){S.k[k]='';delete S.k[f];if(i)i.value='';ch=true}});
  if(ch){wzSync();save()}}
 function calc(){
  posStd();let sum=0,n=0;
