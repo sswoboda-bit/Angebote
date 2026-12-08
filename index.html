@@ -913,14 +913,14 @@ function profUse(g,quiet){const pr=PROFILES[g];if(!pr)return;const n=[],W=Object
  {const sp=CAT.filter(c=>catGrp(c)===g&&(c[4]||'')==='Stundensätze'&&Number(c[3])>0),tm=sp.find(c=>/Prüfteam/i.test(c[1])),one=sp.find(c=>/Prüfer/i.test(c[1])&&!/Prüfteam/i.test(c[1]));
   if(tm)['stdTrupp','umkPT'].forEach(k=>{if(k in W)W[k]=Number(tm[3])});if(one)['stdPruef','umkP1'].forEach(k=>{if(k in W)W[k]=Number(one[3])})}
  Object.entries(W).forEach(([k,v])=>{if(k in SEGDEF){S.k[k]=String(v);return}if(!(k in KDEF))return;const s=typeof v==='number'?(Number.isInteger(v)?String(v):v.toFixed(2).replace('.',',')):String(v);S.k[k]=s;const i=document.querySelector('[data-k="'+k+'"]');if(i)i.value=s;n.push(k)});
- let np=0;if(Array.isArray(pr.positionen)){pr.positionen.forEach(x=>{if(!x||!x.t)return;if(S.p.some(p=>p.t===x.t&&(p.a||'')===(x.a||'')))return;S.p.push({t:String(x.t),u:String(x.u||'Stück'),q:'',e:String(x.e||''),a:String(x.a||''),g:String(x.g||''),dop:0});np++});if(np){S.p=S.p.filter(p=>p.t);renderPos();renderNormChk()}}
+ const np=0; // Profile übernehmen nur Konditionen – Positionen werden nicht eingefügt
  ontFix();wzSync();kmSel();renderSegs();gebCheck();save();calc();preview();PFLAST=np;if(quiet)return;const m=$('profmsg');m.className='msg';m.textContent='Konditionen für '+g+' übernommen ('+n.length+' Werte'+(np?', '+nPos(np)+' eingefügt':'')+(pr.werte.umk==='1'?', Umkreisregelung an':'')+(pr.werte.vm==='1'?', Hinweis Verbrauchsmaterial an':'')+').'}
 $('profbtn').addEventListener('click',()=>profUse(profGroup()));
-/* Konditionen-Profile: frei wählbar, in der App speicherbar (Konditionen + Positionen ohne Mengen) */
+/* Konditionen-Profile: frei wählbar, in der App speicherbar (nur Konditionen, keine Positionen) */
 const PFSKIP=['absender','bueroName','bueroOrt','bueroTel','bueroMail','mwst'],PFSEG=['muh','umk','vm','mus'];
 const pfCan=()=>!!PFCOL&&PCAN&&!XLOCAL;
 function pfUI(){const sel=$('pfsel');if(!sel)return;const names=Object.keys(PROFILES).filter(g=>g!=='ONTRAS').sort((a,b)=>a.localeCompare(b,'de')),cur=S.prof&&PROFILES[S.prof]?S.prof:'';
- sel.innerHTML='<option value="">– kein festes Profil –</option>'+names.map(g=>'<option value="'+esc(g)+'"'+(g===cur?' selected':'')+'>'+esc(g)+(Array.isArray(PROFILES[g].positionen)&&PROFILES[g].positionen.length?' (mit '+nPos(PROFILES[g].positionen.length)+')':'')+'</option>').join('');
+ sel.innerHTML='<option value="">– kein festes Profil –</option>'+names.map(g=>'<option value="'+esc(g)+'"'+(g===cur?' selected':'')+'>'+esc(g)+'</option>').join('');
  $('pfsave').hidden=!pfCan();$('pfdel').hidden=!(pfCan()&&cur&&cur!=='Spie VT');if(!pfCan())$('pfnew').hidden=true}
 const nPos=n=>n+(n===1?' Position':' Positionen');
 const pfMsg=(t,err)=>{const m=$('pfmsg');m.className='msg'+(err?' err':'');m.textContent=t};
@@ -934,9 +934,8 @@ $('pfok').addEventListener('click',async()=>{const name=$('pfname').value.trim()
  const ex=PROFILES[name];if(ex&&PFARM!==name){PFARM=name;pfMsg('Profil „'+name+'“ gibt es schon – nochmal auf „Speichern“ klicken zum Überschreiben.');return}PFARM='';
  const werte={};new Set([...document.querySelectorAll('[data-k]')].map(i=>i.dataset.k)).forEach(k=>{if(!PFSKIP.includes(k)&&k in KDEF)werte[k]=String(K(k))});
  PFSEG.forEach(k=>werte[k]=String(S.k[k]===undefined?SEGDEF[k]:S.k[k]));
- const positionen=S.p.filter(p=>p.t).map(p=>({t:p.t,u:p.u||'Stück',e:p.e||'',a:p.a||'',g:p.g||''}));
  const id=ex&&ex.id?ex.id:(name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80)||'profil')+(ex?'':'-'+Date.now().toString(36));
- try{$('pfok').disabled=true;await PFCOL.doc(id).set({gruppe:name,werte,positionen,quelle:'In der App gespeichert',stand:new Date().toISOString()});S.prof=name;save();$('pfnew').hidden=true;pfMsg('Profil „'+name+'“ gespeichert ('+Object.keys(werte).length+' Werte, '+nPos(positionen.length)+').')}
+ try{$('pfok').disabled=true;await PFCOL.doc(id).set({gruppe:name,werte,quelle:'In der App gespeichert',stand:new Date().toISOString()});S.prof=name;save();$('pfnew').hidden=true;pfMsg('Profil „'+name+'“ gespeichert ('+Object.keys(werte).length+' Werte).')}
  catch(err){pfMsg('Speichern nicht möglich ('+(err&&err.code||err)+').',1)}finally{$('pfok').disabled=false}});
 $('pfdel').addEventListener('click',async()=>{const g=S.prof,pr=PROFILES[g];if(!pr||!pr.id)return;if(PFARM!=='del:'+g){PFARM='del:'+g;pfMsg('Profil „'+g+'“ wirklich löschen? Nochmal auf „Profil löschen“ klicken.');return}PFARM='';
  try{await PFCOL.doc(pr.id).delete();S.prof='';save();pfMsg('Profil „'+g+'“ gelöscht. Die Werte in diesem Angebot bleiben stehen.')}catch(err){pfMsg('Löschen nicht möglich ('+(err&&err.code||err)+').',1)}});

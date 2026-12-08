@@ -82,9 +82,9 @@ Export, Import und Änderungen laufen über die eigene Seite **Datenabgleich** (
 ## Konditionen-Profile und Mindestumsatz-Staffel
 
 Unter „Konditionen“ gibt es die Auswahl „Konditionen-Profil“ (Vorgabe: kein festes Profil). Mit „Als Profil speichern …“
-werden die aktuellen Konditionen, die Schalter (Einsatzzeit, Staffel, Umkreis, Verbrauchsmaterial) und die
-Positionen des Angebots (ohne Mengen) unter einem Namen gespeichert, z. B. „Stadtgebiet Magdeburg“. Wählt man das
-Profil später aus, werden Werte übernommen und fehlende Positionen eingefügt. Speichern und Löschen gehen nur online.
+werden die aktuellen Konditionen und die Schalter (Einsatzzeit, Staffel, Umkreis, Verbrauchsmaterial) unter einem
+Namen gespeichert, z. B. „Stadtgebiet Magdeburg“. Wählt man das Profil später aus, werden nur diese Konditionen
+übernommen – Positionen unter „Leistungen“ bleiben unverändert. Speichern und Löschen gehen nur online.
 
 Je Kundengruppe kann ein Konditionen-Profil in der Datenbank liegen (Collection `profile`, z. B. `SpieVT`).
 Ist die Gruppe gewählt, erscheint unter „Konditionen“ der Knopf „Konditionen für … übernehmen“; er trägt die
