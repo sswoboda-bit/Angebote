@@ -120,6 +120,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 .pos input.ab{margin-top:4px;font-size:13px;min-height:30px;padding:3px 8px;color:var(--mute)}
 .pos input.ab:focus{color:var(--ink)}
 .pos .dopl{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-top:4px;cursor:pointer}.dopl[hidden]{display:none}.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}body.nodata #pv,body.nodata #go,body.nodata #pvbtn{display:none!important}body:not(.nodata) #nodatahint{display:none}.syncgrid{display:grid;gap:16px;max-width:1100px}.steps{margin:0;padding-left:22px}.steps li{margin:0 0 10px;line-height:1.5}.steps li:last-child{margin-bottom:0}.mzt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.mzt td{padding:8px 4px;border-bottom:1px solid var(--line)}.mzt td.r{text-align:right;white-space:nowrap}.mzt tr.tot td{font-weight:700;font-size:20px;border-bottom:0;border-top:2px solid var(--ink)}.mzt tr.neg td{color:var(--err,#c33)}.pos .dopl input{width:16px;min-height:16px;height:16px;accent-color:var(--acc)}.pos .dopmsg{display:block;font-size:12px;color:var(--acc2)}
+.nrow{display:grid;grid-template-columns:minmax(170px,1fr) 2fr;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.nrow select{width:100%}.nfull{grid-column:2;font-size:12px;color:var(--mute);line-height:1.35}.nsug{display:inline-block;margin-left:8px;font-style:normal;font-size:11px;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:0 6px}@media(max-width:600px){.nrow{grid-template-columns:1fr}.nfull{grid-column:1}}
 .jump{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:4px 6px;background:var(--bg);padding:8px 0;margin:0 0 14px;border-bottom:1px solid var(--line)}.jump a{padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:13px;background:var(--panel)}.jump a:hover{border-color:var(--acc)}main .sec{scroll-margin-top:56px}.mini{padding:2px 8px!important;font-size:12px!important;margin-left:8px;vertical-align:middle}.kcard{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--in)}.kcard[hidden]{display:none}#kcardtxt{white-space:pre-line;line-height:1.4}.kcol [data-kf]{display:none!important}#optd>summary{cursor:pointer;font-size:13px;font-weight:500}
 .segs{display:flex;flex-wrap:wrap;gap:12px 24px;margin:14px 0 4px}.segs>.wide{flex-basis:100%}.seglab{display:block;font-size:13px;font-weight:500;margin-bottom:4px}.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:38px;font-size:14px;padding:0 12px;background:var(--in)}.seg button+button{border-left:1px solid var(--line)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
 .dd{position:fixed;z-index:60;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.25);overflow:auto;padding:4px 0}
@@ -482,7 +483,26 @@ const nMode=()=>curMode()==='ont'?'ONTRAS':'DIN';
 const nOff=r=>{const og=r.gruppe==='ONTRAS'?'ONTRAS':'DIN';return og===nMode()?'':(og==='ONTRAS'?'Nur bei ONTRAS-Angeboten wählbar (Gruppe der Leistungen auf „ONTRAS“).':'Bei ONTRAS-Angeboten nicht wählbar – dort gelten die ONTRAS-Prüfgrundlagen.')};
 const nTi=r=>String(r.titel||'').replace(/:\s*$/,'').trim().toLowerCase();let NSWAP='';
 const isRT=r=>/^Durchstrahlungsprüfung \(RT\)/i.test(String(r.titel||''));
-function renderNormChk(){if(S){const ok=new Set(NROWS.filter(r=>!nOff(r)).map(r=>r.id));S.n=S.n.filter(id=>ok.has(id)||!NROWS.some(r=>r.id===id))}let g='';$('norm').innerHTML=NROWS.filter(r=>!nOff(r)).sort(nSort).map(r=>{const t=String(r.text||''),hd=r.gruppe!==g?'<p class="grp">'+esc(r.gruppe||'Ohne Gruppe')+'</p>':'';g=r.gruppe;const off=nOff(r),bl=off||nBlocked(r);return hd+'<label class="chk"'+(bl?' style="opacity:.5;cursor:not-allowed"':'')+'><input type="checkbox" data-nb="'+esc(r.id)+'"'+(S&&S.n.includes(r.id)?' checked':'')+(bl?' disabled':'')+'><div><b>'+esc(String(r.titel).replace(/:$/,''))+'</b><span>'+(off?esc(off):bl?'Nicht zusammen mit „'+esc(bl)+'“ wählbar – beide regeln die RT-Ausführung.':esc(t.split('\n')[0].slice(0,140))+(t.length>140?' …':''))+'</span></div></label>'}).join('')||'<p class="hint">Keine Prüfgrundlagen angelegt.</p>';if(NSWAP)$('norm').insertAdjacentHTML('afterbegin','<p class="msg">'+esc(NSWAP)+'</p>')}
+// Kurzbezeichnung einer Variante (für die Auswahl je Prüfverfahren)
+function nVar(r){const t=String(r.text||''),p=[];if(r.gruppe&&r.gruppe!=='DIN EN')p.push(r.gruppe);let m=t.match(/Prüfklasse ((?:A bzw\. B)|[^,.;]+)/);
+ if(m)p.push('Prüfklasse '+m[1].replace(/ nach Vorgabe des Auftraggebers/,' nach Vorgabe AG').trim());
+ if(/Mindestanzahl der Aufnahmen[^.]*Prüfklasse A/.test(t))p.push('Aufnahmen nach Klasse A');
+ m=t.match(/Zulässigkeitsgrenze (\d+)/);if(m)p.push('ZG '+m[1]);else if(/Zulässigkeitsgrenze nach Vorgabe/.test(t))p.push('ZG nach Vorgabe AG');
+ m=t.match(/Bewertungsgruppe ([A-D])\b/);if(m)p.push('BG '+m[1]+(/Bewertungsgruppe [A-D] nach Vorgabe/.test(t)?' (Kundenvorgabe)':''));else if(/Bewertungsgruppe nach Vorgabe/.test(t))p.push('BG nach Vorgabe AG');
+ return p.length?p.join(' · '):t.slice(0,70)+(t.length>70?' …':'')}
+// Prüfverfahren, die zu den Positionen im Angebot passen (Hinweis, keine automatische Auswahl)
+function nSuggest(){const s=new Set(),add=t=>s.add(t.toLowerCase());(S&&S.p||[]).filter(p=>p.t).forEach(p=>{const a=(p.a||'')+' '+p.t;
+ if(/Durchstrahlung|\bRT\b/i.test(a))add('Durchstrahlungsprüfung (RT)');if(/Sichtprüfung|\bVT\b/i.test(a))add('Sichtprüfung (VT)');if(/Vakuum/i.test(a))add('Vakuumprüfung (VK)');
+ if(/Ultraschall/i.test(p.a||''))add('Ultraschallprüfung (UT)');if(/Magnetpulver|\bMT\b/i.test(a))add('Magnetpulverprüfung (MT)');if(/Farbeindring|\bPT\b/i.test(a))add('Farbeindringprüfung (PT)')});return s}
+function renderNormChk(){if(S){const ok=new Set(NROWS.filter(r=>!nOff(r)).map(r=>r.id));S.n=S.n.filter(id=>ok.has(id)||!NROWS.some(r=>r.id===id))}
+ const vis=NROWS.filter(r=>!nOff(r)).sort(nSort),groups=[],by=new Map(),sug=S?nSuggest():new Set();
+ vis.forEach(r=>{const key=nKind(r)?'#'+r.id:nTi(r);if(!by.has(key)){const g={key,rows:[]};by.set(key,g);groups.push(g)}by.get(key).rows.push(r)});
+ const cb=r=>{const t=String(r.text||''),bl=nBlocked(r),hint=!(S&&S.n.includes(r.id))&&sug.has(nTi(r))?'<em class="nsug">passt zu deinen Positionen</em>':'';return '<label class="chk"'+(bl?' style="opacity:.5;cursor:not-allowed"':'')+'><input type="checkbox" data-nb="'+esc(r.id)+'"'+(S&&S.n.includes(r.id)?' checked':'')+(bl?' disabled':'')+'><div><b>'+esc(String(r.titel).replace(/:$/,''))+'</b>'+hint+'<span>'+(bl?'Nicht zusammen mit „'+esc(bl)+'“ wählbar – beide regeln die RT-Ausführung.':esc(t.split('\n')[0].slice(0,140))+(t.length>140?' …':''))+'</span></div></label>'};
+ $('norm').innerHTML=groups.map(g=>{if(g.rows.length<2)return cb(g.rows[0]);const r0=g.rows[0],sel=g.rows.find(r=>S&&S.n.includes(r.id)),hint=!sel&&sug.has(g.key)?'<em class="nsug">passt zu deinen Positionen</em>':'',seen={};
+  return '<div class="nrow"><div><b>'+esc(String(r0.titel).replace(/:$/,''))+'</b>'+hint+'</div><select data-nsel="'+esc(g.key)+'" aria-label="'+esc(r0.titel)+'"><option value="">– nicht im Angebot –</option>'+g.rows.map(r=>{let l=nVar(r);if(seen[l])l+=' ('+r.id+')';seen[l]=1;return '<option value="'+esc(r.id)+'"'+(sel===r?' selected':'')+' title="'+esc(r.text||'')+'">'+esc(l)+'</option>'}).join('')+'</select>'+(sel?'<span class="nfull">'+esc(String(sel.text||'').split('\n')[0].slice(0,200))+(String(sel.text||'').length>200?' …':'')+'</span>':'')+'</div>'}).join('')||'<p class="hint">Keine Prüfgrundlagen angelegt.</p>';
+ if(NSWAP)$('norm').insertAdjacentHTML('afterbegin','<p class="msg">'+esc(NSWAP)+'</p>')}
+document.addEventListener('change',e=>{const c=e.target;if(!c.dataset||c.dataset.nsel===undefined)return;const key=c.dataset.nsel,rows=NROWS.filter(r=>!nKind(r)&&nTi(r)===key),cur=rows.find(r=>S.n.includes(r.id));
+ if(c.value)nbChange({dataset:{nb:c.value},checked:true});else if(cur)nbChange({dataset:{nb:cur.id},checked:false});NSWAP='';renderNormChk()});
 
 /* ---------- Konditionen */
 // Vorgabewerte der Konditionen (Preise) kommen aus der Datenbank (einstellungen/konditionen) bzw. der Datendatei
@@ -566,8 +586,9 @@ function posStd(){const ont=curMode()==='ont',sp=ont?[]:S.p.filter(p=>p.t&&(p.a|
   if(p){if(!S.k[f]||!has(K(k))||num(K(k))!==num(p.e)){S.k[k]=String(p.e);S.k[f]=1;if(i)i.value=S.k[k];ch=true}}
   else if(S.k[f]){S.k[k]='';delete S.k[f];if(i)i.value='';ch=true}});
  if(ch){wzSync();save()}}
+let NSUGK='';
 function calc(){
- posStd();try{kcolUI()}catch(e){}let sum=0,n=0;
+ posStd();{const k=[...nSuggest()].sort().join('|');if(k!==NSUGK){NSUGK=k;renderNormChk()}}try{kcolUI()}catch(e){}let sum=0,n=0;
  document.querySelectorAll('#pos tr').forEach((tr,i)=>{const p=S.p[i];if(!p)return;const g=has(p.q)&&has(p.e)?Math.round(num(p.q)*num(p.e)*100)/100:null;if(g!=null)sum+=g;if(p.t)n++;tr.querySelector('.sum').textContent=g==null?(p.t?'Bedarf':''):eur(g)});
  const vat=Math.round(sum*num(K('mwst')))/100;
  const b=$('sum');b.textContent=eur(sum);b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),300);
@@ -599,14 +620,16 @@ function toggleDop(i,on,box){const p=S.p[i],tr=box.closest('tr'),msg=tr.querySel
   p.dop=Number(d[3])||0;p.e=String((Math.round((num(p.e)||0)*100+p.dop*100)/100).toFixed(2)).replace('.',',');if(!String(p.t).endsWith(DOPSUF))p.t=String(p.t)+DOPSUF;dopNorm()}
  else{if(p.dop>0)p.e=String((Math.round((num(p.e)||0)*100-p.dop*100)/100).toFixed(2)).replace('.',',');p.dop=0;p.t=String(p.t).replace(DOPSUF,'')}
  renderPos();calc();save();preview()}
-document.addEventListener('change',e=>{const c=e.target;if(c.dataset&&c.dataset.dop!==undefined&&c.closest('#pos')){toggleDop(+c.closest('tr').dataset.i,c.checked,c);return}if(c.dataset.nb!==undefined){const i=c.dataset.nb,r=NROWS.find(x=>x.id===i);S.n=S.n.filter(x=>x!==i);const sw=[];NSWAP='';if(c.checked){const k=r&&nKind(r);if(k)S.n=S.n.filter(x=>{const o=NROWS.find(y=>y.id===x);return !(o&&nKind(o)&&nKind(o)!==k)});
+document.addEventListener('change',e=>{const c=e.target;if(c.dataset&&c.dataset.dop!==undefined&&c.closest('#pos')){toggleDop(+c.closest('tr').dataset.i,c.checked,c);return}if(c.dataset.nb!==undefined)nbChange(c)});
+// Prüfgrundlage an-/abwählen (Checkbox oder Auswahl je Verfahren); c = {dataset:{nb:id}, checked}
+function nbChange(c){const i=c.dataset.nb,r=NROWS.find(x=>x.id===i);S.n=S.n.filter(x=>x!==i);const sw=[];NSWAP='';if(c.checked){const k=r&&nKind(r);if(k)S.n=S.n.filter(x=>{const o=NROWS.find(y=>y.id===x);return !(o&&nKind(o)&&nKind(o)!==k)});
   // je Prüfverfahren nur eine Variante: gleicher Titel (z. B. zwei „Sichtprüfung (VT)“) schließt sich gegenseitig aus
   if(r&&!k)S.n=S.n.filter(x=>{const o=NROWS.find(y=>y.id===x);if(o&&!nKind(o)&&nTi(o)===nTi(r)){sw.push(o);return false}return true});S.n.push(i);
   if(sw.length)NSWAP='„'+String(r.titel).replace(/:$/,'')+'“: Variante gewechselt – je Prüfverfahren ist nur eine Variante wählbar.'}
  if(r&&isRT(r)&&c.checked)NROWS.filter(x=>x.gruppe===r.gruppe&&nKind(x)).forEach(x=>{if(!S.n.includes(x.id))S.n.push(x.id)});
  // RT-Vereinbarungen/Festlegungen einer Gruppe entfernen, wenn dort keine RT-Variante mehr gewählt ist
  [...new Set([r&&!c.checked&&isRT(r)?r.gruppe:null,...sw.filter(isRT).map(o=>o.gruppe)].filter(g=>g!==null))].forEach(g=>{if(!NROWS.some(x=>x.gruppe===g&&isRT(x)&&S.n.includes(x.id)))S.n=S.n.filter(x=>{const o=NROWS.find(y=>y.id===x);return !(o&&o.gruppe===g&&nKind(o))})});
- save();renderNormChk();preview()}});
+ save();renderNormChk();preview()}
 $('pos').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;addUndoClear();S.p.splice(+b.dataset.del,1);renderPos();calc();save()});
 // Rückgängig: direkt nach „Alle Positionen einfügen“ stellt ein zweiter Klick den vorherigen Stand wieder her
 let ADDUNDO=null;
