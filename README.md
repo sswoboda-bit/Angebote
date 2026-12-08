@@ -122,3 +122,6 @@ Stehen Stundensatz-Positionen (Abschnitt „Stundensätze“) mit Preis im Angeb
 automatisch in die Konditionen „Stundensatz Prüfteam“ bzw. „Stundensatz je Prüfer“ (Feld dann gesperrt). Ohne
 passende Position sind die Felder frei eintragbar (auch über ein Profil); Vorgabe ist leer. Wartezeit und Belehrung werden aus ihnen abgeleitet;
 im Angebot (Zuschlagsbasis, Tagessatz-Text) werden nur die eingetragenen Stundensätze genannt.
+
+Unter „Konditionen“ setzt „Eingaben bei Konditionen löschen“ (zweimal klicken) alle Konditionen und Schalter auf die
+Standard-Vorgaben zurück. Zahlungsziel und Gebiet der Anfahrtspauschale sind Auswahlfelder.

@@ -199,6 +199,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <div><span class="seglab">Unterschrift einfügen</span><div class="seg"><button type="button" data-seg="sigImg" data-v="1">mit Unterschrift</button><button type="button" data-seg="sigImg" data-v="0">ohne</button></div></div>
 </div>
 <details><summary>Weitere Konditionen (Zuschläge, Auslöse, Absagen …)</summary><div class="grid" id="kmore" style="margin-top:12px"></div></details>
+<div class="row" style="margin-top:14px"><button type="button" class="ghost" id="kclr">Eingaben bei Konditionen löschen</button><span class="msg" id="kclrmsg" role="status"></span></div>
 <div class="row" id="kdefw" hidden style="margin-top:14px"><button type="button" id="kdefsave">Aktuelle Werte als Standard-Vorgabe speichern</button><span class="msg" id="kdefmsg" role="status"></span></div>
 <p class="grp" style="margin-top:18px">Diese Zusatzpositionen kommen ins Angebot</p><p class="hint" id="sohint" hidden>Nur Stunden- bzw. Tagessätze im Angebot: Wartezeiten, Belehrungen, Fahrten zwischen Maßnahmen und Baustellenentwicklung sind im Stunden- bzw. Tagessatz enthalten und entfallen – ebenso die Texte zu Nahtpreisen (Erschwerniszuschlag, Umkreisregelung, Verbrauchsmaterial). Die zugehörigen Felder und Schalter sind ausgeblendet<span id="sohtag">. Bei Tagessätzen steht der Überstundenzuschlag im Tagessatz-Text, und die Absage bezieht sich auf den Tagessatz</span>.</p>
 <ul class="zp" id="zp"></ul>
@@ -498,8 +499,10 @@ const KF=[
 const ONTHIDE=['zPkB','wz2','bel','pausch','pauschGeb','stdTrupp','stdPruef','zBasAbz','z9','zHoehe'];
 // km-Sätze als Auswahl: fester Satz oder „nichts“ (Position entfällt)
 const KMSEL={kmPF:'1,90',kmLF:'2,20'};
-function kmSel(){Object.keys(KMSEL).forEach(k=>{const i=$('k_'+k);if(!i)return;const v=S.k[k]!==undefined?S.k[k]:K(k);let o=[...i.options].find(x=>x.value===''?!has(v):has(v)&&num(x.value)===num(v));if(!o){o=document.createElement('option');o.value=String(v);o.textContent=String(v);i.insertBefore(o,i.lastChild)}i.value=o.value})}
-const fld=k=>KMSEL[k[0]]?'<div><label for="k_'+k[0]+'">'+esc(k[1])+'</label><select id="k_'+k[0]+'" data-k="'+k[0]+'"><option value="'+KMSEL[k[0]]+'">'+KMSEL[k[0]]+'</option><option value="">nichts</option></select></div>':'<div'+(ONTHIDE.includes(k[0])?' class="nont"':'')+'><label for="k_'+k[0]+'">'+esc(k[1])+'</label><input id="k_'+k[0]+'" data-k="'+k[0]+'"'+(k[0]==='pauschGeb'?' placeholder="z. B. Stadtgebiet Magdeburg"':'')+(KTXT.includes(k[0])?'':' inputmode="decimal"')+'></div>';
+function kmSel(){Object.keys(TSEL).forEach(k=>{const i=$('k_'+k);if(!i)return;const v=String(K(k)??'')||(k==='zz'?TSEL.zz[0]:'');if(![...i.options].some(o=>o.value===v)){const o=document.createElement('option');o.value=o.textContent=v;i.appendChild(o)}i.value=v});Object.keys(KMSEL).forEach(k=>{const i=$('k_'+k);if(!i)return;const v=S.k[k]!==undefined?S.k[k]:K(k);let o=[...i.options].find(x=>x.value===''?!has(v):has(v)&&num(x.value)===num(v));if(!o){o=document.createElement('option');o.value=String(v);o.textContent=String(v);i.insertBefore(o,i.lastChild)}i.value=o.value})}
+// Auswahlfelder mit festen Texten (leerer Wert = „nichts“)
+const TSEL={zz:['14 Tage netto','10 Tage 2 % Skonto, 14 Tage netto'],pauschGeb:['','Stadtgebiet Magdeburg']};
+const fld=k=>TSEL[k[0]]?'<div><label for="k_'+k[0]+'">'+esc(k[1])+'</label><select id="k_'+k[0]+'" data-k="'+k[0]+'">'+TSEL[k[0]].map(o=>'<option value="'+esc(o)+'">'+esc(o||'nichts')+'</option>').join('')+'</select></div>':KMSEL[k[0]]?'<div><label for="k_'+k[0]+'">'+esc(k[1])+'</label><select id="k_'+k[0]+'" data-k="'+k[0]+'"><option value="'+KMSEL[k[0]]+'">'+KMSEL[k[0]]+'</option><option value="">nichts</option></select></div>':'<div'+(ONTHIDE.includes(k[0])?' class="nont"':'')+'><label for="k_'+k[0]+'">'+esc(k[1])+'</label><input id="k_'+k[0]+'" data-k="'+k[0]+'"'+(k[0]==='pauschGeb'?' placeholder="z. B. Stadtgebiet Magdeburg"':'')+(KTXT.includes(k[0])?'':' inputmode="decimal"')+'></div>';
 $('kmain').innerHTML=KF.filter(k=>k[2]).map(fld).join('');
 $('kmore').innerHTML=KF.filter(k=>!k[2]).map(fld).join('');
 // Feld „Mindestumsatz je Prüfeinsatz“ direkt unter den Schalter einheitlich/gestaffelt setzen
@@ -961,6 +964,13 @@ $('pfok').addEventListener('click',async()=>{const name=$('pfname').value.trim()
  catch(err){pfMsg('Speichern nicht möglich ('+(err&&err.code||err)+').',1)}finally{$('pfok').disabled=false}});
 $('pfdel').addEventListener('click',async()=>{const g=S.prof,pr=PROFILES[g];if(!pr||!pr.id)return;if(PFARM!=='del:'+g){PFARM='del:'+g;pfMsg('Profil „'+g+'“ wirklich löschen? Nochmal auf „Profil löschen“ klicken.');return}PFARM='';
  try{await PFCOL.doc(pr.id).delete();S.prof='';save();pfMsg('Profil „'+g+'“ gelöscht. Die Werte in diesem Angebot bleiben stehen.')}catch(err){pfMsg('Löschen nicht möglich ('+(err&&err.code||err)+').',1)}});
+// Alle Eingaben bei Konditionen verwerfen: zurück auf die Standard-Vorgaben (2x klicken zur Bestätigung)
+let KCLR=0;
+$('kclr').addEventListener('click',()=>{const m=$('kclrmsg');if(!KCLR){KCLR=1;m.className='msg';m.textContent='Alle Eingaben bei Konditionen auf die Standard-Vorgaben zurücksetzen? Zum Bestätigen nochmal klicken.';setTimeout(()=>{if(KCLR){KCLR=0;m.textContent=''}},6000);return}KCLR=0;
+ Object.keys(KDEF).forEach(k=>delete S.k[k]);PFSEG.forEach(k=>delete S.k[k]);Object.keys(S.k).filter(k=>k.startsWith('_pos_')).forEach(k=>delete S.k[k]);S.prof='';
+ document.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(k in KDEF)i.value=typeof KDEF[k]==='number'?String(KDEF[k]).replace('.',','):String(KDEF[k]??'')});
+ if(curMode()==='ont'){S.ontProf=0;ontAuto()}
+ try{kmSel();renderSegs();gebCheck();pfUI()}catch(e){}save();calc();preview();m.textContent='Konditionen auf die Standard-Vorgaben zurückgesetzt.'});
 // ONTRAS-Angebot: Konditionen aus dem Profil „ONTRAS“ einmal je neuem Entwurf automatisch übernehmen
 function ontAuto(){if(MODE!=='ont'||S.ontProf||!PROFILES.ONTRAS)return;S.ontProf=1;profUse('ONTRAS',1)}
 function setMode(m){if(m===MODE)return;ADDUNDO=null;save();MODE=m;try{sessionStorage.setItem('modus',m)}catch(e){}
