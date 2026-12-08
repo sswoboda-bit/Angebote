@@ -121,6 +121,9 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 .pos input.ab:focus{color:var(--ink)}
 .pos .dopl{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-top:4px;cursor:pointer}.dopl[hidden]{display:none}.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}body.nodata #pv,body.nodata #go,body.nodata #pvbtn{display:none!important}body:not(.nodata) #nodatahint{display:none}.syncgrid{display:grid;gap:16px;max-width:1100px}.steps{margin:0;padding-left:22px}.steps li{margin:0 0 10px;line-height:1.5}.steps li:last-child{margin-bottom:0}.mzt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.mzt td{padding:8px 4px;border-bottom:1px solid var(--line)}.mzt td.r{text-align:right;white-space:nowrap}.mzt tr.tot td{font-weight:700;font-size:20px;border-bottom:0;border-top:2px solid var(--ink)}.mzt tr.neg td{color:var(--err,#c33)}.pos .dopl input{width:16px;min-height:16px;height:16px;accent-color:var(--acc)}.pos .dopmsg{display:block;font-size:12px;color:var(--acc2)}
 .segs{display:flex;flex-wrap:wrap;gap:12px 24px;margin:14px 0 4px}.segs>.wide{flex-basis:100%}.seglab{display:block;font-size:13px;font-weight:500;margin-bottom:4px}.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:38px;font-size:14px;padding:0 12px;background:var(--in)}.seg button+button{border-left:1px solid var(--line)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.dd{position:fixed;z-index:60;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.25);overflow:auto;padding:4px 0}
+.dd div{padding:3px 10px;cursor:pointer;line-height:1.25;font-size:.92em}.dd div b{display:flex;gap:10px;font-weight:600}.dd div b i{margin-left:auto;font-style:normal;font-weight:400;white-space:nowrap;color:var(--mute)}.dd div span{display:block;font-size:.85em;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd div.on,.dd div:hover{background:var(--in)}.dd p{margin:0;padding:6px 10px;color:var(--mute);font-size:.85em}
 </style>
 </head>
 <body class="nodata">
@@ -591,6 +594,27 @@ $('addall').addEventListener('click',()=>{const m0=$('addallmsg');m0.className='
  S.p=S.p.filter(p=>p.t);let n=0,sk=0;
  list.forEach(c=>{if(S.p.some(p=>p.t===c[1]&&(p.a||'')===(c[4]||'')&&p.g===pg)){sk++;return}S.p.push({t:c[1],u:c[2],q:'',e:c[3]?String(c[3].toFixed(2)).replace('.',','):'',a:c[4]||'',g:pg,dop:0});n++});
  renderPos();calc();save();renderNormChk();try{profUI()}catch(e){}preview();const m=$('addallmsg');m.className='msg';if(n){ADDUNDO=snap;addAllUI()}m.textContent=n+' Positionen eingefügt'+(sk?', '+sk+' waren schon im Angebot':'')+'.'+(n?' Nochmal auf den Knopf klicken macht das Einfügen rückgängig.':'')});
+/* Eigene Auswahlliste für Leistung/Abschnitt in den Positionen: deutlich höher als die Browser-Datalist (zeigt mehr Einträge auf einmal) */
+{const dd=document.createElement('div');dd.className='dd';dd.hidden=true;document.body.appendChild(dd);let cur=null,items=[],hi=-1;
+ const opts=el=>{const l=document.getElementById(el.dataset.list||'');return l?[...l.options].map(o=>({v:o.value,l:o.textContent||o.label||''})):[]};
+ const place=()=>{if(!cur)return;const r=cur.getBoundingClientRect(),below=innerHeight-r.bottom-12,above=r.top-12,up=below<360&&above>below;
+  dd.style.left=Math.max(8,Math.min(r.left,innerWidth-8-Math.max(r.width,620)))+'px';dd.style.width=Math.min(innerWidth-16,Math.max(r.width,620))+'px';
+  dd.style.maxHeight=Math.min(Math.max(up?above:below,160),innerHeight*0.8)+'px';if(up){dd.style.top='';dd.style.bottom=(innerHeight-r.top+2)+'px'}else{dd.style.bottom='';dd.style.top=(r.bottom+2)+'px'}};
+ const show=()=>{if(!cur)return;const q=cur.value.trim().toLowerCase(),all=opts(cur);items=q?all.filter(o=>o.v.toLowerCase().includes(q)||o.l.toLowerCase().includes(q)):all;
+  if(items.length===1&&items[0].v===cur.value)items=all; // bereits gewählt: alle zeigen
+  hi=-1;dd.innerHTML=items.length?items.map((o,i)=>{const k=o.l.lastIndexOf(' – '),d=k>0?o.l.slice(0,k):o.l,pr=k>0?o.l.slice(k+3):'';return '<div data-i="'+i+'" title="'+esc(d)+'"><b>'+esc(o.v)+(pr?'<i>'+esc(pr.replace('Preis im Angebot eintragen','Preis offen'))+'</i>':'')+'</b>'+(d&&d!==o.v?'<span>'+esc(d)+'</span>':'')+'</div>'}).join(''):'<p>Kein Katalogeintrag passt – Text wird frei übernommen.</p>';
+  dd.hidden=!all.length;place()};
+ const hide=()=>{dd.hidden=true;hi=-1};
+ const pick=i=>{const o=items[i];if(!o||!cur)return;cur.value=o.v;cur.dispatchEvent(new Event('input',{bubbles:true}));hide()};
+ const mark=()=>{[...dd.children].forEach((d,i)=>d.classList.toggle('on',i===hi));const d=dd.children[hi];if(d&&d.scrollIntoView)d.scrollIntoView({block:'nearest'})};
+ document.addEventListener('focusin',e=>{const el=e.target;if(!(el instanceof HTMLInputElement)||!el.closest('#pos')||!(el.hasAttribute('list')||el.dataset.list))return;if(el.hasAttribute('list')){el.dataset.list=el.getAttribute('list');el.removeAttribute('list')}cur=el;show()});
+ document.addEventListener('focusout',e=>{if(e.target===cur){cur=null;hide()}});
+ document.addEventListener('input',e=>{if(e.target===cur&&e.isTrusted)show()});
+ document.addEventListener('keydown',e=>{if(e.target!==cur)return;if(dd.hidden){if(e.key==='ArrowDown'){show();e.preventDefault()}return}
+  if(e.key==='ArrowDown'){hi=Math.min(items.length-1,hi+1);mark();e.preventDefault()}else if(e.key==='ArrowUp'){hi=Math.max(0,hi-1);mark();e.preventDefault()}
+  else if(e.key==='Enter'&&hi>=0){pick(hi);e.preventDefault()}else if(e.key==='Escape'){hide();e.preventDefault()}});
+ dd.addEventListener('mousedown',e=>{e.preventDefault();const d=e.target.closest('[data-i]');if(d)pick(+d.dataset.i)});
+ addEventListener('resize',place);addEventListener('scroll',e=>{if(!dd.contains(e.target))place()},true)}
 $('addpos').addEventListener('click',()=>{addUndoClear();S.p.push({t:'',u:'Stück',q:'',e:''});renderPos();calc();save();const ins=document.querySelectorAll('#pos [data-f=t]');ins[ins.length-1].focus()});
 $('reset').addEventListener('click',()=>$('modal').classList.add('on'));
 $('mno').addEventListener('click',()=>$('modal').classList.remove('on'));
