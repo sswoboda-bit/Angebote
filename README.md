@@ -138,6 +138,8 @@ Standard-Vorgaben zurück. Zahlungsziel und Gebiet der Anfahrtspauschale sind Au
   (beim Wechsel auf km-Satz wird die Pauschale gemerkt und beim Zurückwechseln wieder eingesetzt).
 - Kurze Feldnamen, Erläuterungen als Tooltip (ⓘ).
 - Die Mehrwertsteuer ist kein Eingabefeld mehr; sie kommt aus den Standard-Vorgaben (Collection `einstellungen`).
+- Fährt man mit der Maus über ein Eingabefeld (oder klickt hinein), wird die zugehörige Stelle in der Live-Vorschau
+  rot hervorgehoben und die Vorschau scrollt dorthin (Kopfdaten, Positionen, Prüfgrundlagen, Konditionen).
 - Ein Konditionen-Profil wählt die gleichnamige Positionsgruppe unter „Leistungen“ mit aus (falls vorhanden).
 
 Stand vor dem Umbau: Commit `a067ffc`.

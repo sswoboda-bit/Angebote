@@ -63,7 +63,7 @@ aside{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;paddi
 .paper table{width:100%;border-collapse:collapse;margin:4px 0 8px;font-size:11px}.paper th,.paper td{border:1px solid #999;padding:3px 5px;vertical-align:top;text-align:left;color:#111}.paper th{background:#d9d9d9;font-size:10.5px}
 .paper td.r,.paper th.r{text-align:right;white-space:nowrap}.paper td.c{text-align:center}.paper td.l{font-weight:700;width:32%}
 .paper ul{margin:0 0 9px;padding-left:22px}.paper li{display:flex;justify-content:space-between;max-width:78%}
-.paper .tb{display:inline-block;width:2.2em}.paper mark{background:#ffe98a;color:inherit;padding:0 2px;border-radius:2px}.pvhead mark{background:#ffe98a;color:#1a1a1a;padding:0 4px;border-radius:2px}.paper .ph{background:#fde6e1;color:#a92a14;padding:0 3px;border-radius:2px}
+.paper .tb{display:inline-block;width:2.2em}.paper mark{background:#ffe98a;color:inherit;padding:0 2px;border-radius:2px;transition:background .15s,box-shadow .15s}.paper mark.hl{background:#ff9f8a;box-shadow:0 0 0 2px #e2001a}.paper tr.hl>td{background:#ffe1d9}.paper tr.hl mark{background:#ff9f8a}.pvhead mark{background:#ffe98a;color:#1a1a1a;padding:0 4px;border-radius:2px}.paper .ph{background:#fde6e1;color:#a92a14;padding:0 3px;border-radius:2px}
 .pvclose{display:none}
 .slip{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:6px;padding:20px}
 .slip .k{font-size:13px;color:var(--mute)}
@@ -474,7 +474,7 @@ DEFNROWS.push({id:'n22',gruppe:'DIN EN',titel:'Ultraschallprüfung (UT):',text:'
 {const k=DEFNROWS.findIndex(r=>r.id==='n01');if(k>=0)DEFNROWS.splice(k,1)}}
 let NROWS=DEFNROWS,NLIVE=false,NCOL=null,NCONN=false,nDirty=false;
 const nSort=(a,b)=>(Number(a.sort)||0)-(Number(b.sort)||0)||String(a.titel).localeCompare(String(b.titel),'de');
-const selNB=()=>NROWS.filter(r=>S.n.includes(r.id)).sort(nSort).map(r=>[r.gruppe,r.titel,r.text||'']);
+const selNB=()=>NROWS.filter(r=>S.n.includes(r.id)).sort(nSort).map(r=>[r.gruppe,r.titel,r.text||'',r.id]);
 const nKind=r=>/^Vereinbarungen/i.test(String(r.titel||''))?'V':/^Festlegungen/i.test(String(r.titel||''))?'F':'';
 const nBlocked=r=>{const k=nKind(r);if(!k||!S||S.n.includes(r.id))return '';const o=NROWS.find(x=>S.n.includes(x.id)&&nKind(x)&&nKind(x)!==k);return o?o.titel.replace(/:$/,''):''};
 // ONTRAS-Prüfgrundlagen nur bei ONTRAS-Angeboten, DIN-EN-Prüfgrundlagen nur bei anderen
@@ -684,9 +684,9 @@ $('myes').addEventListener('click',()=>{ADDUNDO=null;S=blankS();ontFix();setTime
 
 /* ---------- Texte */
 // Vorschau: eingegebene Werte markieren (\u0001…\u0002 → <mark>); im Word-Export ist PVM aus
-let PVM=false;const mk=v=>{v=v==null?'':String(v);return PVM&&v.trim()!==''?'\u0001'+v+'\u0002':v};
-const pct=k=>mk((has(K(k))?num(K(k)).toLocaleString('de-DE'):'0')+' %');
-const ek=k=>mk(eur(num(K(k))));
+let PVM=false;const mk=(v,f)=>{v=v==null?'':String(v);return PVM&&v.trim()!==''?'\u0001'+(f?'\u0003'+f+'\u0004':'')+v+'\u0002':v};
+const pct=k=>mk((has(K(k))?num(K(k)).toLocaleString('de-DE'):'0')+' %','k:'+k);
+const ek=k=>mk(eur(num(K(k))),'k:'+k);
 // Unterzeichner (Name, Position, Telefon, Unterschrift) kommen aus der Datenbank bzw. der Datendatei
 let PERS={},PERSOK=false;const NOP={name:'',pos:'',tel:''};
 const persIds=()=>Object.keys(PERS).sort((a,b)=>(Number(PERS[a].sort)||99)-(Number(PERS[b].sort)||99)||a.localeCompare(b));
@@ -725,34 +725,34 @@ function zusatz(){
  out.forEach((z,i)=>z[0]=String(i+1).padStart(2,'0'));return out;
 }
 function texts(sum){
- const h=PVM?Object.fromEntries(Object.entries(S.h).map(([k,v])=>[k,['anrede','datum','gueltig'].includes(k)?v:mk(v)])):S.h,T={},ONT=MODE==='ont';
+ const h=PVM?Object.fromEntries(Object.entries(S.h).map(([k,v])=>[k,['anrede','datum','gueltig'].includes(k)?v:mk(v,'h:'+k)])):S.h,T={},ONT=MODE==='ont';
  T.FIRMA=h.firma||'';T.NAME=(h.vorname||h.nachname)?[h.anrede,h.vorname,h.nachname].filter(Boolean).join(' '):'';T.STRASSE=h.str||'';T.ORT=(h.ort||'')+(h.land&&h.land.trim()?'\n'+h.land.trim().toUpperCase():'');
- T.TEL=h.tel?'Tel.: '+h.tel:'';T.MAIL=h.mail&&h.mail.trim()?'Mail: '+h.mail.trim():'';T.DATUM=mk(dstr(h.datum));T.BETREFF='Angebot Nr. '+(h.nr||'');
+ T.TEL=h.tel?'Tel.: '+h.tel:'';T.MAIL=h.mail&&h.mail.trim()?'Mail: '+h.mail.trim():'';T.DATUM=mk(dstr(h.datum),'h:datum');T.BETREFF='Angebot Nr. '+(h.nr||'');
  T.ANREDE=h.nachname&&h.anrede?(h.anrede==='Frau'?'Sehr geehrte Frau ':'Sehr geehrter Herr ')+h.nachname+',':'Sehr geehrte Damen und Herren,';
- {const an=anlass(),gb=String(h.bv||'').trim();T.EINLEITUNG=an==='rvv'?'wir bedanken uns für die bisherige gute Zusammenarbeit im Rahmen des bestehenden Rahmenvertrags und unterbreiten Ihnen gern unser Angebot zu dessen Verlängerung'+(gb?' für '+gb:'')+(h.zeit?' (Vertragslaufzeit '+h.zeit+')':'')+'. '+((S.k.pe||'gleich')==='hoch'?'Aufgrund gestiegener Personal-, Material- und Energiekosten passen wir unsere Preise zur Vertragsverlängerung an'+'. Die neuen Preise entnehmen Sie bitte den nachfolgenden Leistungspositionen.':'Die Preise des bisherigen Rahmenvertrags bleiben für die Verlängerung unverändert. Die Leistungen und Preise entnehmen Sie bitte den nachfolgenden Positionen.'):an==='rvn'?'gern unterbreiten wir Ihnen unser Angebot für einen Rahmenvertrag über zerstörungsfreie Werkstoffprüfungen'+(gb?' für '+gb:'')+(h.zeit?' (Vertragslaufzeit '+h.zeit+')':'')+'. Wir bieten Ihnen nachfolgende Leistungen an.':'vielen Dank für '+(h.bezug||'Ihre Anfrage')+'. Für das Bauvorhaben '+(h.bv||'')+(h.zeit?' (Ausführungszeitraum '+h.zeit+')':'')+' bieten wir Ihnen nachfolgende Leistungen an.'}T.EINLEITUNG+=''+(h.gueltig?' Die Preise gelten bis '+mk(dstr(h.gueltig))+'.':'')+(h.zusatz?' '+h.zusatz:'')+((S.k.hw||'0')==='1'&&String(h.hinweis||'').trim()?'\n\n'+String(h.hinweis).trim():'');
+ {const an=anlass(),gb=String(h.bv||'').trim();T.EINLEITUNG=an==='rvv'?'wir bedanken uns für die bisherige gute Zusammenarbeit im Rahmen des bestehenden Rahmenvertrags und unterbreiten Ihnen gern unser Angebot zu dessen Verlängerung'+(gb?' für '+gb:'')+(h.zeit?' (Vertragslaufzeit '+h.zeit+')':'')+'. '+((S.k.pe||'gleich')==='hoch'?'Aufgrund gestiegener Personal-, Material- und Energiekosten passen wir unsere Preise zur Vertragsverlängerung an'+'. Die neuen Preise entnehmen Sie bitte den nachfolgenden Leistungspositionen.':'Die Preise des bisherigen Rahmenvertrags bleiben für die Verlängerung unverändert. Die Leistungen und Preise entnehmen Sie bitte den nachfolgenden Positionen.'):an==='rvn'?'gern unterbreiten wir Ihnen unser Angebot für einen Rahmenvertrag über zerstörungsfreie Werkstoffprüfungen'+(gb?' für '+gb:'')+(h.zeit?' (Vertragslaufzeit '+h.zeit+')':'')+'. Wir bieten Ihnen nachfolgende Leistungen an.':'vielen Dank für '+(h.bezug||'Ihre Anfrage')+'. Für das Bauvorhaben '+(h.bv||'')+(h.zeit?' (Ausführungszeitraum '+h.zeit+')':'')+' bieten wir Ihnen nachfolgende Leistungen an.'}T.EINLEITUNG+=''+(h.gueltig?' Die Preise gelten bis '+mk(dstr(h.gueltig),'h:gueltig')+'.':'')+(h.zusatz?' '+h.zusatz:'')+((S.k.hw||'0')==='1'&&String(h.hinweis||'').trim()?'\n\n'+String(h.hinweis).trim():'');
  T.TITEL=h.titel||'Zerstörungsfreie Werkstoffprüfung';{const st=stCur();T.STNAME=st.name+(st.adresse?'\nAnschrift:\t\t\t'+st.adresse:'');T.STTEL=st.tel;T.STMAIL=st.mail}
  {const pp=sigPerson()||NOP;T.SIGNAME=pp.name;T.SIGPOS=pp.pos;T.SIGTELLINE=[pp.tel?'Telefon: \t\t\t'+pp.tel:'',pp.mail?'E-Mail: \t\t\t\t'+pp.mail:''].filter(Boolean).join('\n')}
  {const L=[];if(sum>0)L.push('Abgerechnet wird nach tatsächlich erbrachter Leistung, Bedarfspositionen zum Einheitspreis.');
- if((S.k.umk||'0')==='1'&&!stdOnly()){const km=mk(String(K('umkKm')||'80')),ort=mk(String(K('umkOrt')||'').trim()),z=[],SPOS=S.p.some(x=>x.t&&(x.a||'')==='Stundensätze');if(!SPOS&&has(K('umkP1')))z.push('Einsatzzeit 1 Prüfer (MT/PT/UT/VT) inkl. aller Gerätschaften und Technik: '+ek('umkP1')+' / Std.');if(!SPOS&&has(K('umkPT')))z.push('Einsatzzeit Prüfteam (RT/VK) inkl. aller Gerätschaften und Technik: '+ek('umkPT')+' / Std.');
+ if((S.k.umk||'0')==='1'&&!stdOnly()){const km=mk(String(K('umkKm')||'80'),'k:umkKm'),ort=mk(String(K('umkOrt')||'').trim(),'k:umkOrt'),z=[],SPOS=S.p.some(x=>x.t&&(x.a||'')==='Stundensätze');if(!SPOS&&has(K('umkP1')))z.push('Einsatzzeit 1 Prüfer (MT/PT/UT/VT) inkl. aller Gerätschaften und Technik: '+ek('umkP1')+' / Std.');if(!SPOS&&has(K('umkPT')))z.push('Einsatzzeit Prüfteam (RT/VK) inkl. aller Gerätschaften und Technik: '+ek('umkPT')+' / Std.');
   L.push('Die Nahtpreise gelten für Einsätze im Umkreis von bis zu '+km+' km'+(ort?' um '+ort:'')+'. Für alle Aufträge, die weiter als '+km+' km entfernt sind, wird nach '+(SPOS?'den angebotenen Stundensätzen':'Stundensätzen')+' abgerechnet (Fahrzeit ist Einsatzzeit)'+(z.length?':\n'+z.join('\n'):'.'))}
  if((S.k.vm||'0')==='1'&&!stdOnly())L.push('In den Nahtpreisen sind Verbrauchsmaterialien wie Filme und Prüfmittel enthalten und werden nicht gesondert abgerechnet. Bei Abrechnung nach Stundensätzen werden Verbrauchsmaterialien und Filme zusätzlich berechnet.');
  T.SUMMENZEILE=L.join('\n\n')}
- T.REGELZEIT='Die Preise basieren auf einer Leistungserbringung innerhalb der Regelarbeitszeit. Diese liegt von Montag bis Freitag zwischen '+mk(K('rzVon'))+' und '+mk(K('rzBis'))+' Uhr'+(ONT?'. Bei einer Leistungserbringung außerhalb der Regelarbeitszeit werden folgende Erhöhungen auf die oben genannten Positionen berechnet:':' bei einem '+(S.k.muh||'8')+'-Stunden-Tag. Bei einer Leistungserbringung außerhalb der Regelarbeitszeit berechnen wir folgende Zuschläge:');
+ T.REGELZEIT='Die Preise basieren auf einer Leistungserbringung innerhalb der Regelarbeitszeit. Diese liegt von Montag bis Freitag zwischen '+mk(K('rzVon'),'k:rzVon')+' und '+mk(K('rzBis'),'k:rzBis')+' Uhr'+(ONT?'. Bei einer Leistungserbringung außerhalb der Regelarbeitszeit werden folgende Erhöhungen auf die oben genannten Positionen berechnet:':' bei einem '+(S.k.muh||'8')+'-Stunden-Tag. Bei einer Leistungserbringung außerhalb der Regelarbeitszeit berechnen wir folgende Zuschläge:');
  {const Z=[],soft=num(K('zSo'))===num(K('zFt'));
-  Z.push(ONT?'Montag bis Freitag von 00:00 bis '+mk(K('rzVon'))+' und '+mk(K('rzBis'))+' bis 24:00 Uhr\t'+pct('zNacht'):'Nachtarbeit ('+mk(K('rzBis'))+' bis '+mk(K('rzVon'))+' Uhr)\t'+pct('zNacht'));
+  Z.push(ONT?'Montag bis Freitag von 00:00 bis '+mk(K('rzVon'),'k:rzVon')+' und '+mk(K('rzBis'),'k:rzBis')+' bis 24:00 Uhr\t'+pct('zNacht'):'Nachtarbeit ('+mk(K('rzBis'),'k:rzBis')+' bis '+mk(K('rzVon'),'k:rzVon')+' Uhr)\t'+pct('zNacht'));
   if(!ONT&&has(K('z9'))&&!tagOnly())Z.push('ab der '+(otH()+1)+'. Stunde Einsatzzeit (Fahrzeit ist Einsatzzeit)\t'+pct('z9'));
   Z.push((ONT?'Samstags':'Samstag')+'\t\t'+pct('zSa'));
   if(ONT&&soft)Z.push('An Sonn- und Feiertagen\t'+pct('zSo'));else{Z.push('Sonntag\t\t'+pct('zSo'));Z.push('gesetzliche Feiertage\t\t'+pct('zFt'))}
   if(has(K('zHf')))Z.push('1. Januar, 1. Ostertag, 1. Mai, 1. Pfingsttag, 1. Weihnachtsfeiertag\t'+pct('zHf'));
   for(let i=1;i<=5;i++)T['ZL'+i]=i<5?(Z[i-1]||''):Z.slice(4).join('\n')}
- const zb=k=>{const a=has(K('zBasAbz'))?num(K('zBasAbz')):0;return mk(eur(Math.round(num(K(k))*(100-a))/100))},zbA=has(K('zBasAbz'))&&num(K('zBasAbz'))>0;
+ const zb=k=>{const a=has(K('zBasAbz'))?num(K('zBasAbz')):0;return mk(eur(Math.round(num(K(k))*(100-a))/100),'k:'+k)},zbA=has(K('zBasAbz'))&&num(K('zBasAbz'))>0;
  T.STUNDENSATZ=ONT?(has(K('fahrtMn'))?'Werden Fahrten zwischen einzelnen Prüfstandorten innerhalb eines Prüftages bzw. eines Prüfeinsatzes bestellt, berechnen wir für diese Fahrten den erforderlichen Zeitaufwand von '+ek('fahrtMn')+' pro Stunde zzgl. der gefahrenen Kilometer.':''):(()=>{const r=[has(K('stdTrupp'))?zb('stdTrupp')+' je Prüfteam':'',has(K('stdPruef'))?zb('stdPruef')+' je Prüfer':''].filter(Boolean); // nur eingetragene Stundensätze nennen
   return 'Grundlage für die Berechnung dieser Zuschläge '+(zbA?'sind die Personalkosten der gesamten Einsatzzeit':'ist die gesamte Einsatzzeit')+(r.length?' mit einem Stundensatz von '+r.join(' bzw. ')+(zbA?' (Stundensatz ohne Geräte- und Technikanteil)':''):'')})()+'. Fahrzeit ist Einsatzzeit: Die Einsatzzeit beginnt mit dem Arbeitsbeginn unserer Mitarbeiter an unserem Standort und endet nach Abschluss aller Arbeiten einschließlich An- und Abfahrt, Prüfung, Auswertung und Dokumentation.'+(has(K('pausch'))?' Die An- und Abfahrtspauschale deckt ausschließlich die Fahrzeugkosten ab, nicht die Fahrzeit.':'');
  T.ERSCHWERNIS=stdOnly()?'':(!ONT&&has(K('zHoehe'))?'Bei Prüfungen in über 2,0 m Höhe und in Rohrgräben mit erschwerter Zugänglichkeit (z. B. durch vermehrten Rohrgrabenverbau oder zusätzliche Verstrebungen) berechnen wir einen Zuschlag von '+pct('zHoehe')+' auf die Nahtpreise. Dieser Zuschlag wird ebenfalls berechnet, wenn sich aufgrund strahlenschutzrechtlicher Vorgaben durch die örtlichen Gegebenheiten ein erhöhter Zeit- und Arbeitsaufwand ergibt.':'')+(!ONT&&has(K('zPkB'))&&num(K('zPkB'))>0?(has(K('zHoehe'))?' ':'')+'Die angebotenen Nahtpreise für die Durchstrahlungs- und Ultraschallprüfung gelten für Prüfklasse A. Für Arbeiten nach Prüfklasse B und nach ASME berechnen wir einen Zuschlag von '+pct('zPkB')+' auf diese Nahtpreise.':'');
  T.KURZFRISTIG='Bei der Anmeldung eines Prüfeinsatzes unter 24 Stunden vor Prüfbeginn berechnen wir einen Zuschlag von '+pct('z24')+', unter 12 Stunden von '+pct('z12')+' auf alle anfallenden Leistungen.';
  {const hh=S.k.muh||'8';const fk=has(K('pausch'))?'An- und Abfahrtspauschale':'Kilometergeld';
  const TS=S.p.some(x=>(x.a||'')==='Tagessätze'&&/Tagessatz/i.test(x.t||'')),MH=S.p.some(x=>(x.a||'')==='Tagessätze'&&/weitere angefangene Stunde/i.test(x.t||''));
- T.MINDESTUMSATZ=TS?'Der Tagessatz umfasst eine Einsatzzeit von bis zu '+hh+' Stunden je Prüfer und Tag (Fahrzeit ist Einsatzzeit). Überschreitet die Einsatzzeit '+hh+' Stunden je Prüfer und Tag, wird jede weitere angefangene Stunde zusätzlich zum Tagessatz '+(MH?'mit dem Preis für die Mehrstunde':'mit dem Stundensatz'+(()=>{const r=[has(K('stdPruef'))?ek('stdPruef')+' je Prüfer':'',has(K('stdTrupp'))?ek('stdTrupp')+' je Prüfteam':''].filter(Boolean);return r.length?' von '+r.join(' bzw. '):''})())+(has(K('z9'))&&num(K('z9'))>0?(Number(hh)<otH()?' berechnet, ab der '+(otH()+1)+'. Stunde zuzüglich '+pct('z9')+' Überstundenzuschlag.':' zuzüglich '+pct('z9')+' Überstundenzuschlag berechnet.'):' berechnet.'):(S.k.mus||'ein')==='staf'?(()=>{const L=[];for(let i=1;i<=4;i++){const km=mk(String(K('msK'+i)||'').trim()),t=has(K('msT'+i)),p=has(K('msP'+i));if(!km||!(t||p))continue;L.push('Umkreis bis '+km+' km: '+[t?'Prüfteam '+ek('msT'+i):'',p?'1 Prüfer '+ek('msP'+i):''].filter(Boolean).join(' / '))}
+ T.MINDESTUMSATZ=TS?'Der Tagessatz umfasst eine Einsatzzeit von bis zu '+hh+' Stunden je Prüfer und Tag (Fahrzeit ist Einsatzzeit). Überschreitet die Einsatzzeit '+hh+' Stunden je Prüfer und Tag, wird jede weitere angefangene Stunde zusätzlich zum Tagessatz '+(MH?'mit dem Preis für die Mehrstunde':'mit dem Stundensatz'+(()=>{const r=[has(K('stdPruef'))?ek('stdPruef')+' je Prüfer':'',has(K('stdTrupp'))?ek('stdTrupp')+' je Prüfteam':''].filter(Boolean);return r.length?' von '+r.join(' bzw. '):''})())+(has(K('z9'))&&num(K('z9'))>0?(Number(hh)<otH()?' berechnet, ab der '+(otH()+1)+'. Stunde zuzüglich '+pct('z9')+' Überstundenzuschlag.':' zuzüglich '+pct('z9')+' Überstundenzuschlag berechnet.'):' berechnet.'):(S.k.mus||'ein')==='staf'?(()=>{const L=[];for(let i=1;i<=4;i++){const km=mk(String(K('msK'+i)||'').trim(),'k:msK'+i),t=has(K('msT'+i)),p=has(K('msP'+i));if(!km||!(t||p))continue;L.push('Umkreis bis '+km+' km: '+[t?'Prüfteam '+ek('msT'+i):'',p?'1 Prüfer '+ek('msP'+i):''].filter(Boolean).join(' / '))}
   return L.length?'Bei den Preisen geht die TÜV AUSTRIA Deutschland GmbH davon aus, dass je Prüfeinsatz und Arbeitstag folgender Mindestumsatz erreicht wird. Der Mindestumsatz deckt einen Arbeitstag mit einer Einsatzzeit von bis zu '+hh+' Stunden ab (Fahrzeit ist Einsatzzeit); die Kosten für An- und Abfahrt werden zusätzlich berechnet:\n'+L.join('\n')+'\n\nIn den Mindestumsatz können keine anderweitigen Leistungen wie '+(stdOnly()?'':'Wartezeiten, Reparaturnähte, ')+fk+', Zuschläge, Rabatte o. Ä. eingerechnet werden. Derartige Leistungen werden zusätzlich zum Mindestumsatz berechnet.':''})():has(K('mu'))?'Bei den Preisen geht die TÜV AUSTRIA Deutschland GmbH davon aus, dass ein Mindestumsatz von '+ek('mu')+' je Prüfeinsatz und Arbeitstag erreicht wird. Der Mindestumsatz deckt einen Arbeitstag mit einer Einsatzzeit von bis zu '+hh+' Stunden ab (Fahrzeit ist Einsatzzeit). In den Mindestumsatz können keine anderweitigen Leistungen wie '+(stdOnly()?'':'Wartezeiten, Reparaturnähte, ')+fk+', Zuschläge, Rabatte o. Ä. eingerechnet werden. Derartige Leistungen werden zusätzlich zum Mindestumsatz berechnet.':''}
  T.VERSAND='Bei Bedarf berechnen wir die entstandenen Kosten für Film- und Dokumentationsversand, gewünschte Digitalisierung sowie Übernachtungskosten lt. Beleg.';
  T.AUSLOESE='Bei Bedarf berechnen wir die entstandenen Kosten für den Verpflegungsmehraufwand (Auslöse) wie folgt:';
@@ -765,16 +765,31 @@ function texts(sum){
  if(tagOnly()){T.ABSAGE1='Bei einer kurzfristigen Abmeldung eines angemeldeten und eingeplanten Prüfeinsatzes von 12 bis 24 Stunden vor Prüfbeginn berechnen wir '+pct('stProz')+' des Tagessatzes je eingeplantem Prüfer bzw. Prüfteam.';T.ABSAGE2='Wird ein geplanter Prüfeinsatz nach 15:00 Uhr für den Folgetag abgesagt, berechnen wir den vollen Tagessatz je eingeplantem Prüfer bzw. Prüfteam.'}
  T.TERMIN='Nach Vereinbarung, beginnend ab schriftlicher Auftragserteilung';
  T.ZAHLB='Alle genannten Preise verstehen sich netto; die Mehrwertsteuer wird mit dem jeweils gültigen Steuersatz gesondert in Rechnung gestellt. Als Abrechnungsbasis dienen unsere Arbeitsnachweise.';
- T.ZAHLZIEL=mk(K('zz')||'14 Tage netto');
+ T.ZAHLZIEL=mk(K('zz')||'14 Tage netto','k:zz');
  return T;
 }
 
 /* ---------- Vorschau */
-const hx=v=>esc(v).replace(/\t+/g,'<span class="tb"></span>').replace(/\n/g,'<br>').replace(/\u0001/g,'<mark>').replace(/\u0002/g,'</mark>');
+const hx=v=>esc(v).replace(/\t+/g,'<span class="tb"></span>').replace(/\n/g,'<br>').replace(/\u0001(?:\u0003([^\u0004]*)\u0004)?/g,(m,f)=>f?'<mark data-f="'+f+'">':'<mark>').replace(/\u0002/g,'</mark>');
 const or=(v,label)=>v?hx(v):'<span class="ph">'+label+'</span>';
 let pvT=0;
 function preview(){clearTimeout(pvT);pvT=setTimeout(drawPreview,120)}
-function drawPreview(){PVM=true;try{drawPreview0()}finally{PVM=false}}
+function drawPreview(){PVM=true;try{drawPreview0()}finally{PVM=false}try{hlApply(false)}catch(e){}}
+// Maske ↔ Vorschau: beim Überfahren/Fokussieren eines Feldes die zugehörige Stelle in der Vorschau hervorheben
+let HLK=[];
+function hlKeys(t){if(!t||!t.closest)return [];
+ if(t.closest('#wzinfo'))return ['k:wz1','k:wz2','k:bel'];if(t.closest('#kcard'))return ['h:firma','h:str','h:ort','h:vorname','h:nachname'];
+ const ns=t.closest('[data-nsel]');if(ns)return ns.value?['n:'+ns.value]:[...ns.options].map(o=>'n:'+o.value);
+ const nb=t.closest('[data-nb]')||(t.closest('label')&&t.closest('label').querySelector('[data-nb]'));if(nb)return ['n:'+nb.dataset.nb];
+ const tr=t.closest('#pos tr[data-i]');if(tr)return ['p:'+tr.dataset.i];
+ const w=t.closest('label,div');const i=t.matches('input,select,textarea')?t:w&&w.querySelector(':scope>input,:scope>select,:scope>textarea');if(!i)return [];
+ if(i.dataset.k)return ['k:'+i.dataset.k];if(HEAD.includes(i.id))return i.id==='anrede'?['h:vorname','h:nachname']:['h:'+i.id];return []}
+function hlApply(scroll){const pp=$('paper');if(!pp)return;pp.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));if(!HLK.length)return;
+ const els=HLK.flatMap(k=>[...pp.querySelectorAll('[data-f="'+CSS.escape(k)+'"]')]);els.forEach(e=>e.classList.add('hl'));
+ if(scroll&&els[0]){const a=pp.closest('aside');if(a&&a.scrollHeight>a.clientHeight){const r=els[0].getBoundingClientRect(),ar=a.getBoundingClientRect();if(r.top<ar.top+60||r.bottom>ar.bottom-20)a.scrollTo({top:a.scrollTop+r.top-ar.top-ar.height/3,behavior:'smooth'})}}}
+function hlSet(k){const j=k.join('|');if(j===HLK.join('|'))return;HLK=k;hlApply(true)}
+{const m=document.querySelector('main');let fk=[];m.addEventListener('mouseover',e=>{const k=hlKeys(e.target);hlSet(k.length?k:fk)});m.addEventListener('mouseleave',()=>hlSet(fk));
+ m.addEventListener('focusin',e=>{fk=hlKeys(e.target);hlSet(fk)});m.addEventListener('focusout',()=>{fk=[];setTimeout(()=>{if(!m.contains(document.activeElement))hlSet([])},0)});m.addEventListener('change',e=>{if(e.target.matches('[data-nsel],[data-nb]')){const k=hlKeys(e.target);fk=k;setTimeout(()=>hlSet(k),150)}})}
 function drawPreview0(){
  if(document.body.classList.contains('nodata')){$('paper').innerHTML='';return}
  let sum=0;S.p.forEach(p=>{if(has(p.q)&&has(p.e))sum+=Math.round(num(p.q)*num(p.e)*100)/100});
@@ -784,14 +799,14 @@ function drawPreview0(){
  const z=zusatz();
  const tbl=(hd,rows)=>'<table><tr>'+hd.map(x=>'<th'+(x[1]?' class="'+x[1]+'"':'')+'>'+x[0]+'</th>').join('')+'</tr>'+rows.join('')+'</table>';
  let x='<div class="lh"><div class="snd">'+hx(KDEF.absender)+'</div><div class="logo">TÜV<small>AUSTRIA</small></div></div>';
- x+='<p class="adr"><b>'+or(mk(h.firma),'Firma')+'</b><b>'+or(T.NAME,'Ansprechpartner')+'</b><b>'+or(mk(h.str),'Straße')+'</b><b>'+or(mk(h.ort),'PLZ Ort')+'</b>'+(h.land&&h.land.trim()?'<b>'+hx(mk(h.land.trim().toUpperCase()))+'</b>':'')+(T.TEL?hx(T.TEL)+'<br>':'')+'<span class="meta"><span>'+hx(T.MAIL)+'</span><span>'+or(T.DATUM,'Datum')+'</span></span></p>';
- x+='<p style="margin-top:18px"><b><u>Angebot Nr. '+or(mk(h.nr),'Nummer')+'</u></b></p><p>'+hx(T.ANREDE)+'</p><p>'+hx(T.EINLEITUNG)+'</p>';
+ x+='<p class="adr"><b>'+or(mk(h.firma,'h:firma'),'Firma')+'</b><b>'+or(T.NAME,'Ansprechpartner')+'</b><b>'+or(mk(h.str,'h:str'),'Straße')+'</b><b>'+or(mk(h.ort,'h:ort'),'PLZ Ort')+'</b>'+(h.land&&h.land.trim()?'<b>'+hx(mk(h.land.trim().toUpperCase(),'h:land'))+'</b>':'')+(T.TEL?hx(T.TEL)+'<br>':'')+'<span class="meta"><span>'+hx(T.MAIL)+'</span><span>'+or(T.DATUM,'Datum')+'</span></span></p>';
+ x+='<p style="margin-top:18px"><b><u>Angebot Nr. '+or(mk(h.nr,'h:nr'),'Nummer')+'</u></b></p><p>'+hx(T.ANREDE)+'</p><p>'+hx(T.EINLEITUNG)+'</p>';
  x+='<h4>Leistungsbeschreibung und -umfang</h4><p>'+or(T.TITEL,'Überschrift der Leistung')+'</p><p>Die Prüfungen werden nach den vorgegebenen Normen und Spezifikationen durchgeführt. Jede Prüfung umfasst die Bewertung und das Prüfprotokoll.</p>';
- x+='<h5>Prüf- und Bewertungsgrundlagen</h5>'+(nb.length?'<table>'+nb.map(n=>'<tr><td class="l">'+hx(n[1])+'</td><td>'+hx(n[2])+'</td></tr>').join('')+'</table>':'<p><span class="ph">Keine Normzeile ausgewählt – Tabelle entfällt</span></p>');
+ x+='<h5>Prüf- und Bewertungsgrundlagen</h5>'+(nb.length?'<table>'+nb.map(n=>'<tr data-f="n:'+esc(n[3])+'"><td class="l">'+hx(n[1])+'</td><td>'+hx(n[2])+'</td></tr>').join('')+'</table>':'<p><span class="ph">Keine Normzeile ausgewählt – Tabelle entfällt</span></p>');
  x+='<h4>Technischer und kommerzieller Teil:</h4>';{const gs=posGroups(),one=gs.length<=1&&!(gs[0]&&gs[0].a),hd=[['Pos.'],['Leistung'],['Menge','r'],['Einheit','r'],['EP (€)','r'],['GP (€)','r']];
  if(!gs.length)x+='<h5>Leistungspositionen</h5>'+tbl(hd,['<tr><td colspan="6"><span class="ph">Noch keine Position</span></td></tr>']);
- else gs.forEach(g=>{x+='<h5>'+hx(one?'Leistungspositionen':(g.a||'Weitere Leistungen'))+'</h5>'+tbl(hd,g.items.map((p,i)=>'<tr><td class="c">'+String(i+1).padStart(2,'0')+'</td><td>'+hx(posText(p))+'</td><td class="r">'+hx(mk(posMenge(p)))+'</td><td class="r">'+hx(uAbbr(p.u))+'</td><td class="r">'+hx(mk(has(p.e)?plain(num(p.e)):''))+'</td><td class="r">'+posGP(p)+'</td></tr>'))})}
- {const s=lvSums();if(s.sum>0)x+=tbl([['Zusammenstellung bei den angefragten LV-Mengen'],['Betrag (€)','r']],[['Summe LV netto',s.sum],['zzgl. '+mk(K('mwst'))+' % Mehrwertsteuer',s.vat],['Summe LV brutto',s.gross]].map(r=>'<tr><td>'+hx(r[0])+'</td><td class="r">'+plain(r[1])+'</td></tr>'))}
+ else gs.forEach(g=>{x+='<h5>'+hx(one?'Leistungspositionen':(g.a||'Weitere Leistungen'))+'</h5>'+tbl(hd,g.items.map((p,i)=>'<tr data-f="p:'+S.p.indexOf(p)+'"><td class="c">'+String(i+1).padStart(2,'0')+'</td><td>'+hx(posText(p))+'</td><td class="r">'+hx(mk(posMenge(p),'p:'+S.p.indexOf(p)))+'</td><td class="r">'+hx(uAbbr(p.u))+'</td><td class="r">'+hx(mk(has(p.e)?plain(num(p.e)):'','p:'+S.p.indexOf(p)))+'</td><td class="r">'+posGP(p)+'</td></tr>'))})}
+ {const s=lvSums();if(s.sum>0)x+=tbl([['Zusammenstellung bei den angefragten LV-Mengen'],['Betrag (€)','r']],[['Summe LV netto',s.sum],['zzgl. '+mk(K('mwst'),'k:mwst')+' % Mehrwertsteuer',s.vat],['Summe LV brutto',s.gross]].map(r=>'<tr><td>'+hx(r[0])+'</td><td class="r">'+plain(r[1])+'</td></tr>'))}
  if(T.SUMMENZEILE)x+='<p>'+hx(T.SUMMENZEILE)+'</p>';
  x+='<h5>Zusätzliche Angebotspositionen</h5>'+tbl([['Pos.'],['Leistung'],['Einheit','r'],['Preis [€]','r']],z.map(r=>'<tr><td class="c">'+r[0]+'</td><td>'+hx(r[1])+'</td><td class="r">'+hx(r[2])+'</td><td class="r">'+hx(String(r[3]).replace(/\s*€\s*(\u0002?)$/,'$1'))+'</td></tr>'));
  x+='<h4>Zuschläge</h4><p>'+hx(T.REGELZEIT)+'</p><ul>'+[T.ZL1,T.ZL2,T.ZL3,T.ZL4,...String(T.ZL5).split('\n')].filter(Boolean).map(l=>{const a=l.split(/\t+/);return '<li><span>'+hx(a[0])+'</span><span>'+hx(a[1]||'')+'</span></li>'}).join('')+'</ul>';
