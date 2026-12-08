@@ -51,7 +51,9 @@ dem Ort.
 
 Über den Reiter **Prüfgrundlagen** werden die Zeilen der Normentabelle gepflegt
 (Collection `normen`: Gruppe, Nr. für die Reihenfolge, Titel, Text). Im Angebot
-werden sie unter „Prüf- und Bewertungsgrundlagen“ angekreuzt. Offline gilt die
+werden sie unter „Prüf- und Bewertungsgrundlagen“ (direkt nach „Leistungen“) ausgewählt: Gibt es zu einem
+Prüfverfahren mehrere Varianten (gleicher Titel), erscheint je Verfahren eine Auswahlliste; einzelne Zeilen
+werden angehakt. Passt ein Verfahren zu den Positionen im Angebot, steht „passt zu deinen Positionen“ daneben. Offline gilt die
 eingebaute Standardliste (`DEFNB`) bzw. die geladene Exportdatei.
 
 Bausteine mit gleichem Titel (z. B. mehrere Varianten „Sichtprüfung (VT)“ oder
@@ -125,3 +127,17 @@ im Angebot (Zuschlagsbasis, Tagessatz-Text) werden nur die eingetragenen Stunden
 
 Unter „Konditionen“ setzt „Eingaben bei Konditionen löschen“ (zweimal klicken) alle Konditionen und Schalter auf die
 Standard-Vorgaben zurück. Zahlungsziel und Gebiet der Anfahrtspauschale sind Auswahlfelder.
+
+## Vereinfachte Eingabemaske (Umbau Dezember 2026)
+
+- Sprungleiste oben (Kunde · Angebot · Leistungen · Prüfgrundlagen · Konditionen), bleibt beim Scrollen sichtbar.
+- Kunde: nach Auswahl eines Kunden wird die Adresse als Karte eingeklappt („bearbeiten“ öffnet sie).
+- „Optionale Angaben“ (Zusatztext, Hinweis im Anschreiben) sind eingeklappt.
+- Ausführung, Unterzeichner und Unterschrift stehen unter „Angebot & Projekt“ → „Absender“.
+- Konditionen: Wartezeit/Belehrung als Infozeile mit „ändern“; Anfahrt mit Schalter km-Satz / Pauschale
+  (beim Wechsel auf km-Satz wird die Pauschale gemerkt und beim Zurückwechseln wieder eingesetzt).
+- Kurze Feldnamen, Erläuterungen als Tooltip (ⓘ).
+- Die Mehrwertsteuer ist kein Eingabefeld mehr; sie kommt aus den Standard-Vorgaben (Collection `einstellungen`).
+- Ein Konditionen-Profil wählt die gleichnamige Positionsgruppe unter „Leistungen“ mit aus (falls vorhanden).
+
+Stand vor dem Umbau: Commit `a067ffc`.
