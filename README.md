@@ -101,3 +101,12 @@ automatisch aus dem Profil `ONTRAS` (Collection `profile`): Zuschläge auf die P
 (Nacht, Samstag, Sonn-/Feiertage, hohe Feiertage), Wartezeiten/Belehrungszeiten je Prüfer,
 Fahrten zwischen Prüfstandorten, Auslöse, km-Sätze und Baustellenentwicklung.
 Der Mindestumsatz wird über den Reiter „Mindestumsatz“ berechnet (8 oder 10 Stunden wählbar).
+
+## Angebote nur nach Stunden- bzw. Tagessätzen
+
+Enthält ein Angebot Positionen der Abschnitte „Stundensätze“ oder „Tagessätze“ und keine Naht-/Einheitspreise
+(erlaubt daneben: Prüfbericht, Filmkosten, Verbrauchsmaterial, Zusatzleistungen), entfallen automatisch die
+Zusatzpositionen Wartezeit, Belehrung, Fahrten zwischen Maßnahmen und Baustellenentwicklung sowie die
+Nahtpreis-Texte (Erschwerniszuschlag, Zuschlag Prüfklasse B, Umkreisregelung, Verbrauchsmaterial-Hinweis).
+Sind Tagessätze dabei, entfällt zusätzlich die Zeile „ab der 9. Stunde“ in der Zuschlagsliste (steht im
+Tagessatz-Text), und die Absage-Regelung bezieht sich auf den Tagessatz.

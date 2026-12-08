@@ -200,7 +200,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 </div>
 <details><summary>Weitere Konditionen (Zuschläge, Auslöse, Absagen …)</summary><div class="grid" id="kmore" style="margin-top:12px"></div></details>
 <div class="row" id="kdefw" hidden style="margin-top:14px"><button type="button" id="kdefsave">Aktuelle Werte als Standard-Vorgabe speichern</button><span class="msg" id="kdefmsg" role="status"></span></div>
-<p class="grp" style="margin-top:18px">Diese Zusatzpositionen kommen ins Angebot</p><p class="hint" id="sohint" hidden>Nur Stundensätze im Angebot: Wartezeiten, Belehrungen, Fahrten zwischen Maßnahmen und Baustellenentwicklung sind im Stundensatz enthalten und entfallen – ebenso die Texte zu Nahtpreisen (Erschwerniszuschlag, Umkreisregelung, Verbrauchsmaterial).</p>
+<p class="grp" style="margin-top:18px">Diese Zusatzpositionen kommen ins Angebot</p><p class="hint" id="sohint" hidden>Nur Stunden- bzw. Tagessätze im Angebot: Wartezeiten, Belehrungen, Fahrten zwischen Maßnahmen und Baustellenentwicklung sind im Stunden- bzw. Tagessatz enthalten und entfallen – ebenso die Texte zu Nahtpreisen (Erschwerniszuschlag, Umkreisregelung, Verbrauchsmaterial)<span id="sohtag">. Bei Tagessätzen steht der Überstundenzuschlag im Tagessatz-Text, und die Absage bezieht sich auf den Tagessatz</span>.</p>
 <ul class="zp" id="zp"></ul>
 </section>
 
@@ -547,7 +547,7 @@ function calc(){
  const vat=Math.round(sum*num(K('mwst')))/100;
  const b=$('sum');b.textContent=eur(sum);b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),300);
  $('vat').textContent=eur(vat);$('gross').textContent=eur(sum+vat);$('npos').textContent=n;$('mu').textContent=(S.k.mus||'ein')==='staf'?'gestaffelt':has(K('mu'))?eur(num(K('mu'))):'–';
- $('sohint').hidden=!stdOnly();$('zp').innerHTML=zusatz().map(z=>'<li><span>'+esc(z[1])+'</span><span>'+esc(z[3])+' / '+esc(z[2])+'</span></li>').join('')||'<li><span>Keine</span><span></span></li>';
+ $('sohint').hidden=!stdOnly();$('sohtag').hidden=!tagOnly();$('zp').innerHTML=zusatz().map(z=>'<li><span>'+esc(z[1])+'</span><span>'+esc(z[3])+' / '+esc(z[2])+'</span></li>').join('')||'<li><span>Keine</span><span></span></li>';
  preview();
  return sum;
 }
@@ -642,10 +642,11 @@ function renderStSeg(){const ids=stIds();$('stseg').innerHTML=ids.length?ids.map
 function stApply(list){if(!Array.isArray(list))return;const P={};list.forEach(r=>{if(r&&typeof r.id==='string'&&typeof r.name==='string'&&r.name)P[r.id]={id:r.id,label:String(r.label||r.name),name:r.name,adresse:String(r.adresse||''),tel:String(r.tel||''),mail:String(r.mail||''),sort:Number(r.sort)||99}});STELLEN=P;STOK=true;renderStSeg();gate();try{preview()}catch(e){}}
 function sigDrawing(pp){const W=Math.round(pp.cm*360000),H=Math.round(W*pp.h/pp.w);
  return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+W+'" cy="'+H+'"/><wp:docPr id="901" name="Unterschrift"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="Unterschrift.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdSig"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+W+'" cy="'+H+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>'}
-// Nur Stundensätze (keine Naht-/Einheitspreise): Wartezeit, Belehrung, Fahrten zwischen Maßnahmen, Baustellenentwicklung
+// Nur Stunden-/Tagessätze (keine Naht-/Einheitspreise): Wartezeit, Belehrung, Fahrten zwischen Maßnahmen, Baustellenentwicklung
 // und alle Nahtpreis-Texte sind durch den Stundensatz abgedeckt und entfallen
 const NOSEAM=['Stundensätze','Tagessätze','Verbrauchsmaterial','Filmkosten','Zusatzleistungen',''];
-const stdOnly=()=>curMode()!=='ont'&&S.p.some(p=>p.t&&(p.a||'')==='Stundensätze')&&!S.p.some(p=>p.t&&!NOSEAM.includes(p.a||''));
+const stdOnly=()=>curMode()!=='ont'&&S.p.some(p=>p.t&&['Stundensätze','Tagessätze'].includes(p.a||''))&&!S.p.some(p=>p.t&&!NOSEAM.includes(p.a||''));
+const tagOnly=()=>stdOnly()&&S.p.some(p=>p.t&&(p.a||'')==='Tagessätze');
 const SODROP=['wz1','wz2','bel','fahrtMn','bse'];
 function zusatz(){
  const ONT=MODE==='ont',SO=stdOnly(),out=[],P=!ONT&&has(K('pausch')),geb=String(K('pauschGeb')||'').trim();
@@ -676,7 +677,7 @@ function texts(sum){
  T.REGELZEIT='Die Preise basieren auf einer Leistungserbringung innerhalb der Regelarbeitszeit. Diese liegt von Montag bis Freitag zwischen '+mk(K('rzVon'))+' und '+mk(K('rzBis'))+' Uhr'+(ONT?'. Bei einer Leistungserbringung außerhalb der Regelarbeitszeit werden folgende Erhöhungen auf die oben genannten Positionen berechnet:':' bei einem '+(S.k.muh||'8')+'-Stunden-Tag. Bei einer Leistungserbringung außerhalb der Regelarbeitszeit berechnen wir folgende Zuschläge:');
  {const Z=[],soft=num(K('zSo'))===num(K('zFt'));
   Z.push(ONT?'Montag bis Freitag von 00:00 bis '+mk(K('rzVon'))+' und '+mk(K('rzBis'))+' bis 24:00 Uhr\t'+pct('zNacht'):'Nachtarbeit ('+mk(K('rzBis'))+' bis '+mk(K('rzVon'))+' Uhr)\t'+pct('zNacht'));
-  if(!ONT&&has(K('z9')))Z.push('ab der '+(otH()+1)+'. Stunde Einsatzzeit (Fahrzeit ist Einsatzzeit)\t'+pct('z9'));
+  if(!ONT&&has(K('z9'))&&!tagOnly())Z.push('ab der '+(otH()+1)+'. Stunde Einsatzzeit (Fahrzeit ist Einsatzzeit)\t'+pct('z9'));
   Z.push((ONT?'Samstags':'Samstag')+'\t\t'+pct('zSa'));
   if(ONT&&soft)Z.push('An Sonn- und Feiertagen\t'+pct('zSo'));else{Z.push('Sonntag\t\t'+pct('zSo'));Z.push('gesetzliche Feiertage\t\t'+pct('zFt'))}
   if(has(K('zHf')))Z.push('1. Januar, 1. Ostertag, 1. Mai, 1. Pfingsttag, 1. Weihnachtsfeiertag\t'+pct('zHf'));
@@ -697,6 +698,7 @@ function texts(sum){
  T.ABRUF='Der Abruf der Prüfeinsätze mit Angaben zu Zeit, Ort und Menge (Stück, Meter etc.) erfolgt grundsätzlich schriftlich (z. B. per E-Mail) und ausschließlich über den unten genannten Ansprechpartner für die technische und organisatorische Ausführung ('+stCur().name+(stCur().tel?', Tel. '+stCur().tel:'')+'). Prüftermine, die auf der Baustelle mit dem Prüfpersonal abgesprochen werden, können aus organisatorischen Gründen nicht berücksichtigt werden.';
  T.ABSAGE1='Bei einer kurzfristigen Abmeldung eines angemeldeten und eingeplanten Prüfeinsatzes von 12 bis 24 Stunden vor Prüfbeginn berechnen wir eine Aufwandspauschale von '+pct('stProz')+' des Auftragswertes, mindestens aber '+ek('stMin')+' netto.';
  T.ABSAGE2='Wird ein geplanter Prüfeinsatz nach 15:00 Uhr für den Folgetag abgesagt, wird der volle Prüfumfang in Rechnung gestellt.';
+ if(tagOnly()){T.ABSAGE1='Bei einer kurzfristigen Abmeldung eines angemeldeten und eingeplanten Prüfeinsatzes von 12 bis 24 Stunden vor Prüfbeginn berechnen wir '+pct('stProz')+' des Tagessatzes je eingeplantem Prüfer bzw. Prüfteam.';T.ABSAGE2='Wird ein geplanter Prüfeinsatz nach 15:00 Uhr für den Folgetag abgesagt, berechnen wir den vollen Tagessatz je eingeplantem Prüfer bzw. Prüfteam.'}
  T.TERMIN='Nach Vereinbarung, beginnend ab schriftlicher Auftragserteilung';
  T.ZAHLB='Alle genannten Preise verstehen sich netto; die Mehrwertsteuer wird mit dem jeweils gültigen Steuersatz gesondert in Rechnung gestellt. Als Abrechnungsbasis dienen unsere Arbeitsnachweise.';
  T.ZAHLZIEL=mk(K('zz')||'14 Tage netto');
