@@ -124,6 +124,8 @@ Stehen Stundensatz-Positionen (Abschnitt „Stundensätze“) mit Preis im Angeb
 automatisch in die Konditionen „Stundensatz Prüfteam“ bzw. „Stundensatz je Prüfer“ (Feld dann gesperrt). Ohne
 passende Position sind die Felder frei eintragbar (auch über ein Profil); Vorgabe ist leer. Wartezeit und Belehrung werden aus ihnen abgeleitet;
 im Angebot (Zuschlagsbasis, Tagessatz-Text) werden nur die eingetragenen Stundensätze genannt.
+Steht ein Tagessatz im Angebot und ist kein Stundensatz eingetragen, zeigt die App einen roten Hinweis und erstellt
+kein Word-Dokument: Ohne Stundensatz fehlt der Betrag, auf den Nacht-, Wochenend- und Feiertagszuschläge berechnet werden.
 
 Unter „Konditionen“ setzt „Eingaben bei Konditionen löschen“ (zweimal klicken) alle Konditionen und Schalter auf die
 Standard-Vorgaben zurück. Zahlungsziel und Gebiet der Anfahrtspauschale sind Auswahlfelder.
