@@ -87,7 +87,7 @@ aside{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;paddi
 .tabs{max-width:none;margin:0;padding:16px max(2vw,14px) 0;display:flex;gap:8px}
 .tabs button{border-radius:999px;background:none}
 #pfw{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:0 0 14px}#pfw select{width:auto;min-width:240px}#pfnew{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#pfnew[hidden]{display:none}#pfnew input{width:280px}
-body.ont .nont{display:none!important}
+body.ont .nont{display:none!important}body.tsm #musw,body.tsm #stafw,body.tsm .mufld,body.tsm .mudl{display:none!important}
 .tabs button[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .wrap1{max-width:none;margin:0;padding:clamp(20px,2.5vw,36px) max(2vw,14px) 80px}
 .wrap1 header{margin-bottom:20px}
@@ -184,7 +184,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <p class="hint">Vorgaben sind eingetragen – nur ändern, was beim Kunden abweicht. Leere Felder entfallen im Angebot.</p>
 <div class="nont" id="pfw"><div><label for="pfsel">Konditionen-Profil</label><select id="pfsel"><option value="">– kein festes Profil –</option></select></div><button type="button" id="pfsave" class="ghost" hidden>Als Profil speichern …</button><button type="button" id="pfdel" class="ghost" hidden>Profil löschen</button><span id="pfnew" hidden><input id="pfname" placeholder="Name, z. B. Stadtgebiet Magdeburg" aria-label="Name des Profils"><button type="button" id="pfok" class="pri">Speichern</button><button type="button" id="pfcancel" class="ghost">Abbrechen</button></span><span class="msg" id="pfmsg" role="status"></span></div>
 <div class="row nont" id="profw" hidden style="margin:0 0 12px"><button type="button" class="pri" id="profbtn"></button><span class="msg" id="profmsg" role="status"></span></div>
-<div class="grid" id="kmain"></div>
+<p class="hint" id="tshint" hidden>Tagessatz im Angebot: Ein Mindestumsatz entfällt – der Tagessatz deckt den Arbeitstag ab. Die Mindestumsatz-Felder sind ausgeblendet.</p><div class="grid" id="kmain"></div>
 <div class="segs" id="ksegs">
 <div class="nont" id="musw"><span class="seglab">Mindestumsatz</span><div class="seg"><button type="button" data-seg="mus" data-v="ein">einheitlich</button><button type="button" data-seg="mus" data-v="staf">gestaffelt nach Entfernung</button></div>
 <div class="nont" id="stafw" hidden style="margin-top:12px"><p class="grp" style="margin:0 0 6px">Mindestumsatz-Staffel je Prüfeinsatz und Arbeitstag (leere Zeilen entfallen)</p><div class="grid g3"><div><label for="k_msK1">Umkreis bis (km)</label><input id="k_msK1" data-k="msK1" inputmode="decimal"></div><div><label for="k_msT1">Prüfteam (€)</label><input id="k_msT1" data-k="msT1" inputmode="decimal"></div><div><label for="k_msP1">1 Prüfer (€)</label><input id="k_msP1" data-k="msP1" inputmode="decimal"></div><div><label for="k_msK2">Umkreis bis (km)</label><input id="k_msK2" data-k="msK2" inputmode="decimal"></div><div><label for="k_msT2">Prüfteam (€)</label><input id="k_msT2" data-k="msT2" inputmode="decimal"></div><div><label for="k_msP2">1 Prüfer (€)</label><input id="k_msP2" data-k="msP2" inputmode="decimal"></div><div><label for="k_msK3">Umkreis bis (km)</label><input id="k_msK3" data-k="msK3" inputmode="decimal"></div><div><label for="k_msT3">Prüfteam (€)</label><input id="k_msT3" data-k="msT3" inputmode="decimal"></div><div><label for="k_msP3">1 Prüfer (€)</label><input id="k_msP3" data-k="msP3" inputmode="decimal"></div><div><label for="k_msK4">Umkreis bis (km)</label><input id="k_msK4" data-k="msK4" inputmode="decimal"></div><div><label for="k_msT4">Prüfteam (€)</label><input id="k_msT4" data-k="msT4" inputmode="decimal"></div><div><label for="k_msP4">1 Prüfer (€)</label><input id="k_msP4" data-k="msP4" inputmode="decimal"></div></div></div>
@@ -214,7 +214,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <aside>
 <div class="slip">
 <div><div class="k">Angebotssumme netto</div><div class="big" id="sum">0,00 €</div></div>
-<dl><dt>MwSt.</dt><dd id="vat"></dd><dt>Brutto</dt><dd id="gross"></dd><dt>Positionen</dt><dd id="npos"></dd><dt>Mindestumsatz</dt><dd id="mu"></dd></dl>
+<dl><dt>MwSt.</dt><dd id="vat"></dd><dt>Brutto</dt><dd id="gross"></dd><dt>Positionen</dt><dd id="npos"></dd><dt class="mudl">Mindestumsatz</dt><dd class="mudl" id="mu"></dd></dl>
 <button class="pri" id="go" type="button">Word-Angebot herunterladen</button>
 <div class="msg" id="msg" role="status"></div>
 <button id="pvbtn" type="button">Vorschau</button>
@@ -547,7 +547,7 @@ function calc(){
  const vat=Math.round(sum*num(K('mwst')))/100;
  const b=$('sum');b.textContent=eur(sum);b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),300);
  $('vat').textContent=eur(vat);$('gross').textContent=eur(sum+vat);$('npos').textContent=n;$('mu').textContent=(S.k.mus||'ein')==='staf'?'gestaffelt':has(K('mu'))?eur(num(K('mu'))):'–';
- $('sohint').hidden=!stdOnly();$('sohtag').hidden=!tagOnly();$('zp').innerHTML=zusatz().map(z=>'<li><span>'+esc(z[1])+'</span><span>'+esc(z[3])+' / '+esc(z[2])+'</span></li>').join('')||'<li><span>Keine</span><span></span></li>';
+ {const ts=hasTS();document.body.classList.toggle('tsm',ts);$('tshint').hidden=!ts;const m=$('k_mu');if(m&&m.parentElement)m.parentElement.classList.add('mufld')}$('sohint').hidden=!stdOnly();$('sohtag').hidden=!tagOnly();$('zp').innerHTML=zusatz().map(z=>'<li><span>'+esc(z[1])+'</span><span>'+esc(z[3])+' / '+esc(z[2])+'</span></li>').join('')||'<li><span>Keine</span><span></span></li>';
  preview();
  return sum;
 }
@@ -647,6 +647,7 @@ function sigDrawing(pp){const W=Math.round(pp.cm*360000),H=Math.round(W*pp.h/pp.
 const NOSEAM=['Stundensätze','Tagessätze','Verbrauchsmaterial','Filmkosten','Zusatzleistungen',''];
 const stdOnly=()=>curMode()!=='ont'&&S.p.some(p=>p.t&&['Stundensätze','Tagessätze'].includes(p.a||''))&&!S.p.some(p=>p.t&&!NOSEAM.includes(p.a||''));
 const tagOnly=()=>stdOnly()&&S.p.some(p=>p.t&&(p.a||'')==='Tagessätze');
+const hasTS=()=>curMode()!=='ont'&&S.p.some(x=>(x.a||'')==='Tagessätze'&&/Tagessatz/i.test(x.t||''));
 const SODROP=['wz1','wz2','bel','fahrtMn','bse'];
 function zusatz(){
  const ONT=MODE==='ont',SO=stdOnly(),out=[],P=!ONT&&has(K('pausch')),geb=String(K('pauschGeb')||'').trim();
