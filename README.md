@@ -119,5 +119,6 @@ Stunden- bzw. Tagessätzen auch die nicht mehr relevanten Felder ausgeblendet (W
 Baustellenentwicklung, Erschwernis- und Prüfklasse-B-Zuschlag, Umkreisregelung, Verbrauchsmaterial-Hinweis).
 
 Stehen Stundensatz-Positionen (Abschnitt „Stundensätze“) mit Preis im Angebot, übernimmt die App deren Preise
-automatisch in die Konditionen „Stundensatz Prüfteam“ bzw. „Stundensatz je Prüfer“ (Felder dann gesperrt);
-Wartezeit und Belehrung werden daraus wie gewohnt abgeleitet.
+automatisch in die Konditionen „Stundensatz Prüfteam“ bzw. „Stundensatz je Prüfer“. Die beiden Felder sind reine
+Anzeige: Ohne passende Position mit Preis bleiben sie leer. Wartezeit und Belehrung werden aus ihnen abgeleitet;
+sind sie leer, gelten die eingetragenen Wartezeit-Werte auch als Basis für die Zuschläge.
