@@ -602,8 +602,8 @@ function posStd(){const ont=curMode()==='ont',sp=ont?[]:S.p.filter(p=>p.t&&(p.a|
 let NSUGK='';
 const anfMode=()=>S.k.anf==='pausch'||has(K('pausch'))?'pausch':'km';
 function kUI(){{const a=has(K('zBasAbz'))?num(K('zBasAbz')):0,f=v=>eur(Math.round(num(v)*(100-a))/100),A=String(a).replace('.',',')+' %';
- $('sub_stdTrupp').innerHTML=has(K('stdTrupp'))?'− '+A+' Geräte/Technik = <b>'+f(K('stdTrupp'))+'</b> → Basis für Zuschläge und Wartezeit Prüfteam':'Basis für Zuschläge und Wartezeit Prüfteam (− '+A+' Geräte/Technik)';
- $('sub_stdPruef').innerHTML=has(K('stdPruef'))?'− '+A+' Geräte/Technik = <b>'+f(K('stdPruef'))+'</b> → Basis für Zuschläge, Wartezeit 1 Prüfer und Belehrung':'Basis für Zuschläge, Wartezeit 1 Prüfer und Belehrung (− '+A+' Geräte/Technik)'}
+ const sub=(k,wer)=>has(K(k))?'Im Angebot stehen dafür <b>'+f(K(k))+'</b> ('+eur(num(K(k)))+' abzüglich '+A+' für Geräte/Technik). Damit werden die Zuschläge berechnet, und dieser Preis gilt für '+wer+'.':'Vollen Stundensatz inkl. Geräte eintragen. Das Tool zieht '+A+' für Geräte/Technik ab und nimmt das Ergebnis für die Zuschläge und für '+wer+'. Leer lassen, wenn nicht angeboten.';
+ $('sub_stdTrupp').innerHTML=sub('stdTrupp','die unverschuldete Wartezeit des Prüfteams');$('sub_stdPruef').innerHTML=sub('stdPruef','die unverschuldete Wartezeit (1 Prüfer) und die Belehrung');}
 document.body.classList.toggle('anfp',anfMode()==='pausch');document.querySelectorAll('[data-anf]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.anf===anfMode())));
  const v=k=>has(K(k))?eur(num(K(k)))+'/h':'–',a=num(K('zBasAbz'))||0;$('wzitxt').innerHTML='<b>Wartezeit/Belehrung:</b> 1 Prüfer '+v('wz1')+' · Prüfteam '+v('wz2')+' · Belehrung '+v('bel')+(has(K('stdPruef'))||has(K('stdTrupp'))?' <span class="mute">(Stundensatz − '+String(a).replace('.',',')+' % Geräte/Technik)</span>':'');$('wzbtn').textContent=document.body.classList.contains('wzo')?'ausblenden':'ändern'}
 function calc(){
