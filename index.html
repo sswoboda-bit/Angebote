@@ -502,6 +502,8 @@ function kmSel(){Object.keys(KMSEL).forEach(k=>{const i=$('k_'+k);if(!i)return;c
 const fld=k=>KMSEL[k[0]]?'<div><label for="k_'+k[0]+'">'+esc(k[1])+'</label><select id="k_'+k[0]+'" data-k="'+k[0]+'"><option value="'+KMSEL[k[0]]+'">'+KMSEL[k[0]]+'</option><option value="">nichts</option></select></div>':'<div'+(ONTHIDE.includes(k[0])?' class="nont"':'')+'><label for="k_'+k[0]+'">'+esc(k[1])+'</label><input id="k_'+k[0]+'" data-k="'+k[0]+'"'+(k[0]==='pauschGeb'?' placeholder="z. B. Stadtgebiet Magdeburg"':'')+(KTXT.includes(k[0])?'':' inputmode="decimal"')+'></div>';
 $('kmain').innerHTML=KF.filter(k=>k[2]).map(fld).join('');
 $('kmore').innerHTML=KF.filter(k=>!k[2]).map(fld).join('');
+// Feld „Mindestumsatz je Prüfeinsatz“ direkt unter den Schalter einheitlich/gestaffelt setzen
+{const d=$('k_mu').parentElement;d.id='muein';d.style.cssText='margin-top:10px;max-width:280px';$('musw').insertBefore(d,$('stafw'))}
 
 /* ---------- Zustand */
 const HEAD=['firma','anrede','vorname','nachname','str','ort','land','tel','mail','nr','datum','gueltig','bezug','bv','zeit','titel','zusatz','hinweis'];
