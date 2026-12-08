@@ -113,3 +113,7 @@ Tagessatz-Text), und die Absage-Regelung bezieht sich auf den Tagessatz.
 Sobald eine Tagessatz-Position im Angebot steht, entfällt der Mindestumsatz ganz: Im Dokument steht statt
 dessen der Tagessatz-Text, und in der App werden die Mindestumsatz-Felder, die Staffel und die Zeile in der
 Summenbox ausgeblendet.
+
+Bei reinen Stundensätzen (ohne Tagessatz und ohne Nahtpreise) entfällt der Mindestumsatz ebenfalls. In der App
+werden in beiden Fällen auch die nicht mehr relevanten Felder ausgeblendet (Wartezeiten, Belehrung, Fahrten,
+Baustellenentwicklung, Erschwernis- und Prüfklasse-B-Zuschlag, Umkreisregelung, Verbrauchsmaterial-Hinweis).
