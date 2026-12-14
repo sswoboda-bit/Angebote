@@ -452,7 +452,8 @@ function artOK(sec,t){const a=artGet();if(sec==='Stundensätze')return a.has('st
  return a.has('naht')}
 // Mehrstunden-Positionen werden nicht mehr angeboten: weitere Stunden = Tagessatz ÷ Einsatzzeit (Positionen bleiben in der Datenbank)
 const MEHRSTD=c=>(c[4]||'')==='Tagessätze'&&/weitere angefangene Stunde|Mehrstunde/i.test((c[0]||'')+' '+(c[1]||''));
-const fillCat=()=>{const ONTM=curMode()==='ont',CATB=ONTM?CAT:CAT.filter(c=>catGrp(c)!=='ONTRAS');if(!ONTM&&curPG()==='ONTRAS')S.pg='';const pg=curPG(),gs=[...new Set(CATB.map(catGrp).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
+const fillCat=()=>{const ONTM=curMode()==='ont',CATB=ONTM?CAT:CAT.filter(c=>catGrp(c)!=='ONTRAS');if(!ONTM&&curPG()==='ONTRAS')S.pg='';let pg=curPG();const gs=[...new Set(CATB.filter(c=>ONTM||artOK(c[4]||'',c[1])&&!MEHRSTD(c)).map(catGrp).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de')); // nur Gruppen mit Positionen der gewählten Angebotsart
+ if(!ONTM&&pg&&!gs.includes(pg)){S.pg='';pg=''}
  $('pgsel').innerHTML='<option value="">Alle Gruppen</option>'+gs.map(g=>'<option value="'+esc(g)+'"'+(g===pg?' selected':'')+'>'+esc(g)+'</option>').join('');
  let CATF=pg&&gs.includes(pg)?CAT.filter(c=>catGrp(c)===pg):CATB; // ONTRAS-Positionen nur im ONTRAS-Reiter
  if(!ONTM){const F=CATF.filter(c=>artOK(c[4]||'',c[1])&&!MEHRSTD(c));['Stundensätze','Tagessätze'].forEach(sec=>{if(!F.some(c=>(c[4]||'')===sec))F.push(...CATB.filter(c=>(c[4]||'')===sec&&catGrp(c)==='Allgemein'&&artOK(sec,c[1])&&!MEHRSTD(c)))});CATF=F} // nur Positionen der gewählten Angebotsart; fehlen der Gruppe Stunden-/Tagessätze, kommen sie aus „Allgemein“ (nicht aus anderen Kundengruppen)
