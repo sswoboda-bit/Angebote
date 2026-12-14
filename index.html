@@ -87,7 +87,7 @@ aside{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;paddi
 .tabs{max-width:none;margin:0;padding:16px max(2vw,14px) 0;display:flex;gap:8px}
 .tabs button{border-radius:999px;background:none}
 #pfw{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:0 0 14px}#pfw select{width:auto;min-width:240px}#pfnew{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#pfnew[hidden]{display:none}#pfnew input{width:280px}
-body.ont .nont{display:none!important}.ksub{display:block;font-size:12.5px;line-height:1.35;color:var(--mute);margin-top:4px}.ksub b{color:var(--ink,inherit);font-weight:600}.fullrow{grid-column:1/-1}#wzinfo{font-size:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}#wzinfo .mute{color:var(--mute)}#wzinfo button{padding:2px 10px;min-height:0;text-decoration:underline}body:not(.ont):not(.wzo) .wzf{display:none!important}body:not(.ont).anfp .anfkm,body:not(.ont):not(.anfp) .anfpa{display:none!important}#anfg{margin-top:8px}label.tip{cursor:help}label.tip::after{content:' ⓘ';color:var(--mute)}input.combo{padding-right:34px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}input.combo::-webkit-calendar-picker-indicator{display:none!important}input.frompos{background:var(--in);color:var(--mute);cursor:not-allowed}body.tsm #musw,body.tsm #stafw,body.tsm .mufld,body.tsm .mudl{display:none!important}body.som .sofld,body.som #umkseg,body.som #vmseg{display:none!important}
+body.ont .nont{display:none!important}.kdbw{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.ksub{display:block;font-size:12.5px;line-height:1.35;color:var(--mute);margin-top:4px}.ksub b{color:var(--ink,inherit);font-weight:600}.fullrow{grid-column:1/-1}#wzinfo{font-size:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}#wzinfo .mute{color:var(--mute)}#wzinfo button{padding:2px 10px;min-height:0;text-decoration:underline}body:not(.ont):not(.wzo) .wzf{display:none!important}body:not(.ont).anfp .anfkm,body:not(.ont):not(.anfp) .anfpa{display:none!important}#anfg{margin-top:8px}label.tip{cursor:help}label.tip::after{content:' ⓘ';color:var(--mute)}input.combo{padding-right:34px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}input.combo::-webkit-calendar-picker-indicator{display:none!important}input.frompos{background:var(--in);color:var(--mute);cursor:not-allowed}body.tsm #musw,body.tsm #stafw,body.tsm .mufld,body.tsm .mudl{display:none!important}body.som .sofld,body.som #umkseg,body.som #vmseg{display:none!important}
 .tabs button[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .wrap1{max-width:none;margin:0;padding:clamp(20px,2.5vw,36px) max(2vw,14px) 80px}
 .wrap1 header{margin-bottom:20px}
@@ -144,6 +144,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <div class="grid">
 <div class="w2" id="kpickw" hidden><label for="kpick">Aus Kundendatenbank übernehmen</label><input id="kpick" list="kdl" placeholder="Firma oder Ort eintippen und auswählen …" autocomplete="off"><datalist id="kdl"></datalist></div>
 <div class="w2 kcard" id="kcard" hidden><div id="kcardtxt"></div><button type="button" class="ghost mini" id="kedit">bearbeiten</button></div>
+<div class="w2 kdbw" id="kdbw" hidden><button type="button" class="ghost" id="kdbupd" hidden></button><button type="button" class="ghost" id="kdbnew" hidden>Als neuen Kunden in der Datenbank speichern</button><span class="msg" id="kdbmsg" role="status"></span></div>
 <div data-kf class="w2"><label for="firma">Firma</label><input id="firma" placeholder="z. B. Musterbau GmbH"></div>
 <div data-kf><label for="anrede">Anrede</label><select id="anrede"><option>Herr</option><option>Frau</option><option value="">keine</option></select></div>
 <div data-kf><label for="vorname">Vorname</label><input id="vorname" placeholder="z. B. Max"></div>
@@ -566,7 +567,7 @@ S.p=(S.p||[]).filter(x=>!((x.t==='Rundnaht DN 80, Wanddicke max. 10 mm'&&x.q==='
 S.n=(S.n||[]).map(x=>typeof x==='number'?'n'+String(x+1).padStart(2,'0'):String(x));
 // Abschlag Geräte/Technik gilt immer (Vorgabe 10 %); früher per Profil auf 0 gesetzte Werte entfernen
 if(S.k&&!S.k._zbMig){if(String(S.k.zBasAbz??'').trim()==='0')delete S.k.zBasAbz;S.k._zbMig=1}
-const K=k=>{const v=S.k[k];return v===undefined?String(KDEF[k]).replace('.',','):v};
+const K=k=>{if(k==='stdTrupp'||k==='stdPruef'){try{if(stdHid(k))return ''}catch(e){}}const v=S.k[k];return v===undefined?String(KDEF[k]).replace('.',','):v};
 const save=()=>{try{localStorage.setItem(KEYS[MODE],JSON.stringify(S))}catch(e){}};
 
 $('pgsel').addEventListener('change',e=>{ADDUNDO=null;S.pg=e.target.value;save();fillCat();renderNormChk();profUI();addAllUI();$('addallmsg').textContent='';preview()});
@@ -602,7 +603,7 @@ function posStd(){const ont=curMode()==='ont',sp=ont?[]:S.p.filter(p=>p.t&&(p.a|
  if(ch){wzSync();save()}}
 let NSUGK='';
 const anfMode=()=>S.k.anf==='pausch'||has(K('pausch'))?'pausch':'km';
-function kUI(){try{tsStdCheck()}catch(e){}{const a=has(K('zBasAbz'))?num(K('zBasAbz')):0,f=v=>eur(Math.round(num(v)*(100-a))/100),A=String(a).replace('.',',')+' %';
+function kUI(){['stdTrupp','stdPruef'].forEach(k=>{const w=kwrap0(k);if(w)w.hidden=stdHid(k)});try{tsStdCheck()}catch(e){}{const a=has(K('zBasAbz'))?num(K('zBasAbz')):0,f=v=>eur(Math.round(num(v)*(100-a))/100),A=String(a).replace('.',',')+' %';
  const sub=(k,wer)=>has(K(k))?'Im Angebot: <b>'+f(K(k))+'</b> (− '+A+' Geräte/Technik) für '+wer:'Im Angebot − '+A+' Geräte/Technik, für '+wer;
  const so=stdOnly();$('sub_stdTrupp').innerHTML=sub('stdTrupp',so?'die Zuschläge':'Zuschläge und Wartezeit Prüfteam');$('sub_stdPruef').innerHTML=sub('stdPruef',so?'die Zuschläge':'Zuschläge, Wartezeit und Belehrung');}
 document.body.classList.toggle('anfp',anfMode()==='pausch');document.querySelectorAll('[data-anf]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.anf===anfMode())));
@@ -613,7 +614,7 @@ function calc(){
  const vat=Math.round(sum*num(K('mwst')))/100;
  const b=$('sum');b.textContent=eur(sum);b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),300);
  $('vat').textContent=eur(vat);$('gross').textContent=eur(sum+vat);$('npos').textContent=n;$('mu').textContent=(S.k.mus||'ein')==='staf'?'gestaffelt':has(K('mu'))?eur(num(K('mu'))):'–';
- {const ts=hasTS(),so=stdOnly();document.body.classList.toggle('tsm',ts);document.body.classList.toggle('som',so);$('tshint').hidden=!ts;
+ {const ts=hasTS(),so=stdOnly();document.body.classList.toggle('tsm',ts||so);document.body.classList.toggle('som',so);$('tshint').hidden=!(ts||so);$('tshint').textContent=ts?'Tagessatz im Angebot: Ein Mindestumsatz entfällt – der Tagessatz deckt den Arbeitstag ab. Die Mindestumsatz-Felder sind ausgeblendet.':'Nur Stundensätze im Angebot: Ein Mindestumsatz entfällt. Die Mindestumsatz-Felder sind ausgeblendet.';
   const m=$('k_mu');if(m&&m.parentElement)m.parentElement.classList.add('mufld');SODROP.concat(['zHoehe','zPkB']).forEach(k=>{const i=$('k_'+k);if(i&&i.parentElement)i.parentElement.classList.add('sofld')})}$('sohint').hidden=!stdOnly();$('sohtag').hidden=!tagOnly();$('zp').innerHTML=zusatz().map(z=>'<li><span>'+esc(z[1])+'</span><span>'+esc(z[3])+' / '+esc(z[2])+'</span></li>').join('')||'<li><span>Keine</span><span></span></li>';
  preview();
  return sum;
@@ -715,6 +716,9 @@ function sigDrawing(pp){const W=Math.round(pp.cm*360000),H=Math.round(W*pp.h/pp.
 // Nur Stunden-/Tagessätze (keine Naht-/Einheitspreise): Wartezeit, Belehrung, Fahrten zwischen Maßnahmen, Baustellenentwicklung
 // und alle Nahtpreis-Texte sind durch den Stundensatz abgedeckt und entfallen
 const NOSEAM=['Stundensätze','Tagessätze','Verbrauchsmaterial','Filmkosten','Zusatzleistungen',''];
+const stdKinds=()=>{const ps=S.p.filter(p=>p.t&&['Stundensätze','Tagessätze'].includes(p.a||'')),T=/Prüfteam|Prüftrupp/i;return {t:ps.some(p=>T.test(p.t)),p:ps.some(p=>/Prüfer/i.test(p.t)&&!T.test(p.t))}};
+// Nur Stunden-/Tagessätze für einen Prüfer (bzw. nur Prüfteam): das andere Stundensatz-Feld entfällt
+const stdHid=k=>{if(!stdOnly())return false;const c=stdKinds();if(!c.t&&!c.p)return false;return k==='stdTrupp'?!c.t:!c.p};
 const stdOnly=()=>curMode()!=='ont'&&S.p.some(p=>p.t&&['Stundensätze','Tagessätze'].includes(p.a||''))&&!S.p.some(p=>p.t&&!NOSEAM.includes(p.a||''));
 const tagOnly=()=>stdOnly()&&S.p.some(p=>p.t&&(p.a||'')==='Tagessätze');
 const hasTS=()=>curMode()!=='ont'&&S.p.some(x=>(x.a||'')==='Tagessätze'&&/Tagessatz/i.test(x.t||''));
@@ -760,7 +764,7 @@ function texts(sum){
  T.KURZFRISTIG='Bei der Anmeldung eines Prüfeinsatzes unter 24 Stunden vor Prüfbeginn berechnen wir einen Zuschlag von '+pct('z24')+', unter 12 Stunden von '+pct('z12')+' auf alle anfallenden Leistungen.';
  {const hh=S.k.muh||'8';const fk=has(K('pausch'))?'An- und Abfahrtspauschale':'Kilometergeld';
  const TS=S.p.some(x=>(x.a||'')==='Tagessätze'&&/Tagessatz/i.test(x.t||'')),MH=S.p.some(x=>(x.a||'')==='Tagessätze'&&/weitere angefangene Stunde/i.test(x.t||''));
- T.MINDESTUMSATZ=TS?'Der Tagessatz umfasst eine Einsatzzeit von bis zu '+hh+' Stunden je Prüfer und Tag (Fahrzeit ist Einsatzzeit). Überschreitet die Einsatzzeit '+hh+' Stunden je Prüfer und Tag, wird jede weitere angefangene Stunde zusätzlich zum Tagessatz '+(MH?'mit dem Preis für die Mehrstunde':'mit dem Stundensatz'+(()=>{const r=[has(K('stdPruef'))?ek('stdPruef')+' je Prüfer':'',has(K('stdTrupp'))?ek('stdTrupp')+' je Prüfteam':''].filter(Boolean);return r.length?' von '+r.join(' bzw. '):''})())+(has(K('z9'))&&num(K('z9'))>0?(Number(hh)<otH()?' berechnet, ab der '+(otH()+1)+'. Stunde zuzüglich '+pct('z9')+' Überstundenzuschlag.':' zuzüglich '+pct('z9')+' Überstundenzuschlag berechnet.'):' berechnet.'):(S.k.mus||'ein')==='staf'?(()=>{const L=[];for(let i=1;i<=4;i++){const km=mk(String(K('msK'+i)||'').trim(),'k:msK'+i),t=has(K('msT'+i)),p=has(K('msP'+i));if(!km||!(t||p))continue;L.push('Umkreis bis '+km+' km: '+[t?'Prüfteam '+ek('msT'+i):'',p?'1 Prüfer '+ek('msP'+i):''].filter(Boolean).join(' / '))}
+ T.MINDESTUMSATZ=!TS&&stdOnly()?'':TS?'Der Tagessatz umfasst eine Einsatzzeit von bis zu '+hh+' Stunden je Prüfer und Tag (Fahrzeit ist Einsatzzeit). Überschreitet die Einsatzzeit '+hh+' Stunden je Prüfer und Tag, wird jede weitere angefangene Stunde zusätzlich zum Tagessatz '+(MH?'mit dem Preis für die Mehrstunde':'mit dem Stundensatz'+(()=>{const r=[has(K('stdPruef'))?ek('stdPruef')+' je Prüfer':'',has(K('stdTrupp'))?ek('stdTrupp')+' je Prüfteam':''].filter(Boolean);return r.length?' von '+r.join(' bzw. '):''})())+(has(K('z9'))&&num(K('z9'))>0?(Number(hh)<otH()?' berechnet, ab der '+(otH()+1)+'. Stunde zuzüglich '+pct('z9')+' Überstundenzuschlag.':' zuzüglich '+pct('z9')+' Überstundenzuschlag berechnet.'):' berechnet.'):(S.k.mus||'ein')==='staf'?(()=>{const L=[];for(let i=1;i<=4;i++){const km=mk(String(K('msK'+i)||'').trim(),'k:msK'+i),t=has(K('msT'+i)),p=has(K('msP'+i));if(!km||!(t||p))continue;L.push('Umkreis bis '+km+' km: '+[t?'Prüfteam '+ek('msT'+i):'',p?'1 Prüfer '+ek('msP'+i):''].filter(Boolean).join(' / '))}
   return L.length?'Bei den Preisen geht die TÜV AUSTRIA Deutschland GmbH davon aus, dass je Prüfeinsatz und Arbeitstag folgender Mindestumsatz erreicht wird. Der Mindestumsatz deckt einen Arbeitstag mit einer Einsatzzeit von bis zu '+hh+' Stunden ab (Fahrzeit ist Einsatzzeit); die Kosten für An- und Abfahrt werden zusätzlich berechnet:\n'+L.join('\n')+'\n\nIn den Mindestumsatz können keine anderweitigen Leistungen wie '+(stdOnly()?'':'Wartezeiten, Reparaturnähte, ')+fk+', Zuschläge, Rabatte o. Ä. eingerechnet werden. Derartige Leistungen werden zusätzlich zum Mindestumsatz berechnet.':''})():has(K('mu'))?'Bei den Preisen geht die TÜV AUSTRIA Deutschland GmbH davon aus, dass ein Mindestumsatz von '+ek('mu')+' je Prüfeinsatz und Arbeitstag erreicht wird. Der Mindestumsatz deckt einen Arbeitstag mit einer Einsatzzeit von bis zu '+hh+' Stunden ab (Fahrzeit ist Einsatzzeit). In den Mindestumsatz können keine anderweitigen Leistungen wie '+(stdOnly()?'':'Wartezeiten, Reparaturnähte, ')+fk+', Zuschläge, Rabatte o. Ä. eingerechnet werden. Derartige Leistungen werden zusätzlich zum Mindestumsatz berechnet.':''}
  T.VERSAND='Bei Bedarf berechnen wir die entstandenen Kosten für Film- und Dokumentationsversand, gewünschte Digitalisierung sowie Übernachtungskosten lt. Beleg.';
  T.AUSLOESE='Bei Bedarf berechnen wir die entstandenen Kosten für den Verpflegungsmehraufwand (Auslöse) wie folgt:';
@@ -1166,12 +1170,29 @@ $('kq').addEventListener('input',()=>{KSHOW=100;renderKL()});
 $('kl').addEventListener('change',()=>{KSHOW=100;renderKL()});
 $('kmorebtn').addEventListener('click',()=>{KSHOW+=200;renderKL()});
 // Kunde: nach Übernahme aus der Datenbank als kompakte Adresskarte anzeigen
-function kcolUI(){const h=S.h||{},has1=!!String(h.firma||'').trim(),col=!!S.kcol&&has1;$('s_kunde').classList.toggle('kcol',col);$('kcard').hidden=!col;$('kcolbtn').hidden=col||!has1;
+// Kundendaten aus dem Angebot in die Kundendatenbank übernehmen (geänderte Felder aktualisieren oder neuen Kunden anlegen)
+const KDBL={firma:'Firma',strasse:'Straße',plz:'PLZ',ort:'Ort',land:'Land',anrede:'Anrede',vorname:'Vorname',nachname:'Nachname',tel:'Telefon',mail:'E-Mail'};
+const kFromHead=()=>{const h=S.h||{},t=v=>String(v||'').trim(),m=t(h.ort).match(/^(\d{4,5})\s+(.+)$/),l=t(h.land);
+ return {firma:t(h.firma),strasse:t(h.str),plz:m?m[1]:'',ort:m?m[2]:t(h.ort),land:/^(d|de|deu|deutschland|germany)$/i.test(l)?'':l,anrede:t(h.anrede),vorname:t(h.vorname),nachname:t(h.nachname),tel:t(h.tel),mail:t(h.mail)}};
+function kdbRec(){const f=String(S.h.firma||'').trim(),c=f?KROWS.filter(x=>String(x.firma||'').trim()===f):[];if(S.kid){const k=KROWS.find(x=>x.id===S.kid);if(k&&(c.includes(k)||!c.length))return k}return c.length===1?c[0]:null}
+let KDBARM=0;
+function kdbUI(){const w=$('kdbw');if(!w)return;const n=kFromHead();if(!KLIVE||!PCAN||!KCOL||!n.firma){w.hidden=true;return}
+ const r=kdbRec(),d=r?Object.keys(KDBL).filter(k=>String(r[k]||'').trim()!==n[k]):[],same=r&&String(r.firma||'').trim()===n.firma;
+ $('kdbupd').hidden=!r||!d.length;if(r)$('kdbupd').textContent=KDBARM?'Bestätigen: „'+r.firma+'“ in der Datenbank ändern':'Änderungen in der Kundendatenbank speichern';
+ $('kdbnew').hidden=!!same;
+ const m=$('kdbmsg');w.hidden=$('kdbupd').hidden&&$('kdbnew').hidden&&!m.dataset.keep;if(!m.dataset.keep){m.className='msg';m.textContent=r&&d.length?'Abweichend von der Datenbank: '+d.map(k=>KDBL[k]).join(', ')+(same?'':' – Firma geändert: bestehenden Kunden „'+r.firma+'“ ändern oder als neuen Kunden speichern'):(!r?'Dieser Kunde ist noch nicht in der Kundendatenbank.':'')}}
+function kdbMsg(t,err){const m=$('kdbmsg');m.className='msg'+(err?' err':'');m.textContent=t;m.dataset.keep=1;$('kdbw').hidden=false;setTimeout(()=>{delete m.dataset.keep;kdbUI()},5000)}
+$('kdbupd').addEventListener('click',async()=>{const r=kdbRec();if(!r)return;if(!KDBARM){KDBARM=1;kdbUI();setTimeout(()=>{KDBARM=0;kdbUI()},6000);return}KDBARM=0;
+ const n=kFromHead(),d=Object.keys(KDBL).filter(k=>String(r[k]||'').trim()!==n[k]);
+ try{await KCOL.doc(r.id).update(Object.assign(n,{geaendert:new Date().toISOString()}));S.kid=r.id;save();kdbMsg('Kunde „'+n.firma+'“ in der Datenbank aktualisiert ('+d.map(k=>KDBL[k]).join(', ')+').')}catch(err){kdbMsg(dbErr(err),1)}});
+$('kdbnew').addEventListener('click',async()=>{const n=kFromHead();if(!n.firma)return;
+ try{const ref=await KCOL.add(Object.assign(n,{erstellt:new Date().toISOString()}));S.kid=ref&&ref.id||'';save();kdbMsg('Kunde „'+n.firma+'“ in der Kundendatenbank angelegt.')}catch(err){kdbMsg(dbErr(err),1)}});
+function kcolUI(){try{kdbUI()}catch(e){}const h=S.h||{},has1=!!String(h.firma||'').trim(),col=!!S.kcol&&has1;$('s_kunde').classList.toggle('kcol',col);$('kcard').hidden=!col;$('kcolbtn').hidden=col||!has1;
  if(col)$('kcardtxt').textContent=[h.firma,[h.anrede,h.vorname,h.nachname].filter(Boolean).join(' '),h.str,h.ort,h.land,[h.tel,h.mail].filter(Boolean).join(' · ')].filter(x=>x&&String(x).trim()).join('\n')}
 $('kedit').addEventListener('click',()=>{S.kcol=0;save();kcolUI();$('firma').focus()});
 $('kcolbtn').addEventListener('click',()=>{S.kcol=1;save();kcolUI()});
 function useKunde(k){
- S.kcol=1; const v={firma:k.firma||'',str:k.strasse||'',ort:[k.plz,k.ort].filter(Boolean).join(' '),land:k.land||'',vorname:k.vorname||'',nachname:k.nachname||'',tel:k.tel||'',mail:k.mail||''};
+ S.kcol=1;S.kid=k.id||''; const v={firma:k.firma||'',str:k.strasse||'',ort:[k.plz,k.ort].filter(Boolean).join(' '),land:k.land||'',vorname:k.vorname||'',nachname:k.nachname||'',tel:k.tel||'',mail:k.mail||''};
  v.anrede=k.anrede||'';
  Object.entries(v).forEach(([f,x])=>{S.h[f]=x;$(f).value=x});
  S.sample=false;
@@ -1270,7 +1291,7 @@ $('nnew').addEventListener('submit',async e=>{
 function setKunden(rows){
  KROWS=rows.filter(k=>k&&k.firma).sort((a,b)=>a.firma.localeCompare(b.firma,'de',{numeric:true})||String(a.ort||'').localeCompare(String(b.ort||''),'de'));
  KMAP=new Map();const opts=[];KROWS.forEach(k=>{let key=kKey(k),n=2;while(KMAP.has(key))key=kKey(k)+' ['+(n++)+']';KMAP.set(key,k);opts.push('<option value="'+esc(key)+'">')});
- $('kdl').innerHTML=opts.join('');$('kpickw').hidden=!KROWS.length;
+ $('kdl').innerHTML=opts.join('');$('kpickw').hidden=!KROWS.length;try{kdbUI()}catch(e){}
 }
 const XKEY='angebot-offline-daten-v1',XCKEY='angebot-offline-aenderungen-v1';
 const PFLD=['kurz','text','einheit','preis','gruppe','abschnitt'];

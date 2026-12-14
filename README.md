@@ -47,6 +47,11 @@ Adresse und Ansprechpartner werden übernommen. Das Land wird nur bei
 ausländischen Kunden gespeichert und erscheint dann in Großbuchstaben unter
 dem Ort.
 
+Weichen die Kundendaten im Angebot (z. B. neue Telefonnummer oder neuer Ansprechpartner) von der Kundendatenbank ab,
+erscheint unter „Kunde“ der Knopf „Änderungen in der Kundendatenbank speichern“ (zweimal klicken) mit der Liste der
+geänderten Felder. Ist der Kunde noch nicht in der Datenbank oder wurde die Firma geändert, gibt es zusätzlich
+„Als neuen Kunden in der Datenbank speichern“. Offline landen diese Änderungen wie gewohnt in der Änderungsdatei.
+
 ## Prüf- und Bewertungsgrundlagen
 
 Über den Reiter **Prüfgrundlagen** werden die Zeilen der Normentabelle gepflegt
@@ -116,7 +121,7 @@ Sobald eine Tagessatz-Position im Angebot steht, entfällt der Mindestumsatz gan
 dessen der Tagessatz-Text, und in der App werden die Mindestumsatz-Felder, die Staffel und die Zeile in der
 Summenbox ausgeblendet.
 
-Bei reinen Stundensätzen (ohne Tagessatz) bleibt der Mindestumsatz bestehen. In der App werden bei reinen
+Auch bei reinen Stundensätzen (ohne Naht-/Einheitspreise) entfällt der Mindestumsatz. In der App werden bei reinen
 Stunden- bzw. Tagessätzen auch die nicht mehr relevanten Felder ausgeblendet (Wartezeiten, Belehrung, Fahrten,
 Baustellenentwicklung, Erschwernis- und Prüfklasse-B-Zuschlag, Umkreisregelung, Verbrauchsmaterial-Hinweis).
 
@@ -126,6 +131,9 @@ passende Position sind die Felder frei eintragbar (auch über ein Profil); Vorga
 im Angebot (Zuschlagsbasis, Tagessatz-Text) werden nur die eingetragenen Stundensätze genannt.
 Steht ein Tagessatz im Angebot und ist kein Stundensatz eingetragen, zeigt die App einen roten Hinweis und erstellt
 kein Word-Dokument: Ohne Stundensatz fehlt der Betrag, auf den Nacht-, Wochenend- und Feiertagszuschläge berechnet werden.
+
+Enthält ein reines Stunden-/Tagessatz-Angebot nur Sätze für einen Prüfer, entfällt das Feld „Stundensatz Prüfteam“
+(und umgekehrt); im Angebot wird dann nur der passende Stundensatz genannt.
 
 Unter „Konditionen“ setzt „Eingaben bei Konditionen löschen“ (zweimal klicken) alle Konditionen und Schalter auf die
 Standard-Vorgaben zurück. Zahlungsziel und Gebiet der Anfahrtspauschale sind Auswahlfelder.
