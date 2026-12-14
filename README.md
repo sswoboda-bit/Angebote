@@ -114,6 +114,8 @@ Der Mindestumsatz wird über den Reiter „Mindestumsatz“ berechnet (8 oder 10
 Oben unter „Leistungen“ wird die Angebotsart gewählt: **Nahtpreise**, **Stundensätze**, **Tagessätze** – kombinierbar
 für Mischangebote. Die Positionsliste zeigt nur die passenden Positionen (Prüfbericht, Filmkosten, Verbrauchsmaterial
 und Zusatzleistungen immer – außer bei reinen Tagessatz-Angeboten: dort nur Tagessatz-Positionen).
+Der Abschnitt (Überschrift im Angebot) wird bei Positionen aus der Liste automatisch übernommen und nur angezeigt;
+bei frei geschriebenen Positionen gibt es eine Auswahl mit den Abschnitten, die zur Angebotsart passen.
 Mehrstunden-Positionen („Jede weitere angefangene Stunde“) werden nicht mehr zur Auswahl angeboten: Weitere Stunden
 werden mit dem Stundensatz aus Tagessatz ÷ Einsatzzeit berechnet. Die Positionen bleiben in der Datenbank; ältere
 Angebote mit Mehrstunde funktionieren weiter. Bei Stunden-/Tagessätzen wird zusätzlich gewählt, ob sie für **1 Prüfer**, das
