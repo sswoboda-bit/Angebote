@@ -186,7 +186,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <section class="sec" id="s_leist">
 <h2>Leistungen <small>Text aus der Liste wählen oder frei schreiben</small></h2>
 <div class="nont" id="artw"><div><span class="seglab">Angebotsart <small style="font-weight:400;color:var(--mute)">(kombinierbar)</small></span><div class="seg" id="artseg"><button type="button" data-art="naht">Nahtpreise</button><button type="button" data-art="std">Stundensätze</button><button type="button" data-art="tag">Tagessätze</button></div></div>
-<div id="ptw"><span class="seglab">Stunden-/Tagessätze für</span><div class="seg"><button type="button" data-pt="p">1 Prüfer</button><button type="button" data-pt="t">Prüfteam</button><button type="button" data-pt="b">beides</button></div></div>
+<div id="ptw"><span class="seglab">Stunden-/Tagessätze für <small style="font-weight:400;color:var(--mute)">(beides möglich)</small></span><div class="seg"><button type="button" data-pt="p">1 Prüfer</button><button type="button" data-pt="t">Prüfteam</button></div></div>
 <p class="hint" id="artmsg" hidden></p></div>
 <div class="nont" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><label for="pgsel" style="margin:0">Positionen anzeigen für</label><select id="pgsel" style="width:auto;min-width:200px"><option value="">Alle Gruppen</option></select><span class="hint" style="margin:0">Prüfbericht, Tages- und Stundensätze stehen in der Gruppe „Allgemein“.</span></div>
 <p class="hint">Menge leer lassen = Bedarfsposition (steht im Angebot, zählt nicht zur Summe).</p>
@@ -621,11 +621,11 @@ function kUI(){['stdTrupp','stdPruef'].forEach(k=>{const w=kwrap0(k);if(w)w.hidd
  const so=stdOnly();$('sub_stdTrupp').innerHTML=sub('stdTrupp',so?'die Zuschläge':'Zuschläge und Wartezeit Prüfteam');$('sub_stdPruef').innerHTML=sub('stdPruef',so?'die Zuschläge':'Zuschläge, Wartezeit und Belehrung');}
 document.body.classList.toggle('anfp',anfMode()==='pausch');document.querySelectorAll('[data-anf]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.anf===anfMode())));
  const v=k=>has(K(k))?eur(num(K(k)))+'/h':'–',a=num(K('zBasAbz'))||0;$('wzitxt').innerHTML='<b>Wartezeit/Belehrung:</b> 1 Prüfer '+v('wz1')+' · Prüfteam '+v('wz2')+' · Belehrung '+v('bel')+(has(K('stdPruef'))||has(K('stdTrupp'))?' <span class="mute">(Stundensatz − '+String(a).replace('.',',')+' % Geräte/Technik)</span>':'');$('wzbtn').textContent=document.body.classList.contains('wzo')?'ausblenden':'ändern'}
-function artUI(){const a=artGet(),pt=ptGet()||'b';document.querySelectorAll('[data-art]').forEach(b=>b.setAttribute('aria-pressed',String(a.has(b.dataset.art))));document.querySelectorAll('[data-pt]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pt===pt)));
+function artUI(){const a=artGet(),pt=ptGet()||'b';document.querySelectorAll('[data-art]').forEach(b=>b.setAttribute('aria-pressed',String(a.has(b.dataset.art))));document.querySelectorAll('[data-pt]').forEach(b=>b.setAttribute('aria-pressed',String(pt==='b'||b.dataset.pt===pt)));
  $('ptw').hidden=!(a.has('std')||a.has('tag'));let n=0;document.querySelectorAll('#pos tr[data-i]').forEach(tr=>{const p=S.p[+tr.dataset.i],off=curMode()!=='ont'&&!!p&&!!p.t&&!artOK(p.a||'',p.t);tr.classList.toggle('artoff',off);if(off)n++});
  const m=$('artmsg');m.hidden=!n;if(n)m.textContent=(n===1?'1 Position passt':n+' Positionen passen')+' nicht zur gewählten Angebotsart (rot markiert) – Position entfernen oder Angebotsart ergänzen.'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-art],[data-pt]');if(!b)return;
- if(b.dataset.art){const a=artGet();if(a.has(b.dataset.art)){if(a.size===1)return;a.delete(b.dataset.art)}else a.add(b.dataset.art);S.k.art=ARTS.filter(x=>a.has(x)).join(',')}else S.k.pt=b.dataset.pt;
+ if(b.dataset.art){const a=artGet();if(a.has(b.dataset.art)){if(a.size===1)return;a.delete(b.dataset.art)}else a.add(b.dataset.art);S.k.art=ARTS.filter(x=>a.has(x)).join(',')}else{const c=ptGet()||'b',on=new Set(c==='b'?['p','t']:[c]),v=b.dataset.pt;if(on.has(v)){if(on.size===1)return;on.delete(v)}else on.add(v);S.k.pt=on.size===2?'b':[...on][0]}
  fillCat();save();calc()});
 function calc(){
  posStd();try{artUI()}catch(e){}try{kUI()}catch(e){}{const k=[...nSuggest()].sort().join('|');if(k!==NSUGK){NSUGK=k;renderNormChk()}}try{kcolUI()}catch(e){}let sum=0,n=0;
