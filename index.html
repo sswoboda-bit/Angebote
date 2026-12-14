@@ -633,7 +633,7 @@ function artUI(){const a=artGet(),pt=ptGet()||'b';document.querySelectorAll('[da
  const m=$('artmsg');m.hidden=!n;if(n)m.textContent=(n===1?'1 Position passt':n+' Positionen passen')+' nicht zur gewählten Angebotsart (rot markiert) – Position entfernen oder Angebotsart ergänzen.'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-art],[data-pt]');if(!b)return;
  if(b.dataset.art){const a=artGet();if(a.has(b.dataset.art)){if(a.size===1)return;a.delete(b.dataset.art)}else a.add(b.dataset.art);S.k.art=ARTS.filter(x=>a.has(x)).join(',')}else{const c=ptGet()||'b',on=new Set(c==='b'?['p','t']:[c]),v=b.dataset.pt;if(on.has(v)){if(on.size===1)return;on.delete(v)}else on.add(v);S.k.pt=on.size===2?'b':[...on][0]}
- fillCat();save();calc()});
+ fillCat();save();calc();addAllUI()});
 function calc(){
  posStd();try{artUI()}catch(e){}try{kUI()}catch(e){}{const k=[...nSuggest()].sort().join('|');if(k!==NSUGK){NSUGK=k;renderNormChk()}}try{kcolUI()}catch(e){}let sum=0,n=0;
  document.querySelectorAll('#pos tr').forEach((tr,i)=>{const p=S.p[i];if(!p)return;const g=has(p.q)&&has(p.e)?Math.round(num(p.q)*num(p.e)*100)/100:null;if(g!=null)sum+=g;if(p.t)n++;tr.querySelector('.sum').textContent=g==null?(p.t?'Bedarf':''):eur(g)});
@@ -681,12 +681,14 @@ $('pos').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(
 // Rückgängig: direkt nach „Alle Positionen einfügen“ stellt ein zweiter Klick den vorherigen Stand wieder her
 let ADDUNDO=null;
 function addUndoClear(){if(!ADDUNDO)return;ADDUNDO=null;addAllUI();$('addallmsg').textContent=''}
-function addAllUI(){const b=$('addall');if(!b)return;const pg=curPG(),n=pg?CAT.filter(c=>catGrp(c)===pg).length:0;b.hidden=!n&&!ADDUNDO;if(ADDUNDO){b.textContent='↶ Einfügen rückgängig machen';return}if(n)b.textContent='Alle Positionen „'+pg+'“ einfügen ('+n+')'}
+// „Alle Positionen einfügen“: nur Positionen der gewählten Gruppe, die zur Angebotsart passen
+const addList=pg=>CAT.filter(c=>catGrp(c)===pg&&(curMode()==='ont'||artOK(c[4]||'',c[1])&&!MEHRSTD(c)));
+function addAllUI(){const b=$('addall');if(!b)return;const pg=curPG(),n=pg?addList(pg).length:0;b.hidden=!n&&!ADDUNDO;if(ADDUNDO){b.textContent='↶ Einfügen rückgängig machen';return}if(n)b.textContent='Alle Positionen „'+pg+'“ einfügen ('+n+')'}
 $('pos').addEventListener('input',addUndoClear);$('pos').addEventListener('change',addUndoClear);
 $('addall').addEventListener('click',()=>{const m0=$('addallmsg');m0.className='msg';
  if(ADDUNDO){S.p=JSON.parse(ADDUNDO);ADDUNDO=null;renderPos();calc();save();renderNormChk();addAllUI();try{profUI()}catch(e){}preview();m0.textContent='Vorheriger Stand der Positionen wiederhergestellt.';return}
  const pg=curPG();if(!pg)return;const snap=JSON.stringify(S.p);const ord=a=>{const i=ABDEF.indexOf(a||'');return i<0?999:i};
- const list=CAT.filter(c=>catGrp(c)===pg).map((c,i)=>({c,i})).sort((x,y)=>ord(x.c[4])-ord(y.c[4])||x.i-y.i).map(x=>x.c);
+ const list=addList(pg).map((c,i)=>({c,i})).sort((x,y)=>ord(x.c[4])-ord(y.c[4])||x.i-y.i).map(x=>x.c);
  S.p=S.p.filter(p=>p.t);let n=0,sk=0;
  list.forEach(c=>{if(S.p.some(p=>p.t===c[1]&&(p.a||'')===(c[4]||'')&&p.g===pg)){sk++;return}S.p.push({t:c[1],u:c[2],q:'',e:c[3]?String(c[3].toFixed(2)).replace('.',','):'',a:c[4]||'',g:pg,dop:0});n++});
  renderPos();calc();save();renderNormChk();try{profUI()}catch(e){}preview();const m=$('addallmsg');m.className='msg';if(n){ADDUNDO=snap;addAllUI()}m.textContent=n+' Positionen eingefügt'+(sk?', '+sk+' waren schon im Angebot':'')+'.'+(n?' Nochmal auf den Knopf klicken macht das Einfügen rückgängig.':'')});
