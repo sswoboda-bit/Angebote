@@ -87,7 +87,7 @@ aside{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;paddi
 .tabs{max-width:none;margin:0;padding:16px max(2vw,14px) 0;display:flex;gap:8px}
 .tabs button{border-radius:999px;background:none}
 #pfw{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:0 0 14px}#pfw select{width:auto;min-width:240px}#pfnew{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#pfnew[hidden]{display:none}#pfnew input{width:280px}
-body.ont .nont{display:none!important}.kdbw{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.ksub{display:block;font-size:12.5px;line-height:1.35;color:var(--mute);margin-top:4px}.ksub b{color:var(--ink,inherit);font-weight:600}.fullrow{grid-column:1/-1}#wzinfo{font-size:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}#wzinfo .mute{color:var(--mute)}#wzinfo button{padding:2px 10px;min-height:0;text-decoration:underline}body:not(.ont):not(.wzo) .wzf{display:none!important}body:not(.ont).anfp .anfkm,body:not(.ont):not(.anfp) .anfpa{display:none!important}#anfg{margin-top:8px}label.tip{cursor:help}label.tip::after{content:' ⓘ';color:var(--mute)}input.combo{padding-right:34px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}input.combo::-webkit-calendar-picker-indicator{display:none!important}input.frompos{background:var(--in);color:var(--mute);cursor:not-allowed}body.tsm #musw,body.tsm #stafw,body.tsm .mufld,body.tsm .mudl{display:none!important}body.som .sofld,body.som #umkseg,body.som #vmseg{display:none!important}
+body.ont .nont{display:none!important}#artw{display:flex;flex-wrap:wrap;gap:10px 28px;margin:6px 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}#artmsg{flex-basis:100%;margin:0;color:var(--acc2)}#pos tr.artoff td{background:#fdecea}.kdbw{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.ksub{display:block;font-size:12.5px;line-height:1.35;color:var(--mute);margin-top:4px}.ksub b{color:var(--ink,inherit);font-weight:600}.fullrow{grid-column:1/-1}#wzinfo{font-size:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}#wzinfo .mute{color:var(--mute)}#wzinfo button{padding:2px 10px;min-height:0;text-decoration:underline}body:not(.ont):not(.wzo) .wzf{display:none!important}body:not(.ont).anfp .anfkm,body:not(.ont):not(.anfp) .anfpa{display:none!important}#anfg{margin-top:8px}label.tip{cursor:help}label.tip::after{content:' ⓘ';color:var(--mute)}input.combo{padding-right:34px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}input.combo::-webkit-calendar-picker-indicator{display:none!important}input.frompos{background:var(--in);color:var(--mute);cursor:not-allowed}body.tsm #musw,body.tsm #stafw,body.tsm .mufld,body.tsm .mudl{display:none!important}body.som .sofld,body.som #umkseg,body.som #vmseg{display:none!important}
 .tabs button[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .wrap1{max-width:none;margin:0;padding:clamp(20px,2.5vw,36px) max(2vw,14px) 80px}
 .wrap1 header{margin-bottom:20px}
@@ -185,6 +185,9 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 
 <section class="sec" id="s_leist">
 <h2>Leistungen <small>Text aus der Liste wählen oder frei schreiben</small></h2>
+<div class="nont" id="artw"><div><span class="seglab">Angebotsart <small style="font-weight:400;color:var(--mute)">(kombinierbar)</small></span><div class="seg" id="artseg"><button type="button" data-art="naht">Nahtpreise</button><button type="button" data-art="std">Stundensätze</button><button type="button" data-art="tag">Tagessätze</button></div></div>
+<div id="ptw"><span class="seglab">Stunden-/Tagessätze für</span><div class="seg"><button type="button" data-pt="p">1 Prüfer</button><button type="button" data-pt="t">Prüfteam</button><button type="button" data-pt="b">beides</button></div></div>
+<p class="hint" id="artmsg" hidden></p></div>
 <div class="nont" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><label for="pgsel" style="margin:0">Positionen anzeigen für</label><select id="pgsel" style="width:auto;min-width:200px"><option value="">Alle Gruppen</option></select><span class="hint" style="margin:0">Prüfbericht, Tages- und Stundensätze stehen in der Gruppe „Allgemein“.</span></div>
 <p class="hint">Menge leer lassen = Bedarfsposition (steht im Angebot, zählt nicht zur Summe).</p>
 <table class="pos"><thead><tr><th>Pos.</th><th>Leistung</th><th>Einheit</th><th class="num">Menge</th><th class="num">Preis €</th><th class="num">Gesamt</th><th></th></tr></thead><tbody id="pos"></tbody></table>
@@ -439,9 +442,17 @@ let ABMAP=new Map();const listFor=a=>ABMAP.get(String(a||'').trim())||'cat';
 const catGrp=c=>c[5]!==undefined?c[5]:((/\(([^)]+)\)\s*$/.exec(c[0])||[])[1]||'');
 const curPG=()=>{try{return (S&&S.pg)||''}catch(e){return ''}};
 const curMode=()=>{try{return MODE}catch(e){return 'std'}};
+// Angebotsart: Nahtpreise / Stundensätze / Tagessätze (kombinierbar); ohne Festlegung aus den Positionen abgeleitet
+const ARTFREE=['Stundensätze','Tagessätze','Verbrauchsmaterial','Filmkosten','Zusatzleistungen',''],RTEAM=/Prüfteam|Prüftrupp/i,ARTS=['naht','std','tag'];
+function artDerive(){const s=new Set();try{(S.p||[]).forEach(p=>{if(!p.t)return;const a=p.a||'';if(a==='Stundensätze')s.add('std');else if(a==='Tagessätze')s.add('tag');else if(!ARTFREE.includes(a))s.add('naht')})}catch(e){}if(!s.size)s.add('naht');return s}
+function artGet(){let a='';try{a=S&&S.k&&S.k.art||''}catch(e){}return a?new Set(String(a).split(',').filter(Boolean)):artDerive()}
+function ptGet(){try{return S&&S.k&&S.k.pt||''}catch(e){return ''}}
+function ptOK(t){const p=ptGet();if(!p||p==='b')return true;const tm=RTEAM.test(t||'');return p==='t'?tm||!/Prüfer/i.test(t||''):!tm}
+function artOK(sec,t){const a=artGet();if(sec==='Stundensätze')return a.has('std')&&ptOK(t);if(sec==='Tagessätze')return a.has('tag')&&ptOK(t);if(ARTFREE.includes(sec))return true;return a.has('naht')}
 const fillCat=()=>{const ONTM=curMode()==='ont',CATB=ONTM?CAT:CAT.filter(c=>catGrp(c)!=='ONTRAS');if(!ONTM&&curPG()==='ONTRAS')S.pg='';const pg=curPG(),gs=[...new Set(CATB.map(catGrp).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
  $('pgsel').innerHTML='<option value="">Alle Gruppen</option>'+gs.map(g=>'<option value="'+esc(g)+'"'+(g===pg?' selected':'')+'>'+esc(g)+'</option>').join('');
- const CATF=pg&&gs.includes(pg)?CAT.filter(c=>catGrp(c)===pg):CATB; // ONTRAS-Positionen nur im ONTRAS-Reiter
+ let CATF=pg&&gs.includes(pg)?CAT.filter(c=>catGrp(c)===pg):CATB; // ONTRAS-Positionen nur im ONTRAS-Reiter
+ if(!ONTM){const F=CATF.filter(c=>artOK(c[4]||'',c[1]));['Stundensätze','Tagessätze'].forEach(sec=>{if(!F.some(c=>(c[4]||'')===sec))F.push(...CATB.filter(c=>(c[4]||'')===sec&&artOK(sec,c[1])))});CATF=F} // nur Positionen der gewählten Angebotsart
  const opt=c=>'<option value="'+esc(c[0])+'">'+esc(c[1])+' – '+(c[3]?eur(c[3]):'Preis im Angebot eintragen')+'</option>';ABMAP=new Map();[...new Set(CATF.map(c=>c[4]||'').filter(Boolean))].forEach((a,i)=>ABMAP.set(a,'catA'+i));$('catlists').innerHTML=[...ABMAP].map(([a,id])=>'<datalist id="'+id+'">'+CATF.filter(c=>(c[4]||'')===a).map(opt).join('')+'</datalist>').join('');document.querySelectorAll('#pos tr').forEach(tr=>{const t=tr.querySelector('[data-f=t]'),ab=tr.querySelector('[data-f=a]');if(t&&ab)t.setAttribute('list',listFor(ab.value))});$('cat').innerHTML=CATF.map(c=>'<option value="'+esc(c[0])+'">'+esc((c[4]?c[4]+': ':'')+c[1])+' – '+(c[3]?eur(c[3]):'Preis im Angebot eintragen')+'</option>').join('');$('abl').innerHTML=(curMode()==='ont'?(()=>{const u=[...new Set(CATF.map(c=>c[4]||'').filter(Boolean))],o=a=>{const i=ABDEF.indexOf(a);return i<0?99:i};return u.sort((a,b)=>o(a)-o(b))})():[...new Set(ABDEF.concat(CAT.map(c=>c[4]||'').filter(Boolean)))]).map(a=>'<option value="'+esc(a)+'">').join('');try{addAllUI()}catch(e){}};
 fillCat();
 
@@ -565,6 +576,8 @@ ontFix();document.body.classList.toggle('ont',MODE==='ont');if(MODE==='ont')$('h
 if(S.h&&S.h.nr==='M-361/10/26'&&S.h.datum==='2026-10-07')S=blankS();
 S.p=(S.p||[]).filter(x=>!((x.t==='Rundnaht DN 80, Wanddicke max. 10 mm'&&x.q==='20')||(x.t==='Erstellung Prüfbericht'&&!x.q&&!x.a)));
 S.n=(S.n||[]).map(x=>typeof x==='number'?'n'+String(x+1).padStart(2,'0'):String(x));
+// bestehende Entwürfe: Angebotsart und Prüfer/Prüfteam aus den Positionen übernehmen
+if(MODE!=='ont'&&S.k&&S.k.art===undefined&&(S.p||[]).some(p=>p.t)){S.k.art=ARTS.filter(x=>artDerive().has(x)).join(',');const ps=S.p.filter(p=>p.t&&['Stundensätze','Tagessätze'].includes(p.a||''));if(ps.length){const t=ps.some(p=>RTEAM.test(p.t)),o=ps.some(p=>!RTEAM.test(p.t)&&/Prüfer/i.test(p.t));S.k.pt=t&&o?'b':t?'t':o?'p':'b'}}
 // Abschlag Geräte/Technik gilt immer (Vorgabe 10 %); früher per Profil auf 0 gesetzte Werte entfernen
 if(S.k&&!S.k._zbMig){if(String(S.k.zBasAbz??'').trim()==='0')delete S.k.zBasAbz;S.k._zbMig=1}
 const K=k=>{if(k==='stdTrupp'||k==='stdPruef'){try{if(stdHid(k))return ''}catch(e){}}const v=S.k[k];return v===undefined?String(KDEF[k]).replace('.',','):v};
@@ -608,8 +621,14 @@ function kUI(){['stdTrupp','stdPruef'].forEach(k=>{const w=kwrap0(k);if(w)w.hidd
  const so=stdOnly();$('sub_stdTrupp').innerHTML=sub('stdTrupp',so?'die Zuschläge':'Zuschläge und Wartezeit Prüfteam');$('sub_stdPruef').innerHTML=sub('stdPruef',so?'die Zuschläge':'Zuschläge, Wartezeit und Belehrung');}
 document.body.classList.toggle('anfp',anfMode()==='pausch');document.querySelectorAll('[data-anf]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.anf===anfMode())));
  const v=k=>has(K(k))?eur(num(K(k)))+'/h':'–',a=num(K('zBasAbz'))||0;$('wzitxt').innerHTML='<b>Wartezeit/Belehrung:</b> 1 Prüfer '+v('wz1')+' · Prüfteam '+v('wz2')+' · Belehrung '+v('bel')+(has(K('stdPruef'))||has(K('stdTrupp'))?' <span class="mute">(Stundensatz − '+String(a).replace('.',',')+' % Geräte/Technik)</span>':'');$('wzbtn').textContent=document.body.classList.contains('wzo')?'ausblenden':'ändern'}
+function artUI(){const a=artGet(),pt=ptGet()||'b';document.querySelectorAll('[data-art]').forEach(b=>b.setAttribute('aria-pressed',String(a.has(b.dataset.art))));document.querySelectorAll('[data-pt]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pt===pt)));
+ $('ptw').hidden=!(a.has('std')||a.has('tag'));let n=0;document.querySelectorAll('#pos tr[data-i]').forEach(tr=>{const p=S.p[+tr.dataset.i],off=curMode()!=='ont'&&!!p&&!!p.t&&!artOK(p.a||'',p.t);tr.classList.toggle('artoff',off);if(off)n++});
+ const m=$('artmsg');m.hidden=!n;if(n)m.textContent=(n===1?'1 Position passt':n+' Positionen passen')+' nicht zur gewählten Angebotsart (rot markiert) – Position entfernen oder Angebotsart ergänzen.'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-art],[data-pt]');if(!b)return;
+ if(b.dataset.art){const a=artGet();if(a.has(b.dataset.art)){if(a.size===1)return;a.delete(b.dataset.art)}else a.add(b.dataset.art);S.k.art=ARTS.filter(x=>a.has(x)).join(',')}else S.k.pt=b.dataset.pt;
+ fillCat();save();calc()});
 function calc(){
- posStd();try{kUI()}catch(e){}{const k=[...nSuggest()].sort().join('|');if(k!==NSUGK){NSUGK=k;renderNormChk()}}try{kcolUI()}catch(e){}let sum=0,n=0;
+ posStd();try{artUI()}catch(e){}try{kUI()}catch(e){}{const k=[...nSuggest()].sort().join('|');if(k!==NSUGK){NSUGK=k;renderNormChk()}}try{kcolUI()}catch(e){}let sum=0,n=0;
  document.querySelectorAll('#pos tr').forEach((tr,i)=>{const p=S.p[i];if(!p)return;const g=has(p.q)&&has(p.e)?Math.round(num(p.q)*num(p.e)*100)/100:null;if(g!=null)sum+=g;if(p.t)n++;tr.querySelector('.sum').textContent=g==null?(p.t?'Bedarf':''):eur(g)});
  const vat=Math.round(sum*num(K('mwst')))/100;
  const b=$('sum');b.textContent=eur(sum);b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),300);
@@ -718,10 +737,10 @@ function sigDrawing(pp){const W=Math.round(pp.cm*360000),H=Math.round(W*pp.h/pp.
 const NOSEAM=['Stundensätze','Tagessätze','Verbrauchsmaterial','Filmkosten','Zusatzleistungen',''];
 const stdKinds=()=>{const ps=S.p.filter(p=>p.t&&['Stundensätze','Tagessätze'].includes(p.a||'')),T=/Prüfteam|Prüftrupp/i;return {t:ps.some(p=>T.test(p.t)),p:ps.some(p=>/Prüfer/i.test(p.t)&&!T.test(p.t))}};
 // Nur Stunden-/Tagessätze für einen Prüfer (bzw. nur Prüfteam): das andere Stundensatz-Feld entfällt
-const stdHid=k=>{if(!stdOnly())return false;const c=stdKinds();if(!c.t&&!c.p)return false;return k==='stdTrupp'?!c.t:!c.p};
-const stdOnly=()=>curMode()!=='ont'&&S.p.some(p=>p.t&&['Stundensätze','Tagessätze'].includes(p.a||''))&&!S.p.some(p=>p.t&&!NOSEAM.includes(p.a||''));
-const tagOnly=()=>stdOnly()&&S.p.some(p=>p.t&&(p.a||'')==='Tagessätze');
-const hasTS=()=>curMode()!=='ont'&&S.p.some(x=>(x.a||'')==='Tagessätze'&&/Tagessatz/i.test(x.t||''));
+const stdHid=k=>{if(!stdOnly())return false;const pt=ptGet();if(pt==='p')return k==='stdTrupp';if(pt==='t')return k==='stdPruef';if(pt==='b')return false;const c=stdKinds();if(!c.t&&!c.p)return false;return k==='stdTrupp'?!c.t:!c.p};
+const stdOnly=()=>curMode()!=='ont'&&(a=>!a.has('naht')&&(a.has('std')||a.has('tag')))(artGet());
+const tagOnly=()=>stdOnly()&&artGet().has('tag');
+const hasTS=()=>curMode()!=='ont'&&artGet().has('tag');
 const SODROP=['wz1','wz2','bel','fahrtMn','bse'];
 function zusatz(){
  const ONT=MODE==='ont',SO=stdOnly(),out=[],P=!ONT&&has(K('pausch')),geb=String(K('pauschGeb')||'').trim();
@@ -763,7 +782,7 @@ function texts(sum){
  T.ERSCHWERNIS=stdOnly()?'':(!ONT&&has(K('zHoehe'))?'Bei Prüfungen in über 2,0 m Höhe und in Rohrgräben mit erschwerter Zugänglichkeit (z. B. durch vermehrten Rohrgrabenverbau oder zusätzliche Verstrebungen) berechnen wir einen Zuschlag von '+pct('zHoehe')+' auf die Nahtpreise. Dieser Zuschlag wird ebenfalls berechnet, wenn sich aufgrund strahlenschutzrechtlicher Vorgaben durch die örtlichen Gegebenheiten ein erhöhter Zeit- und Arbeitsaufwand ergibt.':'')+(!ONT&&has(K('zPkB'))&&num(K('zPkB'))>0?(has(K('zHoehe'))?' ':'')+'Die angebotenen Nahtpreise für die Durchstrahlungs- und Ultraschallprüfung gelten für Prüfklasse A. Für Arbeiten nach Prüfklasse B und nach ASME berechnen wir einen Zuschlag von '+pct('zPkB')+' auf diese Nahtpreise.':'');
  T.KURZFRISTIG='Bei der Anmeldung eines Prüfeinsatzes unter 24 Stunden vor Prüfbeginn berechnen wir einen Zuschlag von '+pct('z24')+', unter 12 Stunden von '+pct('z12')+' auf alle anfallenden Leistungen.';
  {const hh=S.k.muh||'8';const fk=has(K('pausch'))?'An- und Abfahrtspauschale':'Kilometergeld';
- const TS=S.p.some(x=>(x.a||'')==='Tagessätze'&&/Tagessatz/i.test(x.t||'')),MH=S.p.some(x=>(x.a||'')==='Tagessätze'&&/weitere angefangene Stunde/i.test(x.t||''));
+ const TS=hasTS(),MH=S.p.some(x=>(x.a||'')==='Tagessätze'&&/weitere angefangene Stunde/i.test(x.t||''));
  T.MINDESTUMSATZ=!TS&&stdOnly()?'':TS?'Der Tagessatz umfasst eine Einsatzzeit von bis zu '+hh+' Stunden je Prüfer und Tag (Fahrzeit ist Einsatzzeit). Überschreitet die Einsatzzeit '+hh+' Stunden je Prüfer und Tag, wird jede weitere angefangene Stunde zusätzlich zum Tagessatz '+(MH?'mit dem Preis für die Mehrstunde':'mit dem Stundensatz'+(()=>{const r=[has(K('stdPruef'))?ek('stdPruef')+' je Prüfer':'',has(K('stdTrupp'))?ek('stdTrupp')+' je Prüfteam':''].filter(Boolean);return r.length?' von '+r.join(' bzw. '):''})())+(has(K('z9'))&&num(K('z9'))>0?(Number(hh)<otH()?' berechnet, ab der '+(otH()+1)+'. Stunde zuzüglich '+pct('z9')+' Überstundenzuschlag.':' zuzüglich '+pct('z9')+' Überstundenzuschlag berechnet.'):' berechnet.'):(S.k.mus||'ein')==='staf'?(()=>{const L=[];for(let i=1;i<=4;i++){const km=mk(String(K('msK'+i)||'').trim(),'k:msK'+i),t=has(K('msT'+i)),p=has(K('msP'+i));if(!km||!(t||p))continue;L.push('Umkreis bis '+km+' km: '+[t?'Prüfteam '+ek('msT'+i):'',p?'1 Prüfer '+ek('msP'+i):''].filter(Boolean).join(' / '))}
   return L.length?'Bei den Preisen geht die TÜV AUSTRIA Deutschland GmbH davon aus, dass je Prüfeinsatz und Arbeitstag folgender Mindestumsatz erreicht wird. Der Mindestumsatz deckt einen Arbeitstag mit einer Einsatzzeit von bis zu '+hh+' Stunden ab (Fahrzeit ist Einsatzzeit); die Kosten für An- und Abfahrt werden zusätzlich berechnet:\n'+L.join('\n')+'\n\nIn den Mindestumsatz können keine anderweitigen Leistungen wie '+(stdOnly()?'':'Wartezeiten, Reparaturnähte, ')+fk+', Zuschläge, Rabatte o. Ä. eingerechnet werden. Derartige Leistungen werden zusätzlich zum Mindestumsatz berechnet.':''})():has(K('mu'))?'Bei den Preisen geht die TÜV AUSTRIA Deutschland GmbH davon aus, dass ein Mindestumsatz von '+ek('mu')+' je Prüfeinsatz und Arbeitstag erreicht wird. Der Mindestumsatz deckt einen Arbeitstag mit einer Einsatzzeit von bis zu '+hh+' Stunden ab (Fahrzeit ist Einsatzzeit). In den Mindestumsatz können keine anderweitigen Leistungen wie '+(stdOnly()?'':'Wartezeiten, Reparaturnähte, ')+fk+', Zuschläge, Rabatte o. Ä. eingerechnet werden. Derartige Leistungen werden zusätzlich zum Mindestumsatz berechnet.':''}
  T.VERSAND='Bei Bedarf berechnen wir die entstandenen Kosten für Film- und Dokumentationsversand, gewünschte Digitalisierung sowie Übernachtungskosten lt. Beleg.';
@@ -1010,9 +1029,9 @@ function profUse(g,quiet){const pr=PROFILES[g];if(!pr)return;const n=[],W=Object
  // Stundensätze immer aus den aktuellen Positionen der Gruppe (Abschnitt „Stundensätze“), nicht aus dem gespeicherten Profil
  {const sp=CAT.filter(c=>catGrp(c)===g&&(c[4]||'')==='Stundensätze'&&Number(c[3])>0),tm=sp.find(c=>/Prüfteam/i.test(c[1])),one=sp.find(c=>/Prüfer/i.test(c[1])&&!/Prüfteam/i.test(c[1]));
   if(tm)['stdTrupp','umkPT'].forEach(k=>{if(k in W)W[k]=Number(tm[3])});if(one)['stdPruef','umkP1'].forEach(k=>{if(k in W)W[k]=Number(one[3])})}
- Object.entries(W).forEach(([k,v])=>{if(k in SEGDEF){S.k[k]=String(v);return}if(!(k in KDEF)||PFSKIP.includes(k))return;const s=typeof v==='number'?(Number.isInteger(v)?String(v):v.toFixed(2).replace('.',',')):String(v);S.k[k]=s;const i=document.querySelector('[data-k="'+k+'"]');if(i)i.value=s;n.push(k)});
+ Object.entries(W).forEach(([k,v])=>{if((k==='art'||k==='pt')&&curMode()!=='ont'){if(v)S.k[k]=String(v);return}if(k in SEGDEF){S.k[k]=String(v);return}if(!(k in KDEF)||PFSKIP.includes(k))return;const s=typeof v==='number'?(Number.isInteger(v)?String(v):v.toFixed(2).replace('.',',')):String(v);S.k[k]=s;const i=document.querySelector('[data-k="'+k+'"]');if(i)i.value=s;n.push(k)});
  const np=0; // Profile übernehmen nur Konditionen – Positionen werden nicht eingefügt
- ontFix();wzSync();kmSel();renderSegs();gebCheck();save();calc();preview();PFLAST=np;if(quiet)return;const m=$('profmsg');m.className='msg';m.textContent='Konditionen für '+g+' übernommen ('+n.length+' Werte'+(np?', '+nPos(np)+' eingefügt':'')+(pr.werte.umk==='1'?', Umkreisregelung an':'')+(pr.werte.vm==='1'?', Hinweis Verbrauchsmaterial an':'')+').'}
+ ontFix();try{fillCat()}catch(e){}wzSync();kmSel();renderSegs();gebCheck();save();calc();preview();PFLAST=np;if(quiet)return;const m=$('profmsg');m.className='msg';m.textContent='Konditionen für '+g+' übernommen ('+n.length+' Werte'+(np?', '+nPos(np)+' eingefügt':'')+(pr.werte.umk==='1'?', Umkreisregelung an':'')+(pr.werte.vm==='1'?', Hinweis Verbrauchsmaterial an':'')+').'}
 $('profbtn').addEventListener('click',()=>profUse(profGroup()));
 /* Konditionen-Profile: frei wählbar, in der App speicherbar (nur Konditionen, keine Positionen) */
 const PFSKIP=['absender','bueroName','bueroOrt','bueroTel','bueroMail','mwst','zBasAbz'],PFSEG=['muh','umk','vm','mus'];
@@ -1031,7 +1050,7 @@ $('pfok').addEventListener('click',async()=>{const name=$('pfname').value.trim()
  if(name==='ONTRAS'){pfMsg('Das ONTRAS-Profil wird im ONTRAS-Reiter gepflegt.',1);return}
  const ex=PROFILES[name];if(ex&&PFARM!==name){PFARM=name;pfMsg('Profil „'+name+'“ gibt es schon – nochmal auf „Speichern“ klicken zum Überschreiben.');return}PFARM='';
  const werte={};new Set([...document.querySelectorAll('[data-k]')].map(i=>i.dataset.k)).forEach(k=>{if(!PFSKIP.includes(k)&&k in KDEF)werte[k]=String(K(k))});
- PFSEG.forEach(k=>werte[k]=String(S.k[k]===undefined?SEGDEF[k]:S.k[k]));
+ PFSEG.forEach(k=>werte[k]=String(S.k[k]===undefined?SEGDEF[k]:S.k[k]));werte.art=ARTS.filter(x=>artGet().has(x)).join(',');werte.pt=ptGet()||'b';
  const id=ex&&ex.id?ex.id:(name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80)||'profil')+(ex?'':'-'+Date.now().toString(36));
  try{$('pfok').disabled=true;await PFCOL.doc(id).set({gruppe:name,werte,quelle:'In der App gespeichert',stand:new Date().toISOString()});S.prof=name;save();$('pfnew').hidden=true;pfMsg('Profil „'+name+'“ gespeichert ('+Object.keys(werte).length+' Werte).')}
  catch(err){pfMsg('Speichern nicht möglich ('+(err&&err.code||err)+').',1)}finally{$('pfok').disabled=false}});
