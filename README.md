@@ -136,7 +136,9 @@ Stunden- bzw. Tagessätzen auch die nicht mehr relevanten Felder ausgeblendet (W
 Baustellenentwicklung, Erschwernis- und Prüfklasse-B-Zuschlag, Umkreisregelung, Verbrauchsmaterial-Hinweis).
 
 Stehen Stundensatz-Positionen (Abschnitt „Stundensätze“) mit Preis im Angebot, übernimmt die App deren Preise
-automatisch in die Konditionen „Stundensatz Prüfteam“ bzw. „Stundensatz je Prüfer“ (Feld dann gesperrt). Ohne
+automatisch in die Konditionen „Stundensatz Prüfteam“ bzw. „Stundensatz je Prüfer“ (Feld dann gesperrt). Gibt es keine
+Stundensatz-, aber eine Tagessatz-Position mit Preis, wird der Stundensatz aus Tagessatz ÷ Einsatzzeit (6/8/10 h) berechnet
+(z. B. 740 € ÷ 8 h = 92,50 €/h) und ändert sich mit der Einsatzzeit. Ohne
 passende Position sind die Felder frei eintragbar (auch über ein Profil); Vorgabe ist leer. Wartezeit und Belehrung werden aus ihnen abgeleitet;
 im Angebot (Zuschlagsbasis, Tagessatz-Text) werden nur die eingetragenen Stundensätze genannt.
 Steht ein Tagessatz im Angebot und ist kein Stundensatz eingetragen, zeigt die App einen roten Hinweis und erstellt

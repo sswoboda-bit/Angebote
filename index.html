@@ -591,7 +591,7 @@ const anlass=()=>{const a=S&&S.k&&S.k.anlass;return a==='rvv'||a==='rvn'?a:'anfr
 function anlUI(){$('hinweisw').hidden=(S.k.hw||'0')!=='1';$('umkw').hidden=(S.k.umk||'0')!=='1';{const st=(S.k.mus||'ein')==='staf';$('stafw').hidden=!st;const mi=$('k_mu');if(mi)mi.closest('div').hidden=st}const rv=anlass()!=='anfrage',pe=(S.k.pe||'gleich');$('pew').hidden=anlass()!=='rvv';$('bezugw').hidden=rv;$('bvlab').textContent=rv?'Geltungsbereich (optional, z. B. Netzgebiet oder Standorte)':'Bauvorhaben';$('zeitlab').textContent=rv?'Vertragslaufzeit':'Ausführungszeitraum';$('bv').placeholder=rv?'z. B. Netzgebiet Ost':'z. B. Neubau Gasleitung, Musterstraße 1, 39104 Magdeburg'}
 function renderSegs(){try{anlUI()}catch(e){}{const l=document.querySelector('label[for=k_z9]');if(l)l.textContent='Zuschlag ab '+(otH()+1)+'. Stunde (%)'}document.querySelectorAll('[data-seg]').forEach(b=>{const k=b.dataset.seg,v=k==='sig'?sigKey():k==='stelle'?stKey():S.k[k]===undefined?SEGDEF[k]:S.k[k];b.setAttribute('aria-pressed',String(v===b.dataset.v))})}
 const HWVOR='Dieses Angebot ersetzt unser Angebot Nr. … vom …. Das bisherige Angebot verliert damit seine Gültigkeit.';
-document.addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;S.k[b.dataset.seg]=b.dataset.v;if(b.dataset.seg==='hw'&&b.dataset.v==='1'&&!String(S.h.hinweis||'').trim()){S.h.hinweis=HWVOR;$('hinweis').value=HWVOR}renderSegs();save();preview()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(!b)return;S.k[b.dataset.seg]=b.dataset.v;if(b.dataset.seg==='muh')setTimeout(()=>calc(),0);if(b.dataset.seg==='hw'&&b.dataset.v==='1'&&!String(S.h.hinweis||'').trim()){S.h.hinweis=HWVOR;$('hinweis').value=HWVOR}renderSegs();save();preview()});
 function load(){
  setTimeout(()=>{gebCheck();profUI()},0);fillCat();renderSigSeg();renderStSeg();
  HEAD.forEach(id=>$(id).value=S.h[id]??(id==='anrede'?'Herr':''));
@@ -605,19 +605,23 @@ function renderPos(){
  $('pos').innerHTML=S.p.map((p,i)=>'<tr data-i="'+i+'"><td>'+String(i+1).padStart(2,'0')+'</td><td class="t"><input list="'+listFor(p.a)+'" data-f="t" aria-label="Leistung" value="'+esc(p.t)+'"><input class="ab" list="abl" data-f="a" aria-label="Abschnitt im Angebot" placeholder="Abschnitt (leer = ohne)" value="'+esc(p.a||'')+'"><label class="dopl"'+(p.dop>0||dopFor(p)?'':' hidden')+'><input type="checkbox" data-dop'+(p.dop>0?' checked':'')+'> einschl. Dopplungsprüfung'+(p.dop>0?' (+'+eur(p.dop)+')':'')+'</label><span class="dopmsg"></span></td><td><input class="u" data-f="u" aria-label="Einheit" value="'+esc(p.u)+'"></td><td><input class="q num" data-f="q" inputmode="decimal" aria-label="Menge" value="'+esc(p.q)+'"></td><td><input class="p num" data-f="e" inputmode="decimal" aria-label="Preis" value="'+esc(p.e)+'"></td><td class="sum"></td><td class="x"><button class="ghost" data-del="'+i+'" type="button" aria-label="Position löschen">✕</button></td></tr>').join('');
 }
 // Stundensätze in den Konditionen = Preise der Stundensatz-Positionen im Angebot (Prüfteam bzw. einzelner Prüfer)
+let STDSRC={};
 function posStd(){const ont=curMode()==='ont',sp=ont?[]:S.p.filter(p=>p.t&&(p.a||'')==='Stundensätze'&&has(p.e)),T=/Prüfteam|Prüftrupp/i,
   tm=sp.find(p=>T.test(p.t)),one=sp.find(p=>/Prüfer/i.test(p.t)&&!T.test(p.t));let ch=false;
+ // Ohne Stundensatz-Position: Stundensatz aus dem Tagessatz ÷ Einsatzzeit (6/8/10 h)
+ const tp=ont?[]:S.p.filter(p=>p.t&&(p.a||'')==='Tagessätze'&&/Tagessatz/i.test(p.t)&&!/weitere angefangene/i.test(p.t)&&has(p.e)),hh=num(S.k.muh||'8')||8,
+  tmT=tp.find(p=>T.test(p.t)),oneT=tp.find(p=>/Prüfer/i.test(p.t)&&!T.test(p.t));STDSRC={};
  // Mit Stundensatz-Position (mit Preis): Wert daraus, Feld gesperrt. Ohne: frei eintragbar, Vorgabe leer (leer = nicht im Angebot)
- if(ont)return;[['stdTrupp',tm],['stdPruef',one]].forEach(([k,p])=>{const i=$('k_'+k),f='_pos_'+k;
+ if(ont)return;[['stdTrupp',tm,tmT],['stdPruef',one,oneT]].forEach(([k,p0,pt])=>{const i=$('k_'+k),f='_pos_'+k,p=p0||(pt?{e:(Math.round(num(pt.e)/hh*100)/100).toFixed(2).replace('.',',')}:null);if(!p0&&pt)STDSRC[k]={e:num(pt.e),h:hh};
   if(S.k[k]===undefined){S.k[k]='';if(i)i.value='';ch=true}
-  if(i){i.readOnly=!!p;i.classList.toggle('frompos',!!p);i.placeholder='leer = nicht im Angebot';i.title=p?'Aus der Stundensatz-Position unter „Leistungen“ übernommen – Preis dort ändern':'Grundlage für die Berechnung der Zuschläge – frei eintragbar, leer = wird im Angebot nicht genannt'}
+  if(i){i.readOnly=!!p;i.classList.toggle('frompos',!!p);i.placeholder='leer = nicht im Angebot';i.title=p0?'Aus der Stundensatz-Position unter „Leistungen“ übernommen – Preis dort ändern':pt?'Aus dem Tagessatz unter „Leistungen“ ÷ Einsatzzeit ('+hh+' h) berechnet – Tagessatz oder Einsatzzeit ändern':'Grundlage für die Berechnung der Zuschläge – frei eintragbar, leer = wird im Angebot nicht genannt'}
   if(p){if(!S.k[f]||!has(K(k))||num(K(k))!==num(p.e)){S.k[k]=String(p.e);S.k[f]=1;if(i)i.value=S.k[k];ch=true}}
   else if(S.k[f]){S.k[k]='';delete S.k[f];if(i)i.value='';ch=true}});
  if(ch){wzSync();save()}}
 let NSUGK='';
 const anfMode=()=>S.k.anf==='pausch'||has(K('pausch'))?'pausch':'km';
 function kUI(){['stdTrupp','stdPruef'].forEach(k=>{const w=kwrap0(k);if(w)w.hidden=stdHid(k)});try{tsStdCheck()}catch(e){}{const a=has(K('zBasAbz'))?num(K('zBasAbz')):0,f=v=>eur(Math.round(num(v)*(100-a))/100),A=String(a).replace('.',',')+' %';
- const sub=(k,wer)=>has(K(k))?'Im Angebot: <b>'+f(K(k))+'</b> (− '+A+' Geräte/Technik) für '+wer:'Im Angebot − '+A+' Geräte/Technik, für '+wer;
+ const sub=(k,wer)=>has(K(k))?(STDSRC[k]?'Tagessatz '+eur(STDSRC[k].e)+' ÷ '+STDSRC[k].h+' h · ':'')+'Im Angebot: <b>'+f(K(k))+'</b> (− '+A+' Geräte/Technik) für '+wer:'Im Angebot − '+A+' Geräte/Technik, für '+wer;
  const so=stdOnly();$('sub_stdTrupp').innerHTML=sub('stdTrupp',so?'die Zuschläge':'Zuschläge und Wartezeit Prüfteam');$('sub_stdPruef').innerHTML=sub('stdPruef',so?'die Zuschläge':'Zuschläge, Wartezeit und Belehrung');}
 document.body.classList.toggle('anfp',anfMode()==='pausch');document.querySelectorAll('[data-anf]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.anf===anfMode())));
  const v=k=>has(K(k))?eur(num(K(k)))+'/h':'–',a=num(K('zBasAbz'))||0;$('wzitxt').innerHTML='<b>Wartezeit/Belehrung:</b> 1 Prüfer '+v('wz1')+' · Prüfteam '+v('wz2')+' · Belehrung '+v('bel')+(has(K('stdPruef'))||has(K('stdTrupp'))?' <span class="mute">(Stundensatz − '+String(a).replace('.',',')+' % Geräte/Technik)</span>':'');$('wzbtn').textContent=document.body.classList.contains('wzo')?'ausblenden':'ändern'}
