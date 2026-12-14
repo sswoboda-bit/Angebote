@@ -191,7 +191,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <div class="nont" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><label for="pgsel" style="margin:0">Positionen anzeigen für</label><select id="pgsel" style="width:auto;min-width:200px"><option value="">Alle Gruppen</option></select><span class="hint" style="margin:0">Prüfbericht, Tages- und Stundensätze stehen in der Gruppe „Allgemein“.</span></div>
 <p class="hint">Menge leer lassen = Bedarfsposition (steht im Angebot, zählt nicht zur Summe).</p>
 <table class="pos"><thead><tr><th>Pos.</th><th>Leistung</th><th>Einheit</th><th class="num">Menge</th><th class="num">Preis €</th><th class="num">Gesamt</th><th></th></tr></thead><tbody id="pos"></tbody></table>
-<button id="addpos" type="button" style="margin-top:10px">+ Position hinzufügen</button> <button id="addall" type="button" class="ghost" hidden style="margin-top:10px"></button> <span class="msg" id="addallmsg" role="status"></span>
+<button id="addpos" type="button" style="margin-top:10px">+ Position hinzufügen</button> <button id="addall" type="button" class="ghost" hidden style="margin-top:10px"></button> <button id="addallg" type="button" class="ghost nont" hidden style="margin-top:10px"></button> <span class="msg" id="addallmsg" role="status"></span>
 <datalist id="cat"></datalist><div id="catlists" hidden></div><datalist id="abl"></datalist>
 </section>
 
@@ -683,15 +683,20 @@ let ADDUNDO=null;
 function addUndoClear(){if(!ADDUNDO)return;ADDUNDO=null;addAllUI();$('addallmsg').textContent=''}
 // „Alle Positionen einfügen“: nur Positionen der gewählten Gruppe, die zur Angebotsart passen
 const addList=pg=>CAT.filter(c=>catGrp(c)===pg&&(curMode()==='ont'||artOK(c[4]||'',c[1])&&!MEHRSTD(c)));
-function addAllUI(){const b=$('addall');if(!b)return;const pg=curPG(),n=pg?addList(pg).length:0;b.hidden=!n&&!ADDUNDO;if(ADDUNDO){b.textContent='↶ Einfügen rückgängig machen';return}if(n)b.textContent='Alle Positionen „'+pg+'“ einfügen ('+n+')'}
-$('pos').addEventListener('input',addUndoClear);$('pos').addEventListener('change',addUndoClear);
-$('addall').addEventListener('click',()=>{const m0=$('addallmsg');m0.className='msg';
+let ADDG='';const AGEN='Allgemein';
+function addAllUI(){const b=$('addall'),bg=$('addallg');if(!b)return;const pg=curPG(),n=pg?addList(pg).length:0,ng=curMode()!=='ont'&&pg!==AGEN?addList(AGEN).length:0;
+ if(ADDUNDO){const ug=ADDG===AGEN&&pg!==AGEN;b.hidden=ug;bg.hidden=!ug;(ug?bg:b).textContent='↶ Einfügen rückgängig machen';return}
+ b.hidden=!n;if(n)b.textContent='Alle Positionen „'+pg+'“ einfügen ('+n+')';bg.hidden=!ng;if(ng)bg.textContent='Alle Positionen „'+AGEN+'“ einfügen ('+ng+')'}
+function addAllDo(pg){const m0=$('addallmsg');m0.className='msg';
  if(ADDUNDO){S.p=JSON.parse(ADDUNDO);ADDUNDO=null;renderPos();calc();save();renderNormChk();addAllUI();try{profUI()}catch(e){}preview();m0.textContent='Vorheriger Stand der Positionen wiederhergestellt.';return}
- const pg=curPG();if(!pg)return;const snap=JSON.stringify(S.p);const ord=a=>{const i=ABDEF.indexOf(a||'');return i<0?999:i};
+ if(!pg)return;const snap=JSON.stringify(S.p);const ord=a=>{const i=ABDEF.indexOf(a||'');return i<0?999:i};
  const list=addList(pg).map((c,i)=>({c,i})).sort((x,y)=>ord(x.c[4])-ord(y.c[4])||x.i-y.i).map(x=>x.c);
  S.p=S.p.filter(p=>p.t);let n=0,sk=0;
  list.forEach(c=>{if(S.p.some(p=>p.t===c[1]&&(p.a||'')===(c[4]||'')&&p.g===pg)){sk++;return}S.p.push({t:c[1],u:c[2],q:'',e:c[3]?String(c[3].toFixed(2)).replace('.',','):'',a:c[4]||'',g:pg,dop:0});n++});
- renderPos();calc();save();renderNormChk();try{profUI()}catch(e){}preview();const m=$('addallmsg');m.className='msg';if(n){ADDUNDO=snap;addAllUI()}m.textContent=n+' Positionen eingefügt'+(sk?', '+sk+' waren schon im Angebot':'')+'.'+(n?' Nochmal auf den Knopf klicken macht das Einfügen rückgängig.':'')});
+ renderPos();calc();save();renderNormChk();try{profUI()}catch(e){}preview();const m=$('addallmsg');m.className='msg';if(n){ADDUNDO=snap;ADDG=pg;addAllUI()}m.textContent=n+' Positionen eingefügt'+(sk?', '+sk+' waren schon im Angebot':'')+'.'+(n?' Nochmal auf den Knopf klicken macht das Einfügen rückgängig.':'')}
+$('pos').addEventListener('input',addUndoClear);$('pos').addEventListener('change',addUndoClear);
+$('addall').addEventListener('click',()=>addAllDo(curPG()));
+$('addallg').addEventListener('click',()=>addAllDo(AGEN));
 /* Eigene Auswahlliste für Leistung/Abschnitt in den Positionen: deutlich höher als die Browser-Datalist (zeigt mehr Einträge auf einmal) */
 {const dd=document.createElement('div');dd.className='dd';dd.hidden=true;document.body.appendChild(dd);let cur=null,items=[],hi=-1;
  const opts=el=>{const l=document.getElementById(el.dataset.list||'');return l?[...l.options].map(o=>({v:o.value,l:o.textContent||o.label||''})):[]};
