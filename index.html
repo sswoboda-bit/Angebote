@@ -441,8 +441,8 @@ const ABDEF=['Durchstrahlungsprüfung mit Selen 75 oder Iridium 192','Ultraschal
 let ABMAP=new Map();const listFor=a=>ABMAP.get(String(a||'').trim())||'cat';
 const catGrp=c=>c[5]!==undefined?c[5]:((/\(([^)]+)\)\s*$/.exec(c[0])||[])[1]||'');
 const curPG=()=>{try{return (S&&S.pg)||''}catch(e){return ''}};
-// „Allgemein“ ist in der Auswahl aufgeteilt: „Allgemein · Stundensätze“ / „Allgemein · Tagessätze“ (übrige Allgemein-Positionen wie Prüfbericht in beiden)
-const PGSEP=' · ',STSECS=['Stundensätze','Tagessätze'],pgBase=pg=>String(pg||'').split(PGSEP)[0],pgSec=pg=>String(pg||'').split(PGSEP)[1]||'',pgMatch=(c,pg)=>{const sec=pgSec(pg);return catGrp(c)===pgBase(pg)&&(!sec||!STSECS.includes(c[4]||'')||c[4]===sec)};
+// „Allgemein“ ist in der Auswahl aufgeteilt: „Allgemein · Stundensätze“ / „· Tagessätze“ / „· Prüfbericht“ (= alle übrigen Allgemein-Positionen)
+const PGSEP=' · ',STSECS=['Stundensätze','Tagessätze'],pgBase=pg=>String(pg||'').split(PGSEP)[0],pgSec=pg=>String(pg||'').split(PGSEP)[1]||'',PGREST='Prüfbericht',pgMatch=(c,pg)=>{const sec=pgSec(pg);return catGrp(c)===pgBase(pg)&&(!sec||(sec===PGREST?!STSECS.includes(c[4]||''):c[4]===sec))};
 const curMode=()=>{try{return MODE}catch(e){return 'std'}};
 // Angebotsart: Nahtpreise / Stundensätze / Tagessätze (kombinierbar); ohne Festlegung aus den Positionen abgeleitet
 const ARTFREE=['Stundensätze','Tagessätze','Verbrauchsmaterial','Filmkosten','Zusatzleistungen',''],RTEAM=/Prüfteam|Prüftrupp/i,ARTS=['naht','std','tag'];
@@ -456,7 +456,7 @@ function artOK(sec,t){const a=artGet();if(sec==='Stundensätze')return a.has('st
 // Mehrstunden-Positionen werden nicht mehr angeboten: weitere Stunden = Tagessatz ÷ Einsatzzeit (Positionen bleiben in der Datenbank)
 const MEHRSTD=c=>(c[4]||'')==='Tagessätze'&&/weitere angefangene Stunde|Mehrstunde/i.test((c[0]||'')+' '+(c[1]||''));
 const fillCat=()=>{const ONTM=curMode()==='ont',CATB=ONTM?CAT:CAT.filter(c=>catGrp(c)!=='ONTRAS');if(!ONTM&&curPG()==='ONTRAS')S.pg='';let pg=curPG();const NN=!ONTM&&!artGet().has('naht'),VMS=['Verbrauchsmaterial','Filmkosten'],grpOK=g=>!NN||!g||g==='Allgemein'||CATB.some(c=>catGrp(c)===g&&VMS.includes(c[4]||'')); // ohne Nahtpreise: nur „Allgemein“ und Verbrauchsmaterial-Gruppen
- const gs=[...new Set(CATB.filter(c=>ONTM||artOK(c[4]||'',c[1])&&!MEHRSTD(c)).map(catGrp).filter(g=>g&&grpOK(g)))].sort((a,b)=>a.localeCompare(b,'de')).flatMap(g=>{if(ONTM||g!=='Allgemein')return [g];const sub=STSECS.filter(sec=>CATB.some(c=>catGrp(c)===g&&(c[4]||'')===sec&&artOK(sec,c[1])&&!MEHRSTD(c))).map(sec=>g+PGSEP+sec);return sub.length?sub:[g]}); // nur Gruppen mit Positionen der gewählten Angebotsart
+ const gs=[...new Set(CATB.filter(c=>ONTM||artOK(c[4]||'',c[1])&&!MEHRSTD(c)).map(catGrp).filter(g=>g&&grpOK(g)))].sort((a,b)=>a.localeCompare(b,'de')).flatMap(g=>{if(ONTM||g!=='Allgemein')return [g];const sub=STSECS.concat(PGREST).filter(sec=>CATB.some(c=>pgMatch(c,g+PGSEP+sec)&&artOK(c[4]||'',c[1])&&!MEHRSTD(c))).map(sec=>g+PGSEP+sec);return sub.length?sub:[g]}); // nur Gruppen mit Positionen der gewählten Angebotsart
  if(!ONTM&&pg&&!gs.includes(pg)){S.pg='';pg=''}
  $('pgsel').innerHTML='<option value="">Alle Gruppen</option>'+gs.map(g=>'<option value="'+esc(g)+'"'+(g===pg?' selected':'')+'>'+esc(g)+'</option>').join('');
  let CATF=pg&&gs.includes(pg)?CAT.filter(c=>pgMatch(c,pg)):CATB; // ONTRAS-Positionen nur im ONTRAS-Reiter

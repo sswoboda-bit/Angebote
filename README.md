@@ -116,7 +116,7 @@ für Mischangebote. Die Positionsliste zeigt nur die passenden Positionen (Prüf
 und Zusatzleistungen; Verbrauchsmaterial und Filmkosten nur zusammen mit Nahtpreisen oder Stundensätzen; bei reinen Tagessatz-Angeboten nur
 Tagessatz-Positionen). Die Gruppenauswahl zeigt nur Gruppen mit passenden Positionen; ohne Nahtpreise
 nur „Allgemein“ und die Verbrauchsmaterial-Gruppe (keine Kundengruppen). „Allgemein“ ist aufgeteilt in
-„Allgemein · Stundensätze“ und „Allgemein · Tagessätze“ (je nach Angebotsart; der Prüfbericht steht in beiden).
+„Allgemein · Stundensätze“, „Allgemein · Tagessätze“ (je nach Angebotsart) und „Allgemein · Prüfbericht“.
 Der Abschnitt (Überschrift im Angebot) wird bei Positionen aus der Liste automatisch übernommen und nur angezeigt;
 bei frei geschriebenen Positionen gibt es eine Auswahl mit den Abschnitten, die zur Angebotsart passen.
 Mehrstunden-Positionen („Jede weitere angefangene Stunde“) werden nicht mehr zur Auswahl angeboten: Weitere Stunden
