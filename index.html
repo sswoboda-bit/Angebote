@@ -634,8 +634,9 @@ function renderPos(){
 }
 // Stundensätze in den Konditionen = Preise der Stundensatz-Positionen im Angebot (Prüfteam bzw. einzelner Prüfer)
 let STDSRC={};
+// mehrere Prüfer-Stundensätze (Standard, nur UT, nur MT/PT): Basis für die Konditionen ist der Standard-Prüfer
 function posStd(){const ont=curMode()==='ont',sp=ont?[]:S.p.filter(p=>p.t&&(p.a||'')==='Stundensätze'&&has(p.e)),T=/Prüfteam|Prüftrupp/i,
-  tm=sp.find(p=>T.test(p.t)),one=sp.find(p=>/Prüfer/i.test(p.t)&&!T.test(p.t));let ch=false;
+  tm=sp.find(p=>T.test(p.t)),P1=p=>/Prüfer/i.test(p.t)&&!T.test(p.t),one=sp.find(p=>P1(p)&&/Standard/i.test(p.t))||sp.find(P1);let ch=false;
  // Ohne Stundensatz-Position: Stundensatz aus dem Tagessatz ÷ Einsatzzeit (6/8/10 h)
  const tp=ont?[]:S.p.filter(p=>p.t&&(p.a||'')==='Tagessätze'&&/Tagessatz/i.test(p.t)&&!/weitere angefangene/i.test(p.t)&&has(p.e)),hh=num(S.k.muh||'8')||8,
   tmT=tp.find(p=>T.test(p.t)),oneT=tp.find(p=>/Prüfer/i.test(p.t)&&!T.test(p.t));STDSRC={};
