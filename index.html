@@ -441,6 +441,8 @@ const ABDEF=['Durchstrahlungsprüfung mit Selen 75 oder Iridium 192','Ultraschal
 let ABMAP=new Map();const listFor=a=>ABMAP.get(String(a||'').trim())||'cat';
 const catGrp=c=>c[5]!==undefined?c[5]:((/\(([^)]+)\)\s*$/.exec(c[0])||[])[1]||'');
 const curPG=()=>{try{return (S&&S.pg)||''}catch(e){return ''}};
+// „Allgemein“ ist in der Auswahl aufgeteilt: „Allgemein · Stundensätze“ / „Allgemein · Tagessätze“ (übrige Allgemein-Positionen wie Prüfbericht in beiden)
+const PGSEP=' · ',STSECS=['Stundensätze','Tagessätze'],pgBase=pg=>String(pg||'').split(PGSEP)[0],pgSec=pg=>String(pg||'').split(PGSEP)[1]||'',pgMatch=(c,pg)=>{const sec=pgSec(pg);return catGrp(c)===pgBase(pg)&&(!sec||!STSECS.includes(c[4]||'')||c[4]===sec)};
 const curMode=()=>{try{return MODE}catch(e){return 'std'}};
 // Angebotsart: Nahtpreise / Stundensätze / Tagessätze (kombinierbar); ohne Festlegung aus den Positionen abgeleitet
 const ARTFREE=['Stundensätze','Tagessätze','Verbrauchsmaterial','Filmkosten','Zusatzleistungen',''],RTEAM=/Prüfteam|Prüftrupp/i,ARTS=['naht','std','tag'];
@@ -454,11 +456,11 @@ function artOK(sec,t){const a=artGet();if(sec==='Stundensätze')return a.has('st
 // Mehrstunden-Positionen werden nicht mehr angeboten: weitere Stunden = Tagessatz ÷ Einsatzzeit (Positionen bleiben in der Datenbank)
 const MEHRSTD=c=>(c[4]||'')==='Tagessätze'&&/weitere angefangene Stunde|Mehrstunde/i.test((c[0]||'')+' '+(c[1]||''));
 const fillCat=()=>{const ONTM=curMode()==='ont',CATB=ONTM?CAT:CAT.filter(c=>catGrp(c)!=='ONTRAS');if(!ONTM&&curPG()==='ONTRAS')S.pg='';let pg=curPG();const NN=!ONTM&&!artGet().has('naht'),VMS=['Verbrauchsmaterial','Filmkosten'],grpOK=g=>!NN||!g||g==='Allgemein'||CATB.some(c=>catGrp(c)===g&&VMS.includes(c[4]||'')); // ohne Nahtpreise: nur „Allgemein“ und Verbrauchsmaterial-Gruppen
- const gs=[...new Set(CATB.filter(c=>ONTM||artOK(c[4]||'',c[1])&&!MEHRSTD(c)).map(catGrp).filter(g=>g&&grpOK(g)))].sort((a,b)=>a.localeCompare(b,'de')); // nur Gruppen mit Positionen der gewählten Angebotsart
+ const gs=[...new Set(CATB.filter(c=>ONTM||artOK(c[4]||'',c[1])&&!MEHRSTD(c)).map(catGrp).filter(g=>g&&grpOK(g)))].sort((a,b)=>a.localeCompare(b,'de')).flatMap(g=>{if(ONTM||g!=='Allgemein')return [g];const sub=STSECS.filter(sec=>CATB.some(c=>catGrp(c)===g&&(c[4]||'')===sec&&artOK(sec,c[1])&&!MEHRSTD(c))).map(sec=>g+PGSEP+sec);return sub.length?sub:[g]}); // nur Gruppen mit Positionen der gewählten Angebotsart
  if(!ONTM&&pg&&!gs.includes(pg)){S.pg='';pg=''}
  $('pgsel').innerHTML='<option value="">Alle Gruppen</option>'+gs.map(g=>'<option value="'+esc(g)+'"'+(g===pg?' selected':'')+'>'+esc(g)+'</option>').join('');
- let CATF=pg&&gs.includes(pg)?CAT.filter(c=>catGrp(c)===pg):CATB; // ONTRAS-Positionen nur im ONTRAS-Reiter
- if(!ONTM){const F=CATF.filter(c=>artOK(c[4]||'',c[1])&&!MEHRSTD(c)&&grpOK(catGrp(c)));['Stundensätze','Tagessätze'].forEach(sec=>{if(!F.some(c=>(c[4]||'')===sec))F.push(...CATB.filter(c=>(c[4]||'')===sec&&catGrp(c)==='Allgemein'&&artOK(sec,c[1])&&!MEHRSTD(c)))});CATF=F} // nur Positionen der gewählten Angebotsart; fehlen der Gruppe Stunden-/Tagessätze, kommen sie aus „Allgemein“ (nicht aus anderen Kundengruppen)
+ let CATF=pg&&gs.includes(pg)?CAT.filter(c=>pgMatch(c,pg)):CATB; // ONTRAS-Positionen nur im ONTRAS-Reiter
+ if(!ONTM){const F=CATF.filter(c=>artOK(c[4]||'',c[1])&&!MEHRSTD(c)&&grpOK(catGrp(c)));if(!pgSec(pg))['Stundensätze','Tagessätze'].forEach(sec=>{if(!F.some(c=>(c[4]||'')===sec))F.push(...CATB.filter(c=>(c[4]||'')===sec&&catGrp(c)==='Allgemein'&&artOK(sec,c[1])&&!MEHRSTD(c)))});CATF=F} // nur Positionen der gewählten Angebotsart; fehlen der Gruppe Stunden-/Tagessätze, kommen sie aus „Allgemein“ (nicht aus anderen Kundengruppen)
  const opt=c=>'<option value="'+esc(c[0])+'">'+esc(c[1])+' – '+(c[3]?eur(c[3]):'Preis im Angebot eintragen')+'</option>';ABMAP=new Map();[...new Set(CATF.map(c=>c[4]||'').filter(Boolean))].forEach((a,i)=>ABMAP.set(a,'catA'+i));$('catlists').innerHTML=[...ABMAP].map(([a,id])=>'<datalist id="'+id+'">'+CATF.filter(c=>(c[4]||'')===a).map(opt).join('')+'</datalist>').join('');document.querySelectorAll('#pos tr[data-i]').forEach(tr=>{const t=tr.querySelector('[data-f=t]'),p=S&&S.p&&S.p[+tr.dataset.i];if(t&&p)t.setAttribute('list',listFor(p.a))});$('cat').innerHTML=CATF.map(c=>'<option value="'+esc(c[0])+'">'+esc((c[4]?c[4]+': ':'')+c[1])+' – '+(c[3]?eur(c[3]):'Preis im Angebot eintragen')+'</option>').join('');$('abl').innerHTML=(curMode()==='ont'?(()=>{const u=[...new Set(CATF.map(c=>c[4]||'').filter(Boolean))],o=a=>{const i=ABDEF.indexOf(a);return i<0?99:i};return u.sort((a,b)=>o(a)-o(b))})():[...new Set(ABDEF.concat(CAT.map(c=>c[4]||'').filter(Boolean)))]).map(a=>'<option value="'+esc(a)+'">').join('');try{addAllUI()}catch(e){}};
 fillCat();
 
@@ -694,17 +696,17 @@ $('pos').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(
 let ADDUNDO=null;
 function addUndoClear(){if(!ADDUNDO)return;ADDUNDO=null;addAllUI();$('addallmsg').textContent=''}
 // „Alle Positionen einfügen“: nur Positionen der gewählten Gruppe, die zur Angebotsart passen
-const addList=pg=>CAT.filter(c=>catGrp(c)===pg&&(curMode()==='ont'||artOK(c[4]||'',c[1])&&!MEHRSTD(c)));
+const addList=pg=>CAT.filter(c=>pgMatch(c,pg)&&(curMode()==='ont'||artOK(c[4]||'',c[1])&&!MEHRSTD(c)));
 let ADDG='';const AGEN='Allgemein';
-function addAllUI(){const b=$('addall'),bg=$('addallg');if(!b)return;const pg=curPG(),n=pg?addList(pg).length:0,ng=curMode()!=='ont'&&pg!==AGEN?addList(AGEN).length:0;
- if(ADDUNDO){const ug=ADDG===AGEN&&pg!==AGEN;b.hidden=ug;bg.hidden=!ug;(ug?bg:b).textContent='↶ Einfügen rückgängig machen';return}
+function addAllUI(){const b=$('addall'),bg=$('addallg');if(!b)return;const pg=curPG(),n=pg?addList(pg).length:0,ng=curMode()!=='ont'&&pgBase(pg)!==AGEN?addList(AGEN).length:0;
+ if(ADDUNDO){const ug=ADDG===AGEN&&pgBase(pg)!==AGEN;b.hidden=ug;bg.hidden=!ug;(ug?bg:b).textContent='↶ Einfügen rückgängig machen';return}
  b.hidden=!n;if(n)b.textContent='Alle Positionen „'+pg+'“ einfügen ('+n+')';bg.hidden=!ng;if(ng)bg.textContent='Alle Positionen „'+AGEN+'“ einfügen ('+ng+')'}
 function addAllDo(pg){const m0=$('addallmsg');m0.className='msg';
  if(ADDUNDO){S.p=JSON.parse(ADDUNDO);ADDUNDO=null;renderPos();calc();save();renderNormChk();addAllUI();try{profUI()}catch(e){}preview();m0.textContent='Vorheriger Stand der Positionen wiederhergestellt.';return}
  if(!pg)return;const snap=JSON.stringify(S.p);const ord=a=>{const i=ABDEF.indexOf(a||'');return i<0?999:i};
  const list=addList(pg).map((c,i)=>({c,i})).sort((x,y)=>ord(x.c[4])-ord(y.c[4])||x.i-y.i).map(x=>x.c);
  S.p=S.p.filter(p=>p.t);let n=0,sk=0;
- list.forEach(c=>{if(S.p.some(p=>p.t===c[1]&&(p.a||'')===(c[4]||'')&&p.g===pg)){sk++;return}S.p.push({t:c[1],u:c[2],q:'',e:c[3]?String(c[3].toFixed(2)).replace('.',','):'',a:c[4]||'',g:pg,dop:0});n++});
+ list.forEach(c=>{if(S.p.some(p=>p.t===c[1]&&(p.a||'')===(c[4]||'')&&p.g===pgBase(pg))){sk++;return}S.p.push({t:c[1],u:c[2],q:'',e:c[3]?String(c[3].toFixed(2)).replace('.',','):'',a:c[4]||'',g:pgBase(pg),dop:0});n++});
  renderPos();calc();save();renderNormChk();try{profUI()}catch(e){}preview();const m=$('addallmsg');m.className='msg';if(n){ADDUNDO=snap;ADDG=pg;addAllUI()}m.textContent=n+' Positionen eingefügt'+(sk?', '+sk+' waren schon im Angebot':'')+'.'+(n?' Nochmal auf den Knopf klicken macht das Einfügen rückgängig.':'')}
 $('pos').addEventListener('input',addUndoClear);$('pos').addEventListener('change',addUndoClear);
 $('addall').addEventListener('click',()=>addAllDo(curPG()));
