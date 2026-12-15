@@ -502,9 +502,9 @@ const nTi=r=>String(r.titel||'').replace(/:\s*$/,'').trim().toLowerCase();let NS
 const isRT=r=>/^Durchstrahlungsprüfung \(RT\)/i.test(String(r.titel||''));
 // Kurzbezeichnung einer Variante (für die Auswahl je Prüfverfahren)
 function nVar(r){const t=String(r.text||''),p=[];if(r.gruppe&&r.gruppe!=='DIN EN')p.push(r.gruppe);let m=t.match(/Prüfklasse ((?:A bzw\. B)|[^,.;]+)/);
- if(m)p.push('Prüfklasse '+m[1].replace(/ nach Vorgabe des Auftraggebers/,' nach Vorgabe AG').trim());
+ if(m)p.push('Prüfklasse '+(m[1]==='A bzw. B'?'A / B':m[1].replace(/ nach Vorgabe des Auftraggebers/,' nach Vorgabe AG').trim()));
  if(/Mindestanzahl der Aufnahmen[^.]*Prüfklasse A/.test(t))p.push('Aufnahmen nach Klasse A');
- m=t.match(/Zulässigkeitsgrenze (\d+)/);if(m)p.push('ZG '+m[1]);else if(/Zulässigkeitsgrenze nach Vorgabe/.test(t))p.push('ZG nach Vorgabe AG');
+ const zz=t.match(/Zulässigkeitsgrenze (\d+)(?: \([^)]*\))? bzw\. (\d+)/);m=t.match(/Zulässigkeitsgrenze (\d+)/);if(zz)p.push('ZG '+zz[1]+' / '+zz[2]);else if(m)p.push('ZG '+m[1]);else if(/Zulässigkeitsgrenze nach Vorgabe/.test(t))p.push('ZG nach Vorgabe AG');
  m=t.match(/Bewertungsgruppe ([A-D])\b/);if(m)p.push('BG '+m[1]+(/Bewertungsgruppe [A-D] nach Vorgabe/.test(t)?' (Kundenvorgabe)':''));else if(/Bewertungsgruppe nach Vorgabe/.test(t))p.push('BG nach Vorgabe AG');
  return p.length?p.join(' · '):t.slice(0,70)+(t.length>70?' …':'')}
 // Prüfverfahren, die zu den Positionen im Angebot passen (Hinweis, keine automatische Auswahl)
