@@ -164,6 +164,7 @@ Standard-Vorgaben zurück. Zahlungsziel und Gebiet der Anfahrtspauschale sind Au
 - Ausführung, Unterzeichner und Unterschrift stehen unter „Angebot & Projekt“ → „Absender“.
 - Konditionen: Wartezeit/Belehrung als Infozeile mit „ändern“; Anfahrt mit Schalter km-Satz / Pauschale
   (beim Wechsel auf km-Satz wird die Pauschale gemerkt und beim Zurückwechseln wieder eingesetzt).
+  Die km-Sätze (Prüf-/Laborfahrzeug) sind Kombifelder: Vorschlag (1,90 / 2,20 €/km), „nichts“ oder frei eintragen.
 - Kurze Feldnamen, Erläuterungen als Tooltip (ⓘ).
 - Die Mehrwertsteuer ist kein Eingabefeld mehr; sie kommt aus den Standard-Vorgaben (Collection `einstellungen`).
 - Fährt man mit der Maus über ein Eingabefeld (oder klickt hinein), wird die zugehörige Stelle in der Live-Vorschau
