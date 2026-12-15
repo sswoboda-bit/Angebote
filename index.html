@@ -42,7 +42,7 @@ td{padding:4px 6px;vertical-align:top}
 .pos .num{text-align:right}
 .pos td.sum{padding-top:15px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pos input.u{width:90px}.pos input.q{width:90px}.pos input.p{width:120px}
-@media(max-width:700px){.pos thead{display:none}.pos tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-top:1px solid var(--line);padding:10px 0}.pos td{padding:0}.pos td:nth-child(1){display:none}.pos td.t{grid-column:1/-1}.pos input.u,.pos input.q,.pos input.p{width:100%}.pos td.sum{grid-column:1/3;padding-top:4px;text-align:left}.pos td.x{text-align:right}}
+@media(max-width:700px){.pos thead{display:none}.pos tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-top:1px solid var(--line);padding:10px 0}.pos td{padding:0}.pos td:nth-child(1){display:none}.pos td.t{grid-column:1/-1}.pos input.u,.pos input.q,.pos input.p{width:100%}.pos td.sum{grid-column:1/3;padding-top:4px;text-align:left}.pos td.x{text-align:right}}.pos td.x{white-space:nowrap}.pos .mv button{padding:2px 6px;min-height:0;font-size:12px;line-height:1}.pos .mv button:disabled{opacity:.25;cursor:default}
 .zp{list-style:none;margin:0;padding:0}
 .zp li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 .zp li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -618,7 +618,7 @@ function abRefresh(tr){const p=S.p[+tr.dataset.i],old=tr.querySelector('.abfix,[
 let ABKEY='';
 function renderPos(){
  if(!S.p.length)S.p.push({t:'',u:'',q:'',e:''});
- $('pos').innerHTML=S.p.map((p,i)=>'<tr data-i="'+i+'"><td>'+String(i+1).padStart(2,'0')+'</td><td class="t"><input list="'+listFor(p.a)+'" data-f="t" aria-label="Leistung" value="'+esc(p.t)+'">'+abHTML(p)+'<label class="dopl"'+(p.dop>0||dopFor(p)?'':' hidden')+'><input type="checkbox" data-dop'+(p.dop>0?' checked':'')+'> einschl. Dopplungsprüfung'+(p.dop>0?' (+'+eur(p.dop)+')':'')+'</label><span class="dopmsg"></span></td><td><input class="u" data-f="u" aria-label="Einheit" value="'+esc(p.u)+'"></td><td><input class="q num" data-f="q" inputmode="decimal" aria-label="Menge" value="'+esc(p.q)+'"></td><td><input class="p num" data-f="e" inputmode="decimal" aria-label="Preis" value="'+esc(p.e)+'"></td><td class="sum"></td><td class="x"><button class="ghost" data-del="'+i+'" type="button" aria-label="Position löschen">✕</button></td></tr>').join('');
+ $('pos').innerHTML=S.p.map((p,i)=>'<tr data-i="'+i+'"><td>'+String(i+1).padStart(2,'0')+'</td><td class="t"><input list="'+listFor(p.a)+'" data-f="t" aria-label="Leistung" value="'+esc(p.t)+'">'+abHTML(p)+'<label class="dopl"'+(p.dop>0||dopFor(p)?'':' hidden')+'><input type="checkbox" data-dop'+(p.dop>0?' checked':'')+'> einschl. Dopplungsprüfung'+(p.dop>0?' (+'+eur(p.dop)+')':'')+'</label><span class="dopmsg"></span></td><td><input class="u" data-f="u" aria-label="Einheit" value="'+esc(p.u)+'"></td><td><input class="q num" data-f="q" inputmode="decimal" aria-label="Menge" value="'+esc(p.q)+'"></td><td><input class="p num" data-f="e" inputmode="decimal" aria-label="Preis" value="'+esc(p.e)+'"></td><td class="sum"></td><td class="x"><span class="mv"><button class="ghost" data-mv="-1" type="button" aria-label="Position nach oben" title="nach oben"'+(i?'':' disabled')+'>▲</button><button class="ghost" data-mv="1" type="button" aria-label="Position nach unten" title="nach unten"'+(i<S.p.length-1?'':' disabled')+'>▼</button></span><button class="ghost" data-del="'+i+'" type="button" aria-label="Position löschen">✕</button></td></tr>').join('');
 }
 // Stundensätze in den Konditionen = Preise der Stundensatz-Positionen im Angebot (Prüfteam bzw. einzelner Prüfer)
 let STDSRC={};
@@ -691,6 +691,8 @@ function nbChange(c){const i=c.dataset.nb,r=NROWS.find(x=>x.id===i);S.n=S.n.filt
  // RT-Vereinbarungen/Festlegungen einer Gruppe entfernen, wenn dort keine RT-Variante mehr gewählt ist
  [...new Set([r&&!c.checked&&isRT(r)?r.gruppe:null,...sw.filter(isRT).map(o=>o.gruppe)].filter(g=>g!==null))].forEach(g=>{if(!NROWS.some(x=>x.gruppe===g&&isRT(x)&&S.n.includes(x.id)))S.n=S.n.filter(x=>{const o=NROWS.find(y=>y.id===x);return !(o&&o.gruppe===g&&nKind(o))})});
  save();renderNormChk();preview()}
+// Positionen verschieben (▲/▼); die Reihenfolge bestimmt auch die Reihenfolge der Abschnitte im Angebot
+$('pos').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b||b.disabled)return;const i=+b.closest('tr').dataset.i,j=i+(+b.dataset.mv);if(j<0||j>=S.p.length)return;addUndoClear();[S.p[i],S.p[j]]=[S.p[j],S.p[i]];renderPos();calc();save();try{preview()}catch(_){}const nb=document.querySelector('#pos tr[data-i="'+j+'"] [data-mv="'+b.dataset.mv+'"]');if(nb&&!nb.disabled)nb.focus()});
 $('pos').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;addUndoClear();S.p.splice(+b.dataset.del,1);renderPos();calc();save()});
 // Rückgängig: direkt nach „Alle Positionen einfügen“ stellt ein zweiter Klick den vorherigen Stand wieder her
 let ADDUNDO=null;
