@@ -172,7 +172,7 @@ Enthält ein reines Stunden-/Tagessatz-Angebot nur Sätze für einen Prüfer, en
 (und umgekehrt); im Angebot wird dann nur der passende Stundensatz genannt.
 
 Unter „Konditionen“ setzt „Eingaben bei Konditionen löschen“ (zweimal klicken) alle Konditionen und Schalter auf die
-Standard-Vorgaben zurück. Zahlungsziel und Gebiet der Anfahrtspauschale sind Auswahlfelder.
+Standard-Vorgaben zurück. Zahlungsziel und Gebiet der Anfahrtspauschale sind Auswahlfelder (Gebiet optional – leer = ohne Gebietsangabe).
 
 ## Vereinfachte Eingabemaske (Umbau Dezember 2026)
 
