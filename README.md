@@ -23,6 +23,10 @@ gespeicherte Angebot selbst weiter. Ungespeicherte Änderungen werden vor dem We
   Weitergeben „Aktuelles Angebot als Datei speichern“ / „Angebot aus Datei öffnen“ (`Angebot_….json`).
   Die Dateien enthalten Kunden- und Preisangaben – nur intern weitergeben, nicht ins Repository.
 - Normale und ONTRAS-Angebote werden getrennt angezeigt.
+- **Sicherung:** „Alle Angebote als Datei sichern“ schreibt alle gespeicherten Angebote in eine Datei
+  (`Angebote-Sicherung_JJJJ-MM-TT.json`); „Sicherung laden“ führt sie wieder zusammen (neuerer Stand gewinnt,
+  nichts wird gelöscht) – z. B. auf einem anderen Rechner. Offline wird der Browser gebeten, die Daten dauerhaft
+  aufzubewahren.
 
 ## Positionen
 
