@@ -448,7 +448,7 @@ function artDerive(){const s=new Set();try{(S.p||[]).forEach(p=>{if(!p.t)return;
 function artGet(){let a='';try{a=S&&S.k&&S.k.art||''}catch(e){}return a?new Set(String(a).split(',').filter(Boolean)):artDerive()}
 function ptGet(){try{return S&&S.k&&S.k.pt||''}catch(e){return ''}}
 function ptOK(t){const p=ptGet();if(!p||p==='b')return true;const tm=RTEAM.test(t||'');return p==='t'?tm||!/Prüfer/i.test(t||''):!tm}
-function artOK(sec,t){const a=artGet();if(sec==='Stundensätze')return a.has('std')&&ptOK(t);if(sec==='Tagessätze')return a.has('tag')&&ptOK(t);if(['Verbrauchsmaterial','Filmkosten'].includes(sec))return a.has('naht'); // Verbrauchsmaterial/Filme nur bei Nahtpreisen
+function artOK(sec,t){const a=artGet();if(sec==='Stundensätze')return a.has('std')&&ptOK(t);if(sec==='Tagessätze')return a.has('tag')&&ptOK(t);if(['Verbrauchsmaterial','Filmkosten'].includes(sec))return a.has('naht')||a.has('std'); // Verbrauchsmaterial/Filme bei Nahtpreisen und Stundensätzen (nicht bei reinen Tagessätzen)
  if(ARTFREE.includes(sec))return !(a.size===1&&a.has('tag')); // reine Tagessatz-Angebote: nur Tagessatz-Positionen
  return a.has('naht')}
 // Mehrstunden-Positionen werden nicht mehr angeboten: weitere Stunden = Tagessatz ÷ Einsatzzeit (Positionen bleiben in der Datenbank)
