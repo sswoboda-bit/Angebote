@@ -10,6 +10,20 @@ erzeugt – kein Server, keine Installation nötig.
 Eingetragene Positionen lassen sich mit ▲/▼ verschieben; die Reihenfolge bestimmt auch die
 Reihenfolge der Abschnitte im Angebot (ein Abschnitt erscheint dort, wo seine erste Position steht).
 
+## Gespeicherte Angebote
+
+„Angebot speichern“ (Seitenleiste) legt das aktuelle Angebot ab; beim Word-Download geschieht das automatisch.
+„Gespeicherte Angebote …“ zeigt die Liste (Suche nach Firma, Nummer, Ort, Bauvorhaben):
+**Als Basis für neues Angebot** übernimmt alles (Kunde, Positionen, Konditionen, Prüfgrundlagen) als neues Angebot
+mit leerer Angebotsnummer und heutigem Datum – das Original bleibt unverändert. **Öffnen** bearbeitet das
+gespeicherte Angebot selbst weiter. Ungespeicherte Änderungen werden vor dem Wechsel abgefragt.
+
+- **Online:** Ablage in der Artifact-Datenbank (Collection `angebote`, Feld `s` = Angebot als JSON).
+- **Offline:** Ablage nur in diesem Browser (`localStorage`, Schlüssel `angebot-archiv-v1`). Zum Sichern oder
+  Weitergeben „Aktuelles Angebot als Datei speichern“ / „Angebot aus Datei öffnen“ (`Angebot_….json`).
+  Die Dateien enthalten Kunden- und Preisangaben – nur intern weitergeben, nicht ins Repository.
+- Normale und ONTRAS-Angebote werden getrennt angezeigt.
+
 ## Positionen
 
 Über den Reiter **Positionen** wird die Liste gepflegt, aus der unter

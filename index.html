@@ -76,7 +76,7 @@ aside{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;paddi
 .warn{font-size:13px;color:var(--acc2);margin-top:6px}
 .sample{font-size:12px;color:var(--mute);margin-top:8px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
-.modal.on{display:flex}
+.modal.on{display:flex}#amodal .abox{max-width:780px;width:100%;max-height:88vh;overflow:auto}#amodal .abox div{padding:0;max-width:none;background:none;border-radius:0}#amodal .ahead{display:flex;justify-content:space-between;align-items:center;gap:12px}#amodal h2{margin:0}#alist{margin:12px 0;border-top:1px solid var(--line)}#alist .arow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;padding:10px 0;border-bottom:1px solid var(--line)}#alist .ainfo{flex:1 1 300px;min-width:0}#alist small{color:var(--mute);display:block;margin-top:2px}#alist .abtn{display:flex;flex-wrap:wrap;gap:6px}#alist .abtn button{padding:4px 10px;min-height:0}#alist .acur{font-size:12px;color:var(--acc2);margin-left:6px}#amodal .afoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#amodal .btnlike{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:8px 14px;cursor:pointer;margin:0}#aq{width:100%;margin-top:6px}
 .modal div{background:var(--panel);border-radius:6px;padding:22px;max-width:380px}
 .modal p{margin:0 0 16px}.modal .row{display:flex;gap:8px;justify-content:flex-end}
 @media(max-width:1099px){aside{position:static;max-height:none;overflow:visible;padding:0}aside .slip{position:fixed;left:0;right:0;bottom:0;z-index:10}#pv{display:none;position:fixed;inset:0;z-index:30;overflow:auto;background:var(--bg);padding:14px}#pv.on{display:block}.pvclose{display:inline-flex;align-items:center}body.pvopen{overflow:hidden}}
@@ -233,6 +233,9 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <button class="pri" id="go" type="button">Word-Angebot herunterladen</button>
 <div class="msg" id="msg" role="status"></div>
 <button id="pvbtn" type="button">Vorschau</button>
+<button id="asave" type="button">Angebot speichern</button>
+<button id="aopen" type="button">Gespeicherte Angebote …</button>
+<div class="msg" id="amsg" role="status"></div>
 <button id="reset" type="button" class="sec2">Neues Angebot</button>
 </div>
 <div class="sec" id="nodatahint"><h2>Keine Daten geladen</h2><p class="hint">Vorschau und Word-Export erscheinen, sobald die Datendatei geladen ist. Du bekommst sie von der datenverantwortlichen Person und lädst sie auf der Seite „Datenabgleich“.</p><button type="button" data-view="abgleich">Zum Datenabgleich</button></div>
@@ -421,6 +424,14 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 </section>
 </div>
 
+<div class="modal" id="amodal" role="dialog" aria-modal="true" aria-labelledby="ahd"><div class="abox">
+<div class="ahead"><h2 id="ahd">Gespeicherte Angebote</h2><button type="button" id="aclose" class="ghost" aria-label="Schließen">✕</button></div>
+<p class="hint" id="awo"></p>
+<input id="aq" type="search" placeholder="Suchen: Firma, Angebotsnummer, Ort, Bauvorhaben …" autocomplete="off" aria-label="Gespeicherte Angebote durchsuchen">
+<div id="alist"></div>
+<div class="afoot"><button type="button" id="afile">Aktuelles Angebot als Datei speichern</button><label class="btnlike" for="aimp">Angebot aus Datei öffnen</label><input type="file" id="aimp" accept=".json,application/json" hidden></div>
+<div class="msg" id="amsg2" role="status"></div>
+</div></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div><p>Alle Eingaben löschen und ein neues Angebot beginnen? Die Konditionen werden auf die Vorgaben zurückgesetzt.</p><div class="row"><button id="mno" type="button">Abbrechen</button><button id="myes" class="pri" type="button">Neu beginnen</button></div></div></div>
 
 <script>
@@ -739,7 +750,7 @@ $('addallg').addEventListener('click',()=>addAllDo(AGEN));
 $('addpos').addEventListener('click',()=>{addUndoClear();S.p.push({t:'',u:'Stück',q:'',e:''});renderPos();calc();save();const ins=document.querySelectorAll('#pos [data-f=t]');ins[ins.length-1].focus()});
 $('reset').addEventListener('click',()=>$('modal').classList.add('on'));
 $('mno').addEventListener('click',()=>$('modal').classList.remove('on'));
-$('myes').addEventListener('click',()=>{ADDUNDO=null;S=blankS();ontFix();setTimeout(ontAuto);renderNormChk();save();load();$('modal').classList.remove('on');$('firma').focus()});
+$('myes').addEventListener('click',()=>{ADDUNDO=null;S=blankS();ASNAP='';ontFix();setTimeout(ontAuto);renderNormChk();save();load();$('modal').classList.remove('on');$('firma').focus()});
 
 /* ---------- Texte */
 // Vorschau: eingegebene Werte markieren (\u0001…\u0002 → <mark>); im Word-Export ist PVM aus
@@ -1016,11 +1027,64 @@ $('go').addEventListener('click',async()=>{
  if(miss.length){m.className='msg err';m.textContent='Bitte noch ausfüllen: '+miss.join(', ')+'.';return}
  let r;try{r=await build()}catch(e){m.className='msg err';m.textContent='Fehler beim Erstellen: '+e.message;return}
  const name=(S.h.nr+'_'+S.h.firma).replace(/[\\/:*?"<>|.,]/g,'-').replace(/\s+/g,'_').slice(0,120)+'.docx';
- if(!DL){const u=URL.createObjectURL(r.blob),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);m.textContent='Gespeichert im Download-Ordner: '+name+(r.left.length?' – Hinweis: Platzhalter übrig ('+r.left.join(', ')+')':'');return}
- try{await DL.save({filename:name,data:r.blob});m.textContent='Gespeichert: '+name+(r.left.length?' – Hinweis: Platzhalter übrig ('+r.left.join(', ')+')':'')}
+ if(!DL){const u=URL.createObjectURL(r.blob),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);m.textContent='Gespeichert im Download-Ordner: '+name+(r.left.length?' – Hinweis: Platzhalter übrig ('+r.left.join(', ')+')':'');aSave(true).then(ok=>{if(ok)m.textContent+=' Außerdem unter „Gespeicherte Angebote“ abgelegt.'});return}
+ try{await DL.save({filename:name,data:r.blob});m.textContent='Gespeichert: '+name+(r.left.length?' – Hinweis: Platzhalter übrig ('+r.left.join(', ')+')':'');aSave(true).then(ok=>{if(ok)m.textContent+=' Außerdem unter „Gespeicherte Angebote“ abgelegt.'})}
  catch(e){m.className='msg err';m.textContent=e&&e.code==='declined'?'Download abgebrochen.':'Download nicht möglich ('+(e&&e.code||e)+').'}
 });
 if(location.protocol==='file:')window.__build=async()=>{const r=await build();const b=new Uint8Array(await r.blob.arrayBuffer());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return {d:btoa(s),left:r.left}};
+
+/* ---------- Gespeicherte Angebote: online in der Collection „angebote“, offline im Browser (plus Datei zum Sichern/Weitergeben) */
+const AKEY='angebot-archiv-v1';let ACOL=null,AONL=[],ASNAP='',AARM={};
+const aLocal=()=>{try{return JSON.parse(localStorage.getItem(AKEY))||[]}catch(e){return []}};
+const aLocalSet=a=>{try{localStorage.setItem(AKEY,JSON.stringify(a));return true}catch(e){return false}};
+const aAll=()=>(ACOL?AONL:aLocal()).slice().sort((a,b)=>String(b.gespeichert||'').localeCompare(String(a.gespeichert||'')));
+const aEmpty=()=>!String(S.h.firma||'').trim()&&!String(S.h.nr||'').trim()&&!S.p.some(p=>p.t);
+const aDirty=()=>{if(aEmpty())return false;const cur=JSON.stringify(S);if(cur===ASNAP)return false;const r=S._aid&&aAll().find(x=>x.id===S._aid);return !(r&&r.s===cur)};
+const aLabel=r=>[r.nr,r.firma].filter(x=>String(x||'').trim()).join(' · ')||'(ohne Nummer/Firma)';
+const aDate=d=>{const x=d?new Date(d):null;return x&&!isNaN(x)?x.toLocaleDateString('de-DE')+(String(d).length>10?' '+x.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):''):''};
+function aMsg(t,err,el){const m=$(el||'amsg');m.className='msg'+(err?' err':'');m.textContent=t}
+function aMeta(){return {nr:S.h.nr||'',firma:S.h.firma||'',ort:S.h.ort||'',titel:S.h.titel||'',bv:S.h.bv||'',datum:S.h.datum||'',summe:Math.round(lvSums().sum*100)/100,modus:MODE,gespeichert:new Date().toISOString()}}
+async function aSave(quiet){
+ if(aEmpty()){if(!quiet)aMsg('Das Angebot ist noch leer – nichts zu speichern.',1);return false}
+ if(!S._aid)S._aid='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const id=S._aid,doc=Object.assign(aMeta(),{s:JSON.stringify(S)});
+ try{if(ACOL)await ACOL.doc(id).set(doc);else{const a=aLocal().filter(r=>r.id!==id);a.push(Object.assign({id},doc));if(!aLocalSet(a))throw new Error('Browser-Speicher voll – bitte alte Angebote löschen')}
+  save();ASNAP=JSON.stringify(S);if(!quiet)aMsg('Gespeichert'+(ACOL?'':' (in diesem Browser)')+': '+aLabel(doc)+'.');aRender();return true}
+ catch(e){aMsg('Speichern nicht möglich: '+(e&&e.code?dbErr(e):e&&e.message||e),1);return false}}
+function aApply(n,copy){
+ n.h=n.h||{};n.k=n.k||{};n.p=Array.isArray(n.p)?n.p:[];n.n=Array.isArray(n.n)?n.n:[];
+ if(copy){delete n._aid;n.h.nr='';n.h.datum=new Date().toISOString().slice(0,10);n.h.gueltig=''}
+ ADDUNDO=null;S=n;ontFix();save();ASNAP=copy?'':JSON.stringify(S);load();renderSegs();try{addAllUI();profUI()}catch(e){}preview();$('amodal').classList.remove('on');
+ aMsg(copy?'Neues Angebot auf Basis von „'+aLabel(n.h)+'“ – bitte Angebotsnummer eintragen.':'Geöffnet: '+aLabel(n.h)+'.');
+ if(copy){const i=$('nr');if(i){i.focus();i.scrollIntoView({block:'center'})}}}
+function aRow(id){return aAll().find(r=>r.id===id)}
+function aRender(){if(!$('amodal').classList.contains('on'))return;
+ const q=$('aq').value.trim().toLowerCase(),all=aAll().filter(r=>(r.modus||'std')===MODE),rows=all.filter(r=>!q||[r.nr,r.firma,r.ort,r.titel,r.bv].join(' ').toLowerCase().includes(q));
+ $('awo').textContent=(ACOL?'Gespeichert in der Datenbank.':'Gespeichert nur in diesem Browser – zum Sichern oder Weitergeben „als Datei speichern“.')+' '+all.length+(all.length===1?' Angebot':' Angebote')+(MODE==='ont'?' (ONTRAS)':'')+'.';
+ $('alist').innerHTML=rows.length?rows.slice(0,200).map(r=>'<div class="arow"><div class="ainfo"><b>'+esc(aLabel(r))+'</b>'+(r.id===S._aid?'<span class="acur">aktuell geöffnet</span>':'')+'<small>'+esc([r.titel,r.bv,r.ort].filter(x=>String(x||'').trim()).join(' · '))+'</small><small>'+esc([r.datum?'Angebot vom '+aDate(r.datum):'',r.summe?eur(r.summe)+' netto':'','gespeichert '+aDate(r.gespeichert)].filter(Boolean).join(' · '))+'</small></div><div class="abtn"><button type="button" class="pri" data-acopy="'+esc(r.id)+'">Als Basis für neues Angebot</button><button type="button" data-aopen="'+esc(r.id)+'">Öffnen</button><button type="button" class="ghost" data-adel="'+esc(r.id)+'">Löschen</button></div></div>').join(''):'<p class="hint" style="margin:12px 0">'+(all.length?'Nichts gefunden.':'Noch keine Angebote gespeichert. „Angebot speichern“ legt das aktuelle Angebot hier ab; beim Word-Download wird es automatisch gespeichert.')+'</p>'}
+$('asave').addEventListener('click',()=>aSave());
+$('aopen').addEventListener('click',()=>{AARM={};$('amsg2').textContent='';$('amodal').classList.add('on');aRender();setTimeout(()=>$('aq').focus(),0)});
+$('aclose').addEventListener('click',()=>$('amodal').classList.remove('on'));
+$('amodal').addEventListener('click',e=>{if(e.target===$('amodal'))$('amodal').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('amodal').classList.contains('on'))$('amodal').classList.remove('on')});
+$('aq').addEventListener('input',aRender);
+$('alist').addEventListener('click',async e=>{const b=e.target.closest('[data-aopen],[data-acopy],[data-adel]');if(!b)return;
+ const del=b.dataset.adel,id=b.dataset.aopen||b.dataset.acopy||del,r=aRow(id);if(!r){aMsg('Angebot nicht mehr vorhanden.',1,'amsg2');return}
+ const key=(del?'d':b.dataset.acopy?'c':'o')+id;
+ if(del){if(AARM[key]&&Date.now()-AARM[key]<6000){AARM={};try{if(ACOL)await ACOL.doc(id).delete();else aLocalSet(aLocal().filter(x=>x.id!==id));if(S._aid===id){delete S._aid;save()}aMsg('Gelöscht: '+aLabel(r)+'.',0,'amsg2');aRender()}catch(err){aMsg('Löschen nicht möglich: '+dbErr(err),1,'amsg2')}return}
+  AARM={[key]:Date.now()};b.textContent='Wirklich löschen?';return}
+ if(aDirty()&&!(id===S._aid&&!b.dataset.acopy)&&!(AARM[key]&&Date.now()-AARM[key]<8000)){AARM={[key]:Date.now()};aMsg('Das aktuelle Angebot hat ungespeicherte Änderungen. Erst „Angebot speichern“ – oder nochmal klicken, um sie zu verwerfen.',1,'amsg2');return}
+ let n;try{n=JSON.parse(r.s)}catch(err){aMsg('Dieses Angebot ist beschädigt und kann nicht geöffnet werden.',1,'amsg2');return}
+ aApply(n,!!b.dataset.acopy)});
+$('afile').addEventListener('click',async()=>{if(aEmpty()){aMsg('Das Angebot ist noch leer.',1,'amsg2');return}
+ const name=('Angebot_'+(S.h.nr||'ohne-Nr')+'_'+(S.h.firma||'')).replace(/[\\/:*?"<>|.,]/g,'-').replace(/\s+/g,'_').slice(0,120)+'.json';
+ try{await saveFile(name,new Blob([JSON.stringify({format:'angebot-entwurf',version:1,meta:aMeta(),s:S},null,1)],{type:'application/json'}));aMsg('Als Datei gespeichert: '+name+' (enthält Kunden- und Preisangaben – nur intern weitergeben).',0,'amsg2')}catch(e){xErr($('amsg2'),e)}});
+$('aimp').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+ let d;try{d=JSON.parse(await f.text())}catch(err){aMsg('Die Datei ist keine gültige Angebotsdatei.',1,'amsg2');return}
+ if(!d||d.format!=='angebot-entwurf'||!d.s||!d.s.h){aMsg('Das ist keine Angebotsdatei (gespeichert über „als Datei speichern“).',1,'amsg2');return}
+ if((d.meta&&d.meta.modus||'std')!==MODE){aMsg('Diese Datei ist ein '+(MODE==='ont'?'normales':'ONTRAS-')+'Angebot – bitte im passenden Reiter öffnen.',1,'amsg2');return}
+ if(aDirty()&&!(AARM.f&&Date.now()-AARM.f<8000)){AARM={f:Date.now()};aMsg('Das aktuelle Angebot hat ungespeicherte Änderungen. Erst speichern – oder die Datei nochmal auswählen, um sie zu verwerfen.',1,'amsg2');return}
+ AARM={};aApply(d.s,false);aSave(true)});
 /* ---------- Ansichten */
 function showView(v){if(v==='ontras'||v==='angebot')setMode(v==='ontras'?'ont':'std');const va=v;if(v==='ontras')v='angebot';const p=v==='positionen';$('vang').hidden=v!=='angebot';$('vpos').hidden=!p;$('vkun').hidden=v!=='kunden';$('vnorm').hidden=v!=='normen';$('vmu').hidden=v!=='mindest';$('vsync').hidden=v!=='abgleich';if(v==='mindest'){mzRender();$('mzgo').textContent='Als Mindestumsatz ins '+(MODE==='ont'?'ONTRAS-Angebot':'Angebot')+' übernehmen';$('mzmsg').textContent=''}
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',b.dataset.view===va?'page':'false'));
@@ -1178,6 +1242,7 @@ $('pnew').addEventListener('submit',async e=>{
  try{PFCOL=db.collection('profile');db.collection('profile').onSnapshot(s=>profApply(s.docs.map(d=>Object.assign({},d.data(),{id:d.id}))),()=>{})}catch(e){}
  try{db.collection('stellen').onSnapshot(s=>stApply(s.docs.map(d=>Object.assign({},d.data(),{id:d.id}))),()=>{})}catch(e){}
  try{db.collection('unterzeichner').onSnapshot(s=>persApply(s.docs.map(d=>Object.assign({},d.data(),{id:d.id}))),()=>{})}catch(e){}
+ try{ACOL=db.collection('angebote');ACOL.onSnapshot(s=>{AONL=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));aRender()},()=>{})}catch(e){ACOL=null}
  try{ECOL=db.collection('einstellungen');ECOL.onSnapshot(s=>{const d=s.docs.find(x=>x.id==='konditionen');if(d)kdefApply(d.data());ksaveUI()},()=>{})}catch(e){}
  dbStatus('Verbinde mit der Datenbank …');
  const tm=setTimeout(()=>dbStatus('Die Datenbank antwortet gerade nicht.',1),10000);
