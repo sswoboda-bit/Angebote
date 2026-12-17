@@ -7,6 +7,7 @@ Werkzeug zum Erstellen von Angeboten als Word-Dokument (TÜV-AUSTRIA-Vorlage).
 `index.html` im Browser öffnen, Felder ausfüllen, Positionen eintragen und
 „Word-Angebot herunterladen“ klicken. Die `.docx` wird vollständig im Browser
 erzeugt – kein Server, keine Installation nötig.
+„Alle Positionen löschen“ (zweimal klicken) leert die Leistungen; ein weiterer Klick macht es rückgängig.
 Eingetragene Positionen lassen sich mit ▲/▼ verschieben; die Reihenfolge bestimmt auch die
 Reihenfolge der Abschnitte im Angebot (ein Abschnitt erscheint dort, wo seine erste Position steht).
 

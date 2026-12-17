@@ -191,7 +191,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <div class="nont" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><label for="pgsel" style="margin:0">Positionen anzeigen für</label><select id="pgsel" style="width:auto;min-width:200px"><option value="">Alle Gruppen</option></select><span class="hint" style="margin:0">Prüfbericht, Tages- und Stundensätze stehen in der Gruppe „Allgemein“.</span></div>
 <p class="hint">Menge leer lassen = Bedarfsposition (steht im Angebot, zählt nicht zur Summe).</p>
 <table class="pos"><thead><tr><th>Pos.</th><th>Leistung</th><th>Einheit</th><th class="num">Menge</th><th class="num">Preis €</th><th class="num">Gesamt</th><th></th></tr></thead><tbody id="pos"></tbody></table>
-<button id="addpos" type="button" style="margin-top:10px">+ Position hinzufügen</button> <button id="addall" type="button" class="ghost" hidden style="margin-top:10px"></button> <button id="addallg" type="button" class="ghost nont" hidden style="margin-top:10px"></button> <span class="msg" id="addallmsg" role="status"></span>
+<button id="addpos" type="button" style="margin-top:10px">+ Position hinzufügen</button> <button id="addall" type="button" class="ghost" hidden style="margin-top:10px"></button> <button id="addallg" type="button" class="ghost nont" hidden style="margin-top:10px"></button> <button id="delall" type="button" class="ghost" hidden style="margin-top:10px">Alle Positionen löschen</button> <span class="msg" id="addallmsg" role="status"></span>
 <datalist id="cat"></datalist><div id="catlists" hidden></div><datalist id="abl"></datalist>
 </section>
 
@@ -631,7 +631,7 @@ function abRefresh(tr){const p=S.p[+tr.dataset.i],old=tr.querySelector('.abfix,[
  if(old&&document.activeElement===old)return;if(old&&nw&&old.outerHTML===nw.outerHTML)return;const t=tr.querySelector('[data-f=t]');if(old)old.remove();if(nw)t.after(nw)}
 let ABKEY='';
 function renderPos(){
- if(!S.p.length)S.p.push({t:'',u:'',q:'',e:''});
+ if(!S.p.length)S.p.push({t:'',u:'',q:'',e:''});setTimeout(()=>{try{delAllUI()}catch(e){}});
  $('pos').innerHTML=S.p.map((p,i)=>'<tr data-i="'+i+'"><td>'+String(i+1).padStart(2,'0')+'</td><td class="t"><input list="'+listFor(p.a)+'" data-f="t" aria-label="Leistung" value="'+esc(p.t)+'">'+abHTML(p)+'<label class="dopl"'+(p.dop>0||dopFor(p)?'':' hidden')+'><input type="checkbox" data-dop'+(p.dop>0?' checked':'')+'> einschl. Dopplungsprüfung'+(p.dop>0?' (+'+eur(p.dop)+')':'')+'</label><span class="dopmsg"></span></td><td><input class="u" data-f="u" aria-label="Einheit" value="'+esc(p.u)+'"></td><td><input class="q num" data-f="q" inputmode="decimal" aria-label="Menge" value="'+esc(p.q)+'"></td><td><input class="p num" data-f="e" inputmode="decimal" aria-label="Preis" value="'+esc(p.e)+'"></td><td class="sum"></td><td class="x"><span class="mv"><button class="ghost" data-mv="-1" type="button" aria-label="Position nach oben" title="nach oben"'+(i?'':' disabled')+'>▲</button><button class="ghost" data-mv="1" type="button" aria-label="Position nach unten" title="nach unten"'+(i<S.p.length-1?'':' disabled')+'>▼</button></span><button class="ghost" data-del="'+i+'" type="button" aria-label="Position löschen">✕</button></td></tr>').join('');
 }
 // Stundensätze in den Konditionen = Preise der Stundensatz-Positionen im Angebot (Prüfteam bzw. einzelner Prüfer)
@@ -755,10 +755,20 @@ $('addallg').addEventListener('click',()=>addAllDo(AGEN));
   else if(e.key==='Enter'&&hi>=0){pick(hi);e.preventDefault()}else if(e.key==='Escape'){hide();e.preventDefault()}});
  dd.addEventListener('mousedown',e=>{e.preventDefault();const d=e.target.closest('[data-i]');if(d)pick(+d.dataset.i)});
  addEventListener('resize',place);addEventListener('scroll',e=>{if(!dd.contains(e.target))place()},true)}
-$('addpos').addEventListener('click',()=>{addUndoClear();S.p.push({t:'',u:'Stück',q:'',e:''});renderPos();calc();save();const ins=document.querySelectorAll('#pos [data-f=t]');ins[ins.length-1].focus()});
+
+// Alle eingetragenen Positionen löschen (2. Klick bestätigt; danach rückgängig machbar, bis wieder etwas geändert wird)
+let DELUNDO=null,DELARM=0;
+function delAllUI(){const b=$('delall');if(!b)return;const n=S.p.filter(p=>p.t||has(p.q)||has(p.e)).length;if(DELUNDO){b.hidden=false;b.textContent='↶ Löschen rückgängig machen';return}b.hidden=!n;if(Date.now()-DELARM>5000)b.textContent='Alle Positionen löschen'+(n?' ('+n+')':'')}
+$('delall').addEventListener('click',()=>{const b=$('delall'),m=$('addallmsg');m.className='msg';
+ if(DELUNDO){S.p=JSON.parse(DELUNDO);DELUNDO=null;renderPos();calc();save();renderNormChk();try{profUI();addAllUI()}catch(e){}preview();delAllUI();m.textContent='Positionen wiederhergestellt.';return}
+ const n=S.p.filter(p=>p.t||has(p.q)||has(p.e)).length;if(!n)return;
+ if(Date.now()-DELARM>5000){DELARM=Date.now();b.textContent='Wirklich alle '+n+' Positionen löschen? Nochmal klicken';setTimeout(delAllUI,5100);return}
+ DELARM=0;ADDUNDO=null;DELUNDO=JSON.stringify(S.p);S.p=[];renderPos();calc();save();renderNormChk();try{profUI();addAllUI()}catch(e){}preview();delAllUI();m.textContent=n+' Positionen gelöscht. Nochmal auf den Knopf klicken macht das Löschen rückgängig.'});
+$('pos').addEventListener('input',()=>{if(DELUNDO){DELUNDO=null;$('addallmsg').textContent=''}setTimeout(delAllUI)});
+$('addpos').addEventListener('click',()=>{if(DELUNDO){DELUNDO=null}addUndoClear();S.p.push({t:'',u:'Stück',q:'',e:''});renderPos();calc();save();const ins=document.querySelectorAll('#pos [data-f=t]');ins[ins.length-1].focus()});
 $('reset').addEventListener('click',()=>$('modal').classList.add('on'));
 $('mno').addEventListener('click',()=>$('modal').classList.remove('on'));
-$('myes').addEventListener('click',()=>{ADDUNDO=null;S=blankS();ASNAP='';ontFix();setTimeout(ontAuto);renderNormChk();save();load();$('modal').classList.remove('on');$('firma').focus()});
+$('myes').addEventListener('click',()=>{ADDUNDO=null;DELUNDO=null;S=blankS();ASNAP='';ontFix();setTimeout(ontAuto);renderNormChk();save();load();$('modal').classList.remove('on');$('firma').focus()});
 
 /* ---------- Texte */
 // Vorschau: eingegebene Werte markieren (\u0001…\u0002 → <mark>); im Word-Export ist PVM aus
@@ -1062,7 +1072,7 @@ async function aSave(quiet){
 function aApply(n,copy){
  n.h=n.h||{};n.k=n.k||{};n.p=Array.isArray(n.p)?n.p:[];n.n=Array.isArray(n.n)?n.n:[];
  if(copy){delete n._aid;n.h.nr='';n.h.datum=new Date().toISOString().slice(0,10);n.h.gueltig=''}
- ADDUNDO=null;S=n;ontFix();save();ASNAP=copy?'':JSON.stringify(S);load();renderSegs();try{addAllUI();profUI()}catch(e){}preview();$('amodal').classList.remove('on');
+ ADDUNDO=null;DELUNDO=null;S=n;ontFix();save();ASNAP=copy?'':JSON.stringify(S);load();renderSegs();try{addAllUI();profUI()}catch(e){}preview();$('amodal').classList.remove('on');
  aMsg(copy?'Neues Angebot auf Basis von „'+aLabel(n.h)+'“ – bitte Angebotsnummer eintragen.':'Geöffnet: '+aLabel(n.h)+'.');
  if(copy){const i=$('nr');if(i){i.focus();i.scrollIntoView({block:'center'})}}}
 function aRow(id){return aAll().find(r=>r.id===id)}
