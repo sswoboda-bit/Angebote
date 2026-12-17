@@ -255,8 +255,8 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <form id="pnew">
 <div class="grid">
 <div><label for="n_kurz">Kurzname (zum Auswählen)</label><input id="n_kurz" required placeholder="z. B. RT DN 100 (Fernwärme Magdeburg)"></div>
-<div><label for="n_abschnitt">Abschnitt im Angebot (leer = ohne)</label><input id="n_abschnitt" list="abl" placeholder="z. B. Ultraschallprüfung"></div>
-<div><label for="n_gruppe">Gruppe (optional)</label><input id="n_gruppe" list="pgl" placeholder="z. B. Fernwärme Magdeburg, Rohrleitung allgemein"></div>
+<div><label for="n_abschnitt">Abschnitt im Angebot (leer = ohne)</label><input id="n_abschnitt" class="combo" list="abl" autocomplete="off" placeholder="z. B. Ultraschallprüfung"></div>
+<div><label for="n_gruppe">Gruppe (optional)</label><input id="n_gruppe" class="combo" list="pgl" autocomplete="off" placeholder="z. B. Fernwärme Magdeburg, Rohrleitung allgemein"></div>
 <div class="w2"><label for="n_text">Leistungstext im Angebot (kurz halten, Norm steht in den Prüfgrundlagen)</label><textarea id="n_text" required></textarea></div>
 <div><label for="n_einheit">Einheit</label><input id="n_einheit" required value="Stück" placeholder="Stück"></div>
 <div><label for="n_preis">Preis €</label><input id="n_preis" required inputmode="decimal" placeholder="0,00"></div>
@@ -404,7 +404,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <h2>Neue Zeile</h2>
 <form id="nnew">
 <div class="grid">
-<div><label for="nn_gruppe">Gruppe</label><input id="nn_gruppe" list="ngl" required placeholder="z. B. DIN EN, ONTRAS"></div>
+<div><label for="nn_gruppe">Gruppe</label><input id="nn_gruppe" class="combo" list="ngl" autocomplete="off" required placeholder="z. B. DIN EN, ONTRAS"></div>
 <div><label for="nn_sort">Nr. (Reihenfolge)</label><input id="nn_sort" inputmode="numeric" placeholder="z. B. 55"></div>
 <div class="w2"><label for="nn_titel">Titel (linke Spalte)</label><input id="nn_titel" required placeholder="z. B. Ultraschallprüfung (UT):"></div>
 <div class="w2"><label for="nn_text">Text (rechte Spalte)</label><textarea id="nn_text" required rows="4"></textarea></div>
@@ -733,7 +733,7 @@ function addAllDo(pg){const m0=$('addallmsg');m0.className='msg';
 $('pos').addEventListener('input',addUndoClear);$('pos').addEventListener('change',addUndoClear);
 $('addall').addEventListener('click',()=>addAllDo(curPG()));
 $('addallg').addEventListener('click',()=>addAllDo(AGEN));
-/* Eigene Auswahlliste für Leistung/Abschnitt in den Positionen: deutlich höher als die Browser-Datalist (zeigt mehr Einträge auf einmal) */
+/* Eigene Auswahlliste für alle Felder mit Vorschlagsliste (Angebot, Positionen, Kunden, Prüfgrundlagen): höher als die Browser-Datalist und auch im Artifact zuverlässig */
 {const dd=document.createElement('div');dd.className='dd';dd.hidden=true;document.body.appendChild(dd);let cur=null,items=[],hi=-1;
  const opts=el=>{const l=document.getElementById(el.dataset.list||'');return l?[...l.options].map(o=>({v:o.value,l:o.textContent||o.label||''})):[]};
  const place=()=>{if(!cur)return;const r=cur.getBoundingClientRect(),below=innerHeight-r.bottom-12,above=r.top-12,up=below<360&&above>below;
@@ -741,12 +741,12 @@ $('addallg').addEventListener('click',()=>addAllDo(AGEN));
   dd.style.maxHeight=Math.min(Math.max(up?above:below,160),innerHeight*0.8)+'px';if(up){dd.style.top='';dd.style.bottom=(innerHeight-r.top+2)+'px'}else{dd.style.bottom='';dd.style.top=(r.bottom+2)+'px'}};
  const show=()=>{if(!cur)return;const q=cur.value.trim().toLowerCase(),all=opts(cur);items=q?all.filter(o=>o.v.toLowerCase().includes(q)||o.l.toLowerCase().includes(q)):all;
   if(items.length===1&&items[0].v===cur.value)items=all; // bereits gewählt: alle zeigen
-  hi=-1;dd.innerHTML=items.length?items.map((o,i)=>{if(!o.v)return '<div data-i="'+i+'"><b><em>nichts</em></b></div>';if(o.l&&o.l!==o.v&&o.l.startsWith(o.v)&&!o.l.includes(' – '))return '<div data-i="'+i+'"><b>'+esc(o.l)+'</b></div>';const k=o.l.lastIndexOf(' – '),d=k>0?o.l.slice(0,k):o.l,pr=k>0?o.l.slice(k+3):'';return '<div data-i="'+i+'" title="'+esc(d)+'"><b>'+esc(o.v)+(pr?'<i>'+esc(pr.replace('Preis im Angebot eintragen','Preis offen'))+'</i>':'')+'</b>'+(d&&d!==o.v?'<span>'+esc(d)+'</span>':'')+'</div>'}).join(''):'<p>Kein Katalogeintrag passt – Text wird frei übernommen.</p>';
+  hi=-1;dd.innerHTML=items.length?items.map((o,i)=>{if(!o.v)return '<div data-i="'+i+'"><b><em>nichts</em></b></div>';if(o.l&&o.l!==o.v&&o.l.startsWith(o.v)&&!o.l.includes(' – '))return '<div data-i="'+i+'"><b>'+esc(o.l)+'</b></div>';const k=o.l.lastIndexOf(' – '),d=k>0?o.l.slice(0,k):o.l,pr=k>0?o.l.slice(k+3):'';return '<div data-i="'+i+'" title="'+esc(d)+'"><b>'+esc(o.v)+(pr?'<i>'+esc(pr.replace('Preis im Angebot eintragen','Preis offen'))+'</i>':'')+'</b>'+(d&&d!==o.v?'<span>'+esc(d)+'</span>':'')+'</div>'}).join(''):'<p>Kein Eintrag passt – Text wird frei übernommen.</p>';
   dd.hidden=!all.length;place()};
  const hide=()=>{dd.hidden=true;hi=-1};
- const pick=i=>{const o=items[i];if(!o||!cur)return;cur.value=o.v;cur.dispatchEvent(new Event('input',{bubbles:true}));hide()};
+ const pick=i=>{const o=items[i];if(!o||!cur)return;cur.value=o.v;cur.dispatchEvent(new Event('input',{bubbles:true}));if(!cur.closest('#pos,#kmain,#kmore'))cur.dispatchEvent(new Event('change',{bubbles:true}));hide()};
  const mark=()=>{[...dd.children].forEach((d,i)=>d.classList.toggle('on',i===hi));const d=dd.children[hi];if(d&&d.scrollIntoView)d.scrollIntoView({block:'nearest'})};
- document.addEventListener('focusin',e=>{const el=e.target;if(!(el instanceof HTMLInputElement)||!el.closest('#pos,#kmain,#kmore')||!(el.hasAttribute('list')||el.dataset.list))return;if(el.hasAttribute('list')){el.dataset.list=el.getAttribute('list');el.removeAttribute('list')}cur=el;show()});
+ document.addEventListener('focusin',e=>{const el=e.target;if(!(el instanceof HTMLInputElement)||el.readOnly||!(el.hasAttribute('list')||el.dataset.list))return;if(el.hasAttribute('list')){el.dataset.list=el.getAttribute('list');el.removeAttribute('list')}cur=el;show()});
  document.addEventListener('focusout',e=>{if(e.target===cur){cur=null;hide()}});
  document.addEventListener('click',e=>{if(e.target===cur&&dd.hidden)show()});
  document.addEventListener('input',e=>{if(e.target===cur&&e.isTrusted)show()});
