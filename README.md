@@ -119,6 +119,12 @@ Ist die Gruppe gewählt, erscheint unter „Konditionen“ der Knopf „Konditio
 hinterlegten Werte (Stundensätze, Wartezeiten, Umkreisregelung, Mindestumsatz-Staffel usw.) in das Angebot ein.
 Der Mindestumsatz kann einheitlich oder gestaffelt nach Entfernung (bis zu 4 frei wählbare Stufen,
 Prüfteam / 1 Prüfer) angegeben werden. Die km-Sätze sind bewusst nicht Teil der Profile.
+Beim einheitlichen Mindestumsatz kann optional zusätzlich ein Betrag „je Prüfer“ eingetragen werden; im
+Angebot steht dann „… je Prüfteam bzw. … je Prüfer pro Prüfeinsatz und Arbeitstag“.
+Der Schalter „Einsatzzeit“ bietet neben 6, 8 und 10 Stunden die Option „keine feste Zeit“: Der Satz
+„Der Mindestumsatz deckt einen Arbeitstag mit einer Einsatzzeit von bis zu … Stunden ab“ entfällt dann.
+Grundlage für Zuschläge (Regelarbeitszeit) und die Umrechnung Tagessatz ÷ Einsatzzeit ist in diesem Fall ein
+8-Stunden-Tag.
 
 ## ONTRAS-Angebot
 
