@@ -126,6 +126,19 @@ Der Schalter „Einsatzzeit“ bietet neben 6, 8 und 10 Stunden die Option „ke
 Grundlage für Zuschläge (Regelarbeitszeit) und die Umrechnung Tagessatz ÷ Einsatzzeit ist in diesem Fall ein
 8-Stunden-Tag.
 
+## Hinweis Verbrauchsmaterial und Filme
+
+Der Hinweis wird automatisch gesetzt und ist nicht mehr schaltbar:
+
+- **Nahtpreise + Stundensätze:** immer im Angebot – „In den Nahtpreisen sind Verbrauchsmaterialien … enthalten …
+  Bei Abrechnung nach Stundensätzen werden Verbrauchsmaterialien und Filme zusätzlich berechnet.“
+- **Stundensätze ohne Nahtpreise:** immer im Angebot – „Verbrauchsmaterialien wie Filme und Prüfmittel sind in den
+  Stundensätzen nicht enthalten und werden nach tatsächlichem Verbrauch zu den angebotenen Preisen zusätzlich berechnet.“
+- **Ohne Stundensätze** (nur Nahtpreise und/oder Tagessätze): kein Hinweis, Verbrauchsmaterial-Positionen sind nicht passend.
+
+Sind Stundensätze gewählt und noch keine Verbrauchsmaterial-/Filmkosten-Position eingetragen, erscheint unter
+„Leistungen“ ein Hinweis, diese Positionen mit einzutragen.
+
 ## RT-Prüfklasse und Zuschlag Prüfklasse B / ASME
 
 Die bei den Prüfgrundlagen gewählte RT-Variante steuert Überschrift und Zuschlag:
@@ -156,7 +169,7 @@ Der Mindestumsatz wird über den Reiter „Mindestumsatz“ berechnet (8 oder 10
 
 Oben unter „Leistungen“ wird die Angebotsart gewählt: **Nahtpreise**, **Stundensätze**, **Tagessätze** – kombinierbar
 für Mischangebote. Die Positionsliste zeigt nur die passenden Positionen (Prüfbericht, Filmkosten, Verbrauchsmaterial
-und Zusatzleistungen; Verbrauchsmaterial und Filmkosten nur zusammen mit Nahtpreisen oder Stundensätzen; bei reinen Tagessatz-Angeboten nur
+und Zusatzleistungen; Verbrauchsmaterial und Filmkosten nur zusammen mit Stundensätzen – in Naht- und Tagessätzen sind sie enthalten; bei reinen Tagessatz-Angeboten nur
 Tagessatz-Positionen). Die Gruppenauswahl zeigt nur Gruppen mit passenden Positionen; ohne Nahtpreise
 nur „Allgemein“ und die Verbrauchsmaterial-Gruppe (keine Kundengruppen). „Allgemein“ ist aufgeteilt in
 „Allgemein · Stundensätze“, „Allgemein · Tagessätze“ (je nach Angebotsart) und „Allgemein · Prüfbericht“.
