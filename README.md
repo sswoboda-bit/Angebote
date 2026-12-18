@@ -126,6 +126,20 @@ Der Schalter „Einsatzzeit“ bietet neben 6, 8 und 10 Stunden die Option „ke
 Grundlage für Zuschläge (Regelarbeitszeit) und die Umrechnung Tagessatz ÷ Einsatzzeit ist in diesem Fall ein
 8-Stunden-Tag.
 
+## RT-Prüfklasse und Zuschlag Prüfklasse B / ASME
+
+Die bei den Prüfgrundlagen gewählte RT-Variante steuert Überschrift und Zuschlag:
+
+| RT-Prüfgrundlage | Überschrift im Angebot | Feld „Zuschlag Prüfklasse B“ |
+|---|---|---|
+| Prüfklasse A bzw. B | „Durchstrahlungsprüfung … nach Prüfklasse A“ | Pflicht (rot markiert, solange leer); Text: Nahtpreise gelten für Prüfklasse A, Zuschlag für Prüfklasse B |
+| nur Prüfklasse A | „… nach Prüfklasse A“ | geleert und gesperrt |
+| nur Prüfklasse B (auch Fernwärme) | „… nach Prüfklasse B“ | geleert und gesperrt |
+| keine RT-Grundlage | unverändert | frei (wie bisher) |
+
+„Zuschlag ASME“ ist ein eigenes, optionales Feld und in allen Fällen nutzbar. Ist es leer, nennt der Text
+bei Prüfklasse A bzw. B den Zuschlag „nach Prüfklasse B und nach ASME“ (wie bisher).
+
 ## ONTRAS-Angebot
 
 Der Reiter „ONTRAS-Angebot“ ist eine vereinfachte Fassung des Angebots mit eigenem Entwurf
