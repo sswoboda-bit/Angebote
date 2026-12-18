@@ -149,6 +149,8 @@ Die bei den Prüfgrundlagen gewählte RT-Variante steuert Überschrift und Zusch
 gewählt ist und unter den Positionen keine ASME-Gruppe (Gruppe oder Abschnitt mit „ASME“) steht. Im Angebot
 steht dann: „Die angebotenen Nahtpreise gelten für Prüfungen nach DIN EN ISO. Für Arbeiten nach ASME …“. Sind beide Zuschläge gleich, steht ein gemeinsamer Satz („nach Prüfklasse B und nach
 ASME“), sonst zwei getrennte Sätze.
+ASME-Gruppen in der Datenbank: „Rohrleitungen ASME ohne Preis - RT / MT/PT / VT / Vakuum / UT“ (Kopie von
+„Rohrleitungen ohne Preis“, IDs `asme-…`). Sobald eine Position daraus im Angebot steht, entfällt „Zuschlag ASME“.
 
 ## ONTRAS-Angebot
 
