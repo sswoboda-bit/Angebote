@@ -109,10 +109,7 @@ Export, Import und Änderungen laufen über die eigene Seite **Datenabgleich** (
 
 ## Konditionen-Profile und Mindestumsatz-Staffel
 
-Unter „Konditionen“ gibt es die Auswahl „Konditionen-Profil“ (Vorgabe: kein festes Profil). Mit „Als Profil speichern …“
-werden die aktuellen Konditionen und die Schalter (Einsatzzeit, Staffel, Umkreis, Verbrauchsmaterial) unter einem
-Namen gespeichert, z. B. „Stadtgebiet Magdeburg“. Wählt man das Profil später aus, werden nur diese Konditionen
-übernommen – Positionen unter „Leistungen“ bleiben unverändert. Speichern und Löschen gehen nur online.
+Die frei wählbare Auswahl „Konditionen-Profil“ (mit Speichern/Löschen) wurde entfernt.
 
 Je Kundengruppe kann ein Konditionen-Profil in der Datenbank liegen (Collection `profile`, z. B. `SpieVT`).
 Ist die Gruppe gewählt, erscheint unter „Konditionen“ der Knopf „Konditionen für … übernehmen“; er trägt die
@@ -180,8 +177,7 @@ werden mit dem Stundensatz aus Tagessatz ÷ Einsatzzeit berechnet. Die Positione
 Angebote mit Mehrstunde funktionieren weiter. Bei Stunden-/Tagessätzen wird zusätzlich gewählt, ob sie für **1 Prüfer**, das
 **Prüfteam** oder beide gelten (beide Knöpfe aktiv); danach richten sich Positionsliste und Stundensatz-Felder unter „Konditionen“.
 Ohne Nahtpreise gelten die Regeln unten (kein Mindestumsatz, keine Wartezeiten usw.). Positionen, die nicht zur
-gewählten Art passen, werden rot markiert. Bestehende Entwürfe übernehmen die Art aus ihren Positionen. Ein gespeichertes
-Konditionen-Profil merkt sich die Angebotsart mit.
+gewählten Art passen, werden rot markiert. Bestehende Entwürfe übernehmen die Art aus ihren Positionen.
 
 ## Angebote nur nach Stunden- bzw. Tagessätzen
 
@@ -227,6 +223,5 @@ Standard-Vorgaben zurück. Zahlungsziel und Gebiet der Anfahrtspauschale sind Au
 - Die Mehrwertsteuer ist kein Eingabefeld mehr; sie kommt aus den Standard-Vorgaben (Collection `einstellungen`).
 - Fährt man mit der Maus über ein Eingabefeld (oder klickt hinein), wird die zugehörige Stelle in der Live-Vorschau
   rot hervorgehoben und die Vorschau scrollt dorthin (Kopfdaten, Positionen, Prüfgrundlagen, Konditionen).
-- Ein Konditionen-Profil wählt die gleichnamige Positionsgruppe unter „Leistungen“ mit aus (falls vorhanden).
 
 Stand vor dem Umbau: Commit `a067ffc`.

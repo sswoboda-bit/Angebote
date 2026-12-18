@@ -86,7 +86,7 @@ aside{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;paddi
 [hidden]{display:none!important}
 .tabs{max-width:none;margin:0;padding:16px max(2vw,14px) 0;display:flex;gap:8px}
 .tabs button{border-radius:999px;background:none}
-#pfw{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:0 0 14px}#pfw select{width:auto;min-width:240px}#pfnew{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#pfnew[hidden]{display:none}#pfnew input{width:280px}
+#pfw{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:0 0 14px}
 body.ont .nont{display:none!important}#artw{display:flex;flex-wrap:wrap;gap:10px 28px;margin:6px 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}#artmsg{flex-basis:100%;margin:0;color:var(--acc2)}#pos tr.artoff td{background:#fdecea}.kdbw{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.ksub{display:block;font-size:12.5px;line-height:1.35;color:var(--mute);margin-top:4px}.ksub b{color:var(--ink,inherit);font-weight:600}.fullrow{grid-column:1/-1}#wzinfo{font-size:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}#wzinfo .mute{color:var(--mute)}#wzinfo button{padding:2px 10px;min-height:0;text-decoration:underline}#wzbtn{display:none!important}body:not(.ont).anfp .anfkm,body:not(.ont):not(.anfp) .anfpa{display:none!important}#anfg{margin-top:8px}label.tip{cursor:help}label.tip::after{content:' ⓘ';color:var(--mute)}input.combo{padding-right:34px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}input.combo::-webkit-calendar-picker-indicator{display:none!important}input.frompos{background:var(--in);color:var(--mute);cursor:not-allowed}input.need{border-color:#c0392b;background:#fdecea}body.tsm #musw,body.tsm #stafw,body.tsm .mufld,body.tsm .mudl{display:none!important}body.som .sofld,body.som #umkseg,body.som #vmseg{display:none!important}body.som.vmstd #vmseg{display:block!important}body.vmno #vmseg{display:none!important}
 .tabs button[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .wrap1{max-width:none;margin:0;padding:clamp(20px,2.5vw,36px) max(2vw,14px) 80px}
@@ -204,7 +204,7 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <section class="sec" id="s_kond">
 <h2>Konditionen</h2>
 <p class="hint">Vorgaben sind eingetragen – nur ändern, was beim Kunden abweicht. Leere Felder entfallen im Angebot.</p>
-<div id="pfw"><div class="nont"><label for="pfsel">Konditionen-Profil</label><select id="pfsel"><option value="">– kein festes Profil –</option></select></div><button type="button" id="pfsave" class="ghost nont" hidden>Als Profil speichern …</button><button type="button" id="pfdel" class="ghost nont" hidden>Profil löschen</button><button type="button" class="ghost" id="kclr">Eingaben bei Konditionen löschen</button><span id="pfnew" class="nont" hidden><input id="pfname" placeholder="Name, z. B. Stadtgebiet Magdeburg" aria-label="Name des Profils"><button type="button" id="pfok" class="pri">Speichern</button><button type="button" id="pfcancel" class="ghost">Abbrechen</button></span><span class="msg nont" id="pfmsg" role="status"></span><span class="msg" id="kclrmsg" role="status"></span></div>
+<div id="pfw"><button type="button" class="ghost" id="kclr">Eingaben bei Konditionen löschen</button><span class="msg" id="kclrmsg" role="status"></span></div>
 <div class="row nont" id="profw" hidden style="margin:0 0 12px"><button type="button" class="pri" id="profbtn"></button><span class="msg" id="profmsg" role="status"></span></div>
 <p class="hint" id="tsstdhint" hidden style="color:var(--acc2);font-weight:600">Tagessatz im Angebot: Bitte Stundensatz Prüfteam und/oder je Prüfer eintragen – sonst fehlt im Angebot der Betrag, auf den Nacht-, Wochenend- und Feiertagszuschläge berechnet werden.</p><p class="hint" id="tshint" hidden>Tagessatz im Angebot: Ein Mindestumsatz entfällt – der Tagessatz deckt den Arbeitstag ab. Die Mindestumsatz-Felder sind ausgeblendet.</p><div class="grid" id="kmain"></div>
 <div class="segs" id="ksegs">
@@ -1182,29 +1182,10 @@ function profUse(g,quiet){const pr=PROFILES[g];if(!pr)return;const n=[],W=Object
  const np=0; // Profile übernehmen nur Konditionen – Positionen werden nicht eingefügt
  ontFix();try{fillCat()}catch(e){}wzSync();kmSel();renderSegs();gebCheck();save();calc();preview();PFLAST=np;if(quiet)return;const m=$('profmsg');m.className='msg';m.textContent='Konditionen für '+g+' übernommen ('+n.length+' Werte'+(np?', '+nPos(np)+' eingefügt':'')+(pr.werte.umk==='1'?', Umkreisregelung an':'')+(pr.werte.vm==='1'?', Hinweis Verbrauchsmaterial an':'')+').'}
 $('profbtn').addEventListener('click',()=>profUse(profGroup()));
-/* Konditionen-Profile: frei wählbar, in der App speicherbar (nur Konditionen, keine Positionen) */
+/* Konditionen-Profil-Auswahl entfernt – Profile wirken nur noch über die Positionsgruppe bzw. ONTRAS */
 const PFSKIP=['absender','bueroName','bueroOrt','bueroTel','bueroMail','mwst','zBasAbz'],PFSEG=['muh','umk','vm','mus'];
-const pfCan=()=>!!PFCOL&&PCAN&&!XLOCAL;
-function pfUI(){const sel=$('pfsel');if(!sel)return;const names=Object.keys(PROFILES).filter(g=>g!=='ONTRAS').sort((a,b)=>a.localeCompare(b,'de')),cur=S.prof&&PROFILES[S.prof]?S.prof:'';
- sel.innerHTML='<option value="">– kein festes Profil –</option>'+names.map(g=>'<option value="'+esc(g)+'"'+(g===cur?' selected':'')+'>'+esc(g)+'</option>').join('');
- $('pfsave').hidden=!pfCan();$('pfdel').hidden=!(pfCan()&&cur&&cur!=='Spie VT');if(!pfCan())$('pfnew').hidden=true}
+function pfUI(){}
 const nPos=n=>n+(n===1?' Position':' Positionen');
-const pfMsg=(t,err)=>{const m=$('pfmsg');m.className='msg'+(err?' err':'');m.textContent=t};
-$('pfsel').addEventListener('change',e=>{const g=e.target.value;{const ps=$('pgsel');if(g&&ps.value!==g&&[...ps.options].some(o=>o.value===g)){ps.value=g;ps.dispatchEvent(new Event('change'))}}S.prof=g;save();pfUI();if(!g){pfMsg('Kein festes Profil – die Konditionen bleiben, wie sie sind, und du trägst sie frei ein.');return}
- profUse(g,1);pfMsg('Profil „'+g+'“ übernommen'+(PFLAST?', '+nPos(PFLAST)+' eingefügt':'')+'. Werte kannst du danach noch ändern.')});
-$('pfsave').addEventListener('click',()=>{$('pfnew').hidden=false;$('pfname').value=S.prof||'';$('pfname').focus();pfMsg('')});
-$('pfcancel').addEventListener('click',()=>{$('pfnew').hidden=true;pfMsg('')});
-let PFARM='';
-$('pfok').addEventListener('click',async()=>{const name=$('pfname').value.trim();if(!name){pfMsg('Bitte einen Namen eingeben.',1);return}
- if(name==='ONTRAS'){pfMsg('Das ONTRAS-Profil wird im ONTRAS-Reiter gepflegt.',1);return}
- const ex=PROFILES[name];if(ex&&PFARM!==name){PFARM=name;pfMsg('Profil „'+name+'“ gibt es schon – nochmal auf „Speichern“ klicken zum Überschreiben.');return}PFARM='';
- const werte={};new Set([...document.querySelectorAll('[data-k]')].map(i=>i.dataset.k)).forEach(k=>{if(!PFSKIP.includes(k)&&k in KDEF)werte[k]=String(K(k))});
- PFSEG.forEach(k=>werte[k]=String(S.k[k]===undefined?SEGDEF[k]:S.k[k]));werte.art=ARTS.filter(x=>artGet().has(x)).join(',');werte.pt=ptGet()||'b';
- const id=ex&&ex.id?ex.id:(name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80)||'profil')+(ex?'':'-'+Date.now().toString(36));
- try{$('pfok').disabled=true;await PFCOL.doc(id).set({gruppe:name,werte,quelle:'In der App gespeichert',stand:new Date().toISOString()});S.prof=name;save();$('pfnew').hidden=true;pfMsg('Profil „'+name+'“ gespeichert ('+Object.keys(werte).length+' Werte).')}
- catch(err){pfMsg('Speichern nicht möglich ('+(err&&err.code||err)+').',1)}finally{$('pfok').disabled=false}});
-$('pfdel').addEventListener('click',async()=>{const g=S.prof,pr=PROFILES[g];if(!pr||!pr.id)return;if(PFARM!=='del:'+g){PFARM='del:'+g;pfMsg('Profil „'+g+'“ wirklich löschen? Nochmal auf „Profil löschen“ klicken.');return}PFARM='';
- try{await PFCOL.doc(pr.id).delete();S.prof='';save();pfMsg('Profil „'+g+'“ gelöscht. Die Werte in diesem Angebot bleiben stehen.')}catch(err){pfMsg('Löschen nicht möglich ('+(err&&err.code||err)+').',1)}});
 // Alle Eingaben bei Konditionen verwerfen: zurück auf die Standard-Vorgaben (2x klicken zur Bestätigung)
 let KCLR=0;
 $('wzbtn').addEventListener('click',()=>{document.body.classList.toggle('wzo');kUI()});
