@@ -135,7 +135,7 @@ Die bei den Prüfgrundlagen gewählte RT-Variante steuert Überschrift und Zusch
 | Prüfklasse A bzw. B | „Durchstrahlungsprüfung … nach Prüfklasse A“ | Pflicht (rot markiert, solange leer); Text: Nahtpreise gelten für Prüfklasse A, Zuschlag für Prüfklasse B |
 | nur Prüfklasse A | „… nach Prüfklasse A“ | geleert und gesperrt |
 | nur Prüfklasse B (auch Fernwärme) | „… nach Prüfklasse B“ | geleert und gesperrt |
-| keine RT-Grundlage | unverändert | frei (wie bisher) |
+| keine RT-Grundlage | unverändert | geleert und gesperrt |
 
 „Zuschlag ASME“ ist ein eigenes, optionales Feld und in allen Fällen nutzbar. Ist es leer, wird ASME im
 Angebot nicht genannt. Sind beide Zuschläge gleich, steht ein gemeinsamer Satz („nach Prüfklasse B und nach
