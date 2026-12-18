@@ -137,8 +137,9 @@ Die bei den Prüfgrundlagen gewählte RT-Variante steuert Überschrift und Zusch
 | nur Prüfklasse B (auch Fernwärme) | „… nach Prüfklasse B“ | geleert und gesperrt |
 | keine RT-Grundlage | unverändert | geleert und gesperrt |
 
-„Zuschlag ASME“ ist ein eigenes, optionales Feld und in allen Fällen nutzbar. Ist es leer, wird ASME im
-Angebot nicht genannt. Sind beide Zuschläge gleich, steht ein gemeinsamer Satz („nach Prüfklasse B und nach
+„Zuschlag ASME“ ist nur ausfüllbar (und dann Pflicht), wenn bei den Prüfgrundlagen „Prüfungen nach ASME“
+gewählt ist und unter den Positionen keine ASME-Gruppe (Gruppe oder Abschnitt mit „ASME“) steht. Im Angebot
+steht dann: „Die angebotenen Nahtpreise gelten für Prüfungen nach DIN EN ISO. Für Arbeiten nach ASME …“. Sind beide Zuschläge gleich, steht ein gemeinsamer Satz („nach Prüfklasse B und nach
 ASME“), sonst zwei getrennte Sätze.
 
 ## ONTRAS-Angebot
