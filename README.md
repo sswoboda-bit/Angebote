@@ -109,11 +109,9 @@ Export, Import und Änderungen laufen über die eigene Seite **Datenabgleich** (
 
 ## Konditionen-Profile und Mindestumsatz-Staffel
 
-Die frei wählbare Auswahl „Konditionen-Profil“ (mit Speichern/Löschen) wurde entfernt.
+Die Auswahl „Konditionen-Profil“ (mit Speichern/Löschen) und der Knopf „Konditionen für … übernehmen“ wurden entfernt.
+Profile in der Datenbank (Collection `profile`) werden nur noch für ONTRAS automatisch genutzt.
 
-Je Kundengruppe kann ein Konditionen-Profil in der Datenbank liegen (Collection `profile`, z. B. `SpieVT`).
-Ist die Gruppe gewählt, erscheint unter „Konditionen“ der Knopf „Konditionen für … übernehmen“; er trägt die
-hinterlegten Werte (Stundensätze, Wartezeiten, Umkreisregelung, Mindestumsatz-Staffel usw.) in das Angebot ein.
 Der Mindestumsatz kann einheitlich oder gestaffelt nach Entfernung (bis zu 4 frei wählbare Stufen,
 Prüfteam / 1 Prüfer) angegeben werden. Die km-Sätze sind bewusst nicht Teil der Profile.
 Beim einheitlichen Mindestumsatz kann optional zusätzlich ein Betrag „je Prüfer“ eingetragen werden; im

@@ -205,7 +205,6 @@ input.bad{border-color:var(--acc);outline:1px solid var(--acc)}
 <h2>Konditionen</h2>
 <p class="hint">Vorgaben sind eingetragen – nur ändern, was beim Kunden abweicht. Leere Felder entfallen im Angebot.</p>
 <div id="pfw"><button type="button" class="ghost" id="kclr">Eingaben bei Konditionen löschen</button><span class="msg" id="kclrmsg" role="status"></span></div>
-<div class="row nont" id="profw" hidden style="margin:0 0 12px"><button type="button" class="pri" id="profbtn"></button><span class="msg" id="profmsg" role="status"></span></div>
 <p class="hint" id="tsstdhint" hidden style="color:var(--acc2);font-weight:600">Tagessatz im Angebot: Bitte Stundensatz Prüfteam und/oder je Prüfer eintragen – sonst fehlt im Angebot der Betrag, auf den Nacht-, Wochenend- und Feiertagszuschläge berechnet werden.</p><p class="hint" id="tshint" hidden>Tagessatz im Angebot: Ein Mindestumsatz entfällt – der Tagessatz deckt den Arbeitstag ab. Die Mindestumsatz-Felder sind ausgeblendet.</p><div class="grid" id="kmain"></div>
 <div class="segs" id="ksegs">
 <div class="nont wide" id="musw"><span class="seglab">Mindestumsatz</span><div class="seg"><button type="button" data-seg="mus" data-v="ein">einheitlich</button><button type="button" data-seg="mus" data-v="staf">gestaffelt nach Entfernung</button></div>
@@ -563,7 +562,7 @@ function gate(){const ok=KDEFOK&&PERSOK&&STOK&&CAT.length>0&&!!TPL,was=!document
 // Konditionen-Profile je Kundengruppe (z. B. Spie VT) – aus Datenbank bzw. Datendatei
 let PROFILES={},PFCOL=null;
 const profGroup=()=>{const pg=curPG();if(pg)return PROFILES[pg]?pg:'';const p=(S&&S.p||[]).find(x=>x.g&&PROFILES[x.g]);return p?p.g:''};
-function profUI(){const g=profGroup();$('profw').hidden=!g;if(g)$('profbtn').textContent='Konditionen für '+g+' übernehmen'}
+function profUI(){}
 function profApply(list){const P={};(Array.isArray(list)?list:[]).forEach(r=>{if(r&&typeof r.gruppe==='string'&&r.werte&&typeof r.werte==='object')P[r.gruppe]=Object.assign({id:r.id},r)});PROFILES=P;try{profUI()}catch(e){}try{pfUI()}catch(e){}try{ontAuto()}catch(e){}}
 function kdefApply(o){if(!o||typeof o!=='object')return;Object.keys(KDEF).forEach(k=>{if(o[k]!==undefined&&o[k]!==null)KDEF[k]=o[k]});{const a=Number(String(KDEF.zBasAbz).replace(',','.'))||0,d=v=>(Math.round(Number(String(v).replace(',','.'))*(100-a))/100).toFixed(2).replace('.',',');if(String(KDEF.stdPruef)!==''){KDEF.wz1=d(KDEF.stdPruef);KDEF.bel=d(KDEF.stdPruef)}if(String(KDEF.stdTrupp)!=='')KDEF.wz2=d(KDEF.stdTrupp)}KDEFOK=true;gate();
  document.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(S.k[k]===undefined&&document.activeElement!==i){let v=K(k);if((k==='kmPF'||k==='kmLF')&&has(v)&&!isNaN(num(v)))v=num(v).toFixed(2).replace('.',',');i.value=v}});try{kmSel()}catch(e){}
@@ -1180,8 +1179,7 @@ function profUse(g,quiet){const pr=PROFILES[g];if(!pr)return;const n=[],W=Object
   if(tm)['stdTrupp','umkPT'].forEach(k=>{if(k in W)W[k]=Number(tm[3])});if(one)['stdPruef','umkP1'].forEach(k=>{if(k in W)W[k]=Number(one[3])})}
  Object.entries(W).forEach(([k,v])=>{if((k==='art'||k==='pt')&&curMode()!=='ont'){if(v)S.k[k]=String(v);return}if(k in SEGDEF){S.k[k]=String(v);return}if(!(k in KDEF)||PFSKIP.includes(k))return;const s=typeof v==='number'?(Number.isInteger(v)?String(v):v.toFixed(2).replace('.',',')):String(v);S.k[k]=s;const i=document.querySelector('[data-k="'+k+'"]');if(i)i.value=s;n.push(k)});
  const np=0; // Profile übernehmen nur Konditionen – Positionen werden nicht eingefügt
- ontFix();try{fillCat()}catch(e){}wzSync();kmSel();renderSegs();gebCheck();save();calc();preview();PFLAST=np;if(quiet)return;const m=$('profmsg');m.className='msg';m.textContent='Konditionen für '+g+' übernommen ('+n.length+' Werte'+(np?', '+nPos(np)+' eingefügt':'')+(pr.werte.umk==='1'?', Umkreisregelung an':'')+(pr.werte.vm==='1'?', Hinweis Verbrauchsmaterial an':'')+').'}
-$('profbtn').addEventListener('click',()=>profUse(profGroup()));
+ ontFix();try{fillCat()}catch(e){}wzSync();kmSel();renderSegs();gebCheck();save();calc();preview();PFLAST=np}
 /* Konditionen-Profil-Auswahl entfernt – Profile wirken nur noch über die Positionsgruppe bzw. ONTRAS */
 const PFSKIP=['absender','bueroName','bueroOrt','bueroTel','bueroMail','mwst','zBasAbz'],PFSEG=['muh','umk','vm','mus'];
 function pfUI(){}
