@@ -982,7 +982,10 @@ const posMenge=p=>has(p.q)?fmtQ(p.q):'';
 const posGP=p=>has(p.q)&&has(p.e)?plain(Math.round(num(p.q)*num(p.e)*100)/100):'';
 const plain=n=>(Number(n)||0).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
 function lvSums(){const sum=S.p.filter(p=>p.t).reduce((a,p)=>a+(has(p.q)&&has(p.e)?Math.round(num(p.q)*num(p.e)*100)/100:0),0),vat=Math.round(sum*num(K('mwst')))/100;return {sum,vat,gross:sum+vat}}
-function posGroups(){const gs=[];S.p.filter(p=>p.t).forEach(p=>{const a=(p.a||'').trim();let g=gs.find(x=>x.a===a);if(!g){g={a,items:[]};gs.push(g)}g.items.push(p)});gs.forEach(g=>{g.a=rtSec(g.a)});return gs}
+// ASME-Positionen (Gruppe/Abschnitt mit „ASME“) bekommen je Abschnitt einen eigenen Abschnitt „… nach ASME“
+const isAsmePos=p=>/ASME/i.test((p.g||'')+' '+(p.a||''));
+function posGroups(){const gs=[];S.p.filter(p=>p.t).forEach(p=>{const a=(p.a||'').trim(),x=isAsmePos(p);let g=gs.find(y=>y.a===a&&y.x===x);if(!g){g={a,x,items:[]};gs.push(g)}g.items.push(p)});
+ gs.forEach(g=>{g.a=g.x?(/ASME/i.test(g.a)?g.a:(g.a?g.a+' nach ASME':'Prüfungen nach ASME')):rtSec(g.a)});return gs}
 function fillRows(tr,phs,rows){rows.forEach(r=>{const c=tr.cloneNode(true);for(const el of c.getElementsByTagName('*')){el.removeAttribute('w14:paraId');el.removeAttribute('w14:textId')}phs.forEach((ph,i)=>setPH(c,ph,String(r[i]??'')));tr.parentNode.insertBefore(c,tr)});tr.parentNode.removeChild(tr)}
 function addZus(doc,zt,zgap){
  const s=lvSums();if(!(s.sum>0))return;
