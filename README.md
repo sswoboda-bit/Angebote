@@ -164,6 +164,8 @@ automatisch aus dem Profil `ONTRAS` (Collection `profile`): Zuschläge auf die P
 (Nacht, Samstag, Sonn-/Feiertage, hohe Feiertage), Wartezeiten/Belehrungszeiten je Prüfer,
 Fahrten zwischen Prüfstandorten, Auslöse, km-Sätze und Baustellenentwicklung.
 Der Mindestumsatz wird über den Reiter „Mindestumsatz“ berechnet (8 oder 10 Stunden wählbar).
+Nicht angezeigt werden: Zuschlag Prüfklasse B, Zuschlag ASME, Höhen-/Rohrgrabenzuschlag, Anfahrt-Pauschale und
+Gebiet der Pauschale (sie wirken im ONTRAS-Angebot nicht).
 
 ## Angebotsart
 
