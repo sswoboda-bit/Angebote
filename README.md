@@ -163,7 +163,8 @@ keine Umkreisregelung, keine Staffel, kein Verbrauchsmaterial-Hinweis. Die Kondi
 automatisch aus dem Profil `ONTRAS` (Collection `profile`): Zuschläge auf die Positionen
 (Nacht, Samstag, Sonn-/Feiertage, hohe Feiertage), Wartezeiten/Belehrungszeiten je Prüfer,
 Fahrten zwischen Prüfstandorten, Auslöse, km-Sätze und Baustellenentwicklung.
-Der Mindestumsatz wird über den Reiter „Mindestumsatz“ berechnet (8 oder 10 Stunden wählbar).
+Der Mindestumsatz steht unter „Konditionen“ als einheitlicher Betrag je Prüfeinsatz (ohne Staffel, ohne „je Prüfer“);
+Vorgabe aus dem Profil, von Hand änderbar oder über den Reiter „Mindestumsatz“ berechnet und übernommen.
 Nicht angezeigt werden: Zuschlag Prüfklasse B, Zuschlag ASME, Höhen-/Rohrgrabenzuschlag, Anfahrt-Pauschale und
 Gebiet der Pauschale (sie wirken im ONTRAS-Angebot nicht).
 
