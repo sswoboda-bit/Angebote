@@ -560,7 +560,7 @@ function kdefApply(o){if(!o||typeof o!=='object')return;Object.keys(KDEF).forEac
  document.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;if(S.k[k]===undefined&&document.activeElement!==i){let v=K(k);if((k==='kmPF'||k==='kmLF')&&has(v)&&!isNaN(num(v)))v=num(v).toFixed(2).replace('.',',');i.value=v}});try{kmSel()}catch(e){}
  try{calc();if(!$('vmu').hidden)mzRender()}catch(e){}}
 const KF=[
-['mu','Mindestumsatz je Prüfeinsatz (€)',1],['muP','Mindestumsatz je Prüfer (€, optional)',1],['stdTrupp','Stundensatz Prüfteam inkl. Geräte (€/h)',1],['stdPruef','Stundensatz je Prüfer inkl. Geräte (€/h)',1],
+['mu','Mindestumsatz je Prüfeinsatz (€)',1],['muP','Mindestumsatz je Prüfer (€, optional)',1],['stdPruef','Stundensatz je Prüfer inkl. Geräte (€/h)',1],['stdTrupp','Stundensatz Prüfteam inkl. Geräte (€/h)',1],
 ['wz1','Wartezeit 1 Prüfer (€/h)',1],['wz2','Wartezeit Prüfteam (€/h)',1],['bel','Belehrung je Prüfer (€/h)',1],
 ['pausch','Anfahrt-Pauschale (€)',1],['pauschGeb','Gebiet der Pauschale',1],['bse','Baustellenentwicklung je 15 Nähte (€)',1],['zHoehe','Höhen-/Rohrgrabenzuschlag (%)',1],['zPkB','Zuschlag Prüfklasse B (%)',1],['zAsme','Zuschlag ASME (%)',1],['zz','Zahlungsziel',1],
 ['kmPF','km-Satz Prüffahrzeug (€/km)',0],['kmLF','km-Satz Laborfahrzeug (€/km)',0],['fahrtMn','Fahrten zwischen Maßnahmen (€/h)',0],
@@ -668,7 +668,7 @@ function kUI(){['stdTrupp','stdPruef'].forEach(k=>{const w=kwrap0(k);if(w)w.hidd
  // Fach-Prüfer (nur UT, nur MT/PT …): eigener Stundensatz je Position, nur Anzeige (Preis unter „Leistungen“ ändern)
  {const w=kwrap0('stdPruef'),l=document.querySelector('label[for=k_stdPruef]'),sp=stdHid('stdPruef')?[]:STDSPEC,oneSp=STDONE&&sp.includes(STDONE);
   if(l)l.firstChild.textContent='Stundensatz je Prüfer'+(oneSp?' '+pLab(STDONE):sp.length&&STDONE?' Standard-ZfP':'')+' inkl. Geräte (€/h)';
-  document.querySelectorAll('.stdspec').forEach(x=>x.remove());let at=w;
+  document.querySelectorAll('.stdspec').forEach(x=>x.remove());const wt=kwrap0('stdTrupp');let at=wt&&!wt.hidden?wt:w;
   sp.filter(p=>p!==STDONE).forEach(p=>{const d=document.createElement('div');d.className='stdspec';d.innerHTML='<label>Stundensatz je Prüfer '+esc(pLab(p))+' inkl. Geräte (€/h)</label><input class="frompos" readonly value="'+esc(p.e)+'" title="Aus der Stundensatz-Position unter „Leistungen“ übernommen – Preis dort ändern"><small class="ksub">Im Angebot: <b>'+f(p.e)+'</b> (− '+A+' Geräte/Technik) für die Zuschläge</small>';at.after(d);at=d})}}
 document.body.classList.toggle('anfp',anfMode()==='pausch');document.querySelectorAll('[data-anf]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.anf===anfMode())));
  const v=k=>has(K(k))?eur(num(K(k)))+'/h':'–',a=num(K('zBasAbz'))||0;$('wzitxt').innerHTML='<b>Wartezeit/Belehrung:</b> 1 Prüfer '+v('wz1')+' · Prüfteam '+v('wz2')+' · Belehrung '+v('bel')+(has(K('stdPruef'))||has(K('stdTrupp'))?' <span class="mute">(Stundensatz − '+String(a).replace('.',',')+' % Geräte/Technik)</span>':'');$('wzbtn').textContent=document.body.classList.contains('wzo')?'ausblenden':'ändern'}
