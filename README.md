@@ -123,7 +123,7 @@ Grundlage für Zuschläge (Regelarbeitszeit) und die Umrechnung Tagessatz ÷ Ein
 
 ## Hinweis Verbrauchsmaterial und Filme
 
-Der Hinweis wird automatisch gesetzt und ist nicht mehr schaltbar:
+Der Hinweis wird automatisch gesetzt; einen Schalter dafür gibt es nicht mehr:
 
 - **Nahtpreise + Stundensätze:** immer im Angebot – „In den Nahtpreisen sind Verbrauchsmaterialien … enthalten …
   Bei Abrechnung nach Stundensätzen werden Verbrauchsmaterialien und Filme zusätzlich berechnet.“
