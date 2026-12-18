@@ -1034,14 +1034,17 @@ function fillTable(doc,phs,rows,delEmpty){
  rows.forEach(r=>{const c=tr.cloneNode(true);
   for(const el of c.getElementsByTagName('*')){el.removeAttribute('w14:paraId');el.removeAttribute('w14:textId')}
   phs.forEach((ph,i)=>setPH(c,ph,String(r[i]??'')));tr.parentNode.insertBefore(c,tr)});
- tr.parentNode.removeChild(tr);
+ tr.parentNode.removeChild(tr);return tbl
 }
+// Spaltenbreiten einer 2-spaltigen Tabelle setzen (Gesamtbreite bleibt), z. B. damit „Durchstrahlungsprüfung“ nicht umbricht
+function tblCol1(tbl,w1){if(!tbl)return;const gs=[...tbl.getElementsByTagNameNS(W,'gridCol')];if(gs.length!==2)return;const gw=g=>Number(g.getAttributeNS(W,'w')||g.getAttribute('w:w'))||0,tot=gw(gs[0])+gw(gs[1]);if(!(tot>w1+2000)||gw(gs[0])>=w1)return;const ws=[w1,tot-w1];
+ gs.forEach((g,i)=>g.setAttributeNS(W,'w:w',String(ws[i])));[...tbl.getElementsByTagNameNS(W,'tr')].forEach(r=>{const tcs=[...r.childNodes].filter(n=>n.localName==='tc');if(tcs.length!==2)return;tcs.forEach((c,i)=>{const w=c.getElementsByTagNameNS(W,'tcW')[0];if(w)w.setAttributeNS(W,'w:w',String(ws[i]))})})}
 async function build(){
  let SIGON=false;const sum=calc(),T=texts(sum);
  const doc=new DOMParser().parseFromString(TPL.doc,'application/xml');
  const pos=S.p.filter(p=>p.t).map((p,i)=>[String(i+1).padStart(2,'0'),p.t,p.u,has(p.e)?eur(num(p.e)):'']);
  const nb=selNB().map(n=>[n[1],n[2]]);
- fillTable(doc,['N_LABEL','N_TEXT'],nb,true);
+ tblCol1(fillTable(doc,['N_LABEL','N_TEXT'],nb,true),2835);
  fillPosSections(doc);
  fillTable(doc,['Z_POS','Z_TEXT','Z_EINH','Z_PREIS'],zusatz().map(z=>[z[0],z[1],z[2],String(z[3]).replace(/\s*€\s*$/,'')]),false);
  // Mehrteilige Texte (durch Leerzeile getrennt) als eigene Absätze; Absätze mit Zeilenumbruch linksbündig statt Blocksatz
