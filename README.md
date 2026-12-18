@@ -152,7 +152,8 @@ ASME“), sonst zwei getrennte Sätze.
 ASME-Gruppen in der Datenbank: „Rohrleitungen ASME ohne Preis - RT / MT/PT / VT / Vakuum / UT“ (Kopie von
 „Rohrleitungen ohne Preis“, IDs `asme-…`). Sobald eine Position daraus im Angebot steht, entfällt „Zuschlag ASME“.
 ASME-Positionen stehen im Angebot in eigenen Abschnitten („<Abschnitt> nach ASME“, z. B. „Durchstrahlungsprüfung … nach ASME“),
-getrennt von den gleichnamigen DIN-EN-ISO-Positionen.
+getrennt von den gleichnamigen DIN-EN-ISO-Positionen. Gibt es zu einem Abschnitt auch ASME-Positionen, heißt der normale Abschnitt
+„… nach DIN EN ISO“ (bei RT mit Prüfklasse: „… nach DIN EN ISO, Prüfklasse A“).
 
 ## ONTRAS-Angebot
 

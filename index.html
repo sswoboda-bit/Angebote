@@ -985,7 +985,9 @@ function lvSums(){const sum=S.p.filter(p=>p.t).reduce((a,p)=>a+(has(p.q)&&has(p.
 // ASME-Positionen (Gruppe/Abschnitt mit „ASME“) bekommen je Abschnitt einen eigenen Abschnitt „… nach ASME“
 const isAsmePos=p=>/ASME/i.test((p.g||'')+' '+(p.a||''));
 function posGroups(){const gs=[];S.p.filter(p=>p.t).forEach(p=>{const a=(p.a||'').trim(),x=isAsmePos(p);let g=gs.find(y=>y.a===a&&y.x===x);if(!g){g={a,x,items:[]};gs.push(g)}g.items.push(p)});
- gs.forEach(g=>{g.a=g.x?(/ASME/i.test(g.a)?g.a:(g.a?g.a+' nach ASME':'Prüfungen nach ASME')):rtSec(g.a)});return gs}
+ // gibt es zum Abschnitt auch ASME-Positionen, heißt der normale Abschnitt „… nach DIN EN ISO“
+ const ax=new Set(gs.filter(g=>g.x).map(g=>g.a));
+ gs.forEach(g=>{if(g.x){g.a=/ASME/i.test(g.a)?g.a:(g.a?g.a+' nach ASME':'Prüfungen nach ASME');return}const r=rtSec(g.a);g.a=g.a&&ax.has(g.a)?(r===g.a?g.a+' nach DIN EN ISO':r.replace(' nach Prüfklasse',' nach DIN EN ISO, Prüfklasse')):r});return gs}
 function fillRows(tr,phs,rows){rows.forEach(r=>{const c=tr.cloneNode(true);for(const el of c.getElementsByTagName('*')){el.removeAttribute('w14:paraId');el.removeAttribute('w14:textId')}phs.forEach((ph,i)=>setPH(c,ph,String(r[i]??'')));tr.parentNode.insertBefore(c,tr)});tr.parentNode.removeChild(tr)}
 function addZus(doc,zt,zgap){
  const s=lvSums();if(!(s.sum>0))return;
