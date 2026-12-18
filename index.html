@@ -691,7 +691,7 @@ function calc(){
 }
 // Wartezeiten und Belehrungen = nur Personalkosten: Stundensatz abzüglich Abschlag Geräte/Technik (zBasAbz, Vorgabe 10 %)
 function wzSync(){if(curMode()==='ont')return;const a=has(K('zBasAbz'))?num(K('zBasAbz')):0;
- [['wz1','stdPruef'],['wz2','stdTrupp'],['bel','stdPruef']].forEach(([w,s])=>{if(!has(K(s)))return;const v=(Math.round(num(K(s))*(100-a))/100).toFixed(2).replace('.',',');S.k[w]=v;const i=document.querySelector('[data-k="'+w+'"]');if(i)i.value=v})}
+ [['wz1','stdPruef'],['wz2','stdTrupp'],['bel','stdPruef']].forEach(([w,s])=>{const v=has(K(s))?(Math.round(num(K(s))*(100-a))/100).toFixed(2).replace('.',','):'';S.k[w]=v;const i=document.querySelector('[data-k="'+w+'"]');if(i)i.value=v})}
 document.addEventListener('input',e=>{
  const t=e.target;S.sample=false;
  if(HEAD.includes(t.id))S.h[t.id]=t.value;
